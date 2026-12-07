@@ -105,7 +105,7 @@
         <button class="btn btn-primary btn-lg w-100 mt-3 fw-bold" id="btnLogin" type="submit">Đăng nhập</button>
       </form>
       <div class="small text-secondary mt-3 text-center">Quên PIN? Liên hệ Tổ Tổng hợp của đơn vị để đặt lại.</div>
-      <div class="text-center small text-secondary mt-2 border-top pt-2">Bản quyền: <b>Phùng Đức Nam - 09.7772.8881</b></div>
+      <div class="text-center small text-secondary mt-2 border-top pt-2">Bản quyền: <b>Phùng Đức Nam - 09.7772.8881</b><div class="mt-1">Phiên bản: <span class="appVer"></span></div></div>
     </div>
   </div>
 </div>
@@ -145,8 +145,9 @@
 
   <div id="adminBar" class="alert alert-info rounded-0 border-0 border-bottom py-2 mb-0 d-none">
     <div class="container-xl d-flex flex-wrap align-items-center gap-2 small">
-      <i class="bi bi-building-fill-gear"></i><span>Quản trị tối cao đang thao tác tại: <b id="adminUnit"></b></span>
-      <button class="btn btn-sm btn-primary ms-auto" data-act="unitsOpen"><i class="bi bi-arrow-left-right me-1"></i>Chuyển đơn vị</button>
+      <i class="bi bi-building-fill-gear"></i><span><span id="adminLbl">Quản trị tối cao đang thao tác tại:</span> <b id="adminUnit"></b></span>
+      <button class="btn btn-sm btn-warning ms-auto d-none" id="btnPending" data-act="bmPending"><i class="bi bi-inbox me-1"></i>Chờ xác nhận</button>
+      <button class="btn btn-sm btn-primary" data-act="unitsOpen"><i class="bi bi-arrow-left-right me-1"></i>Chuyển đơn vị</button>
     </div>
   </div>
   <div id="viewAsBar" class="alert alert-warning rounded-0 border-0 border-bottom border-warning py-2 mb-0 d-none">
@@ -288,10 +289,11 @@
             <div class="fw-bold text-uppercase small">Bảng thanh toán tiền tự túc phương tiện cá nhân — Biểu mẫu 01</div>
             <div class="small text-secondary">Tháng <b id="qtMonth"></b> · Hao mòn <b id="qtDG1"></b> đ/ngày · Khoán xăng <b id="qtDG2"></b> đ/km · Chỉ tính phiếu <b>Đã duyệt</b> · Số ngày = số ngày khác nhau có công tác</div>
           </div>
-          <button class="btn btn-sm btn-success" data-act="exportQT"><i class="bi bi-file-earmark-excel me-1"></i>Excel BM01</button>
-          <button class="btn btn-sm btn-primary" data-act="printQT"><i class="bi bi-printer me-1"></i>In BM01</button>
+          <button class="btn btn-sm btn-success" id="btnQTx" data-act="exportQT"><i class="bi bi-file-earmark-excel me-1"></i>Excel BM01</button>
+          <button class="btn btn-sm btn-primary" id="btnQTp" data-act="printQT"><i class="bi bi-printer me-1"></i>In BM01</button>
         </div>
       </div>
+      <div id="qtBm"></div>
       <div id="qtWarn"></div>
       <div class="card border-0 shadow-sm">
         <div class="table-responsive">
@@ -371,7 +373,7 @@
     </section>
 
     <footer class="text-center small text-secondary py-4">
-      <i class="bi bi-shield-check text-primary"></i> Hệ thống Sổ Nhật Ký Công Tác & Quyết Toán Phương Tiện (CV 440 — Biểu mẫu 01) · Bản quyền: <b>Phùng Đức Nam - 09.7772.8881</b>
+      <i class="bi bi-shield-check text-primary"></i> Hệ thống Sổ Nhật Ký Công Tác & Quyết Toán Phương Tiện (CV 440 — Biểu mẫu 01) · Bản quyền: <b>Phùng Đức Nam - 09.7772.8881</b> · Phiên bản: <span class="appVer"></span>
     </footer>
   </main>
 
@@ -563,6 +565,23 @@
   </div>
 </div>
 
+<!-- ============ MODAL: TRẢ LẠI BM01 ============ -->
+<div class="modal fade" id="mdBmBack" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold"><i class="bi bi-arrow-return-left me-1"></i>Trả lại Biểu mẫu 01</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><label class="form-label small fw-semibold" for="bmLyDo">Lý do trả lại (bắt buộc)</label><textarea id="bmLyDo" class="form-control" rows="3" maxlength="300"></textarea></div>
+    <div class="modal-footer py-2"><button class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button class="btn btn-danger fw-bold" data-act="bmBackDo">Trả lại</button></div>
+  </div></div>
+</div>
+
+<!-- ============ MODAL: DANH SÁCH CHỜ XÁC NHẬN (Tiền lương) ============ -->
+<div class="modal fade" id="mdPending" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold"><i class="bi bi-inbox me-1"></i>Biểu mẫu 01 chờ xác nhận</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><div id="pdList" class="list-group"></div></div>
+  </div></div>
+</div>
+
 <!-- ============ MODAL: CHUYỂN ĐƠN VỊ (chỉ Quản trị tối cao) ============ -->
 <div class="modal fade" id="mdUnits" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
@@ -623,7 +642,8 @@ const LIB_CHART = "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.mi
 const LIB_XLSX = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
 const KET_QUA = ["Chưa thực hiện", "Đang thực hiện", "Đã hoàn thành", "Tồn tại / Hoãn"];
 const AT_CHIPS = ["Cắt điện, có biện pháp chống đóng điện trở lại", "Kiểm tra không còn điện", "Đặt tiếp địa di động 2 phía", "Treo biển báo, rào chắn khu vực", "Trang bị đủ BHLĐ, dây an toàn", "Có người giám sát an toàn"];
-const ROLE_LABEL = { super: "Quản trị hệ thống", lanh_dao: "Lãnh đạo", tong_hop: "Tổng hợp", to_truong: "Tổ trưởng", chtt: "CHTT / Công nhân" };
+const APP_VER = "v5-tienluong · 07/12/2026 · đợt 3";
+const ROLE_LABEL = { tien_luong: "Tiền lương", super: "Quản trị hệ thống", lanh_dao: "Lãnh đạo", tong_hop: "Tổng hợp", to_truong: "Tổ trưởng", chtt: "CHTT / Công nhân" };
 const ROLE_BADGE = { "Lãnh đạo": "text-bg-primary", "Tổng hợp": "text-bg-info", "Tổ trưởng": "text-bg-warning", "CHTT": "text-bg-success" };
 const KEY = SHEET_ID || "MASTER";
 const LS = { token: "NK7_TK_" + KEY, phone: "NK7_PHONE_" + KEY, data: "NK7_DATA_" + KEY };
@@ -634,7 +654,7 @@ const S = {
   curTask: null, editingId: null, tfMembers: new Set(), editingUser: null, ecp: [], cfgDirty: false, dashInit: false,
   real: null, viewAs: null
 };
-const PERMS_C = { giaoViec: ["lanh_dao", "tong_hop", "to_truong"], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao", "tong_hop"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"] };
+const PERMS_C = { giaoViec: ["lanh_dao", "tong_hop", "to_truong"], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao", "tong_hop"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"], guiXacNhan: ["lanh_dao", "tong_hop"], xacNhan: [] };
 function roleKey(vt) {
   const v = String(vt || "").normalize("NFC").toLowerCase();
   if (v.includes("lãnh đạo") || v.includes("giám đốc")) return "lanh_dao";
@@ -816,7 +836,7 @@ function refresh(silent = true, btn = null) {
   const useVer = silent && !S.viewAs && S.ver && S.verMonth === S.month;
   return call("apiGetData", useVer ? [S.token, S.month, S.ver] : [S.token, S.month], { btn, text: "Đang tải...", key: "LOAD" })
     .then(res => {
-      if (res && res.unchanged) { S.loadedAt = Date.now(); setSync("ok"); return; }
+      if (res && res.unchanged) { S.loadedAt = Date.now(); setSync("ok"); if (res.bm01 && res.bm01.thang === S.month) { const old = S.bm01 && S.bm01.st + S.bm01.fp; S.bm01 = res.bm01; if (S.view === "quyettoan" && old !== S.bm01.st + S.bm01.fp) renderQT(); } return; }
       applyData(res, false); persist();
     })
     .catch(e => {
@@ -833,6 +853,7 @@ function applyData(res, fromCache) {
   S.month = res.month || S.month; S.archivedYears = res.archivedYears || [];
   S.loadedAt = fromCache ? 0 : Date.now();
   if (!fromCache) { S.ver = res.ver || null; S.verMonth = S.month; }
+  S.bm01 = res.bm01 || null;
   S.real = { me: res.me, perms: res.perms };
   if (S.real.me.role !== "super") S.viewAs = null;
   applyViewAs();
@@ -848,10 +869,13 @@ function applyData(res, fromCache) {
 // ---------------------------------------------------------------- XEM THỬ THEO VAI TRÒ (Quản trị)
 function applyViewAs() {
   const isSuperUser = !!(S.real && S.real.me.role === "super");
+  const isTL = !!(S.real && S.real.me.role === "tien_luong");
   $("ddViewAs").classList.toggle("d-none", !isSuperUser);
-  $("ddUnits").classList.toggle("d-none", !isSuperUser);
-  $("adminBar").classList.toggle("d-none", !isSuperUser);
-  if (isSuperUser) $("adminUnit").textContent = `${S.donVi.tenDonVi || ""} (${S.donVi.maDonVi || ""})`;
+  $("ddUnits").classList.toggle("d-none", !(isSuperUser || isTL));
+  $("adminBar").classList.toggle("d-none", !(isSuperUser || isTL));
+  $("btnPending").classList.toggle("d-none", !isTL);
+  $("adminLbl").textContent = isTL ? "Tiền lương đang xem đơn vị:" : "Quản trị tối cao đang thao tác tại:";
+  if (isSuperUser || isTL) $("adminUnit").textContent = `${S.donVi.tenDonVi || ""} (${S.donVi.maDonVi || ""})`;
   $("viewAsBar").classList.toggle("d-none", !S.viewAs);
   if (!S.viewAs) return;
   const u = S.viewAs, role = roleKey(u.vaiTro);
@@ -886,12 +910,15 @@ function applyRoleUI() {
   $("ddRole").textContent = `${ROLE_LABEL[me.role] || ""} · ${me.toDoi || ""}`;
   document.querySelectorAll("[data-perm]").forEach(el => el.classList.toggle("d-none", !S.perms[el.dataset.perm]));
   document.querySelectorAll("[data-mgr]").forEach(el => el.classList.toggle("d-none", !isMgr()));
+  const isTL = me.role === "tien_luong";   // Tiền lương: chỉ thấy Quyết toán BM01
+  document.querySelectorAll('[data-view="dashboard"],[data-view="nhatky"]').forEach(b => (b.closest("li") || b).classList.toggle("d-none", isTL));
+  if (isTL && S.view !== "quyettoan") S.view = "quyettoan";
   $("badgeArchive").classList.toggle("d-none", !S.tasks.some(t => t.luuTru));
   if (!S.dashInit) { S.dashInit = true; if (me.role === "to_truong") S.dashToDoiDefault = me.toDoi; else if (S.viewAs) S.dashToDoiDefault = "ALL"; }
 }
-const viewAllowed = v => v === "dashboard" || v === "nhatky" || (v === "quyettoan" && S.perms.quyetToan) || (v === "nhansu" && S.perms.nhanSu);
+const viewAllowed = v => S.me && S.me.role === "tien_luong" ? v === "quyettoan" : v === "dashboard" || v === "nhatky" || (v === "quyettoan" && S.perms.quyetToan) || (v === "nhansu" && S.perms.nhanSu);
 function switchView(v) {
-  if (!viewAllowed(v)) v = "dashboard";
+  if (!viewAllowed(v)) v = S.me && S.me.role === "tien_luong" ? "quyettoan" : "dashboard";
   const changed = S.view !== v;
   S.view = v;
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("d-none", x.id !== "view-" + v));
@@ -1450,6 +1477,7 @@ function calcQT() {
 function renderQT() {
   const { rows, sum, dg1, dg2 } = calcQT();
   $("qtMonth").textContent = my(S.month); $("qtDG1").textContent = nf(dg1); $("qtDG2").textContent = nf(dg2);
+  renderBm();
   const pending = S.tasks.filter(t => !isDuyet(t)).length;
   $("qtWarn").innerHTML = pending ? alertBox("warning", "bi-exclamation-triangle", `Còn <b>${pending}</b> phiếu trong kỳ chưa được duyệt nên <b>chưa tính</b> vào bảng.`, "gotoNotApproved", "Xem phiếu") : "";
   $("tbQT").innerHTML = rows.length ? rows.map(r => `<tr><td>${r.tt}</td><td class="text-start fw-semibold">${esc(r.name)}</td><td class="text-start text-secondary">${esc(r.chucDanh)}</td>
@@ -1479,6 +1507,80 @@ function docSo(n) {
   for (let i = g.length - 1; i >= 0; i--) { if (g[i] === 0) continue; parts.push(doc3(g[i], i < g.length - 1) + (units[i] ? " " + units[i] : "")); }
   const s = parts.join(" ");
   return s.charAt(0).toUpperCase() + s.slice(1) + " đồng";
+}
+
+// ---------------------------------------------------------------- XÁC NHẬN BM01 (Tiền lương)
+const BM_LABEL = {
+  CHUA_GUI: ["secondary", "bi-hourglass", "Chưa gửi Tiền lương xác nhận"],
+  CHO_XAC_NHAN: ["warning", "bi-hourglass-split", "Đang chờ Tiền lương xác nhận"],
+  DA_XAC_NHAN: ["success", "bi-patch-check-fill", "Tiền lương đã xác nhận"],
+  TRA_LAI: ["danger", "bi-arrow-return-left", "Tiền lương đã trả lại"],
+  CAN_XAC_NHAN_LAI: ["warning", "bi-exclamation-triangle-fill", "Cần xác nhận lại (số liệu đã thay đổi sau khi xác nhận)"]
+};
+const bmOk = () => !!(S.bm01 && S.bm01.thang === S.month);
+function renderBm() {
+  const box = $("qtBm"), px = $("btnQTp"), ex = $("btnQTx");
+  const b = bmOk() ? S.bm01 : null;
+  const can = !!b && b.st === "DA_XAC_NHAN";
+  [px, ex].forEach(x => { x.disabled = !can; x.title = can ? "" : "Chỉ In / xuất Excel sau khi Tiền lương xác nhận"; });
+  if (!b) { box.innerHTML = '<div class="alert alert-secondary py-2 small mb-2"><span class="spinner-border spinner-border-sm me-1"></span>Đang kiểm tra trạng thái xác nhận của Tiền lương...</div>'; return; }
+  const [c, ic, lb] = BM_LABEL[b.st] || BM_LABEL.CHUA_GUI;
+  const extra = [];
+  if (b.gui && b.thoiGui) extra.push(`Gửi: ${esc(b.gui)} lúc ${esc(b.thoiGui)}`);
+  if (b.xl && b.thoiXl && (b.st === "DA_XAC_NHAN" || b.st === "TRA_LAI")) extra.push(`${b.st === "DA_XAC_NHAN" ? "Xác nhận" : "Trả lại"}: ${esc(b.xl)} lúc ${esc(b.thoiXl)}`);
+  if (b.st === "TRA_LAI" && b.lyDo) extra.push(`<b>Lý do:</b> ${esc(b.lyDo)}`);
+  const btns = [];
+  if (S.perms.guiXacNhan && b.st !== "DA_XAC_NHAN" && b.soPhieu > 0) btns.push(`<button class="btn btn-sm btn-warning fw-semibold" data-act="bmGui"><i class="bi bi-send me-1"></i>${b.st === "CHO_XAC_NHAN" ? "Gửi lại" : "Gửi Tiền lương xác nhận"}</button>`);
+  if (S.perms.xacNhan && (b.st === "CHO_XAC_NHAN" || b.st === "CAN_XAC_NHAN_LAI")) btns.push(`<button class="btn btn-sm btn-success fw-semibold" data-act="bmOk"><i class="bi bi-check2-circle me-1"></i>Xác nhận</button>`);
+  if (S.perms.xacNhan && (b.st === "CHO_XAC_NHAN" || b.st === "CAN_XAC_NHAN_LAI" || b.st === "DA_XAC_NHAN")) btns.push(`<button class="btn btn-sm btn-outline-danger fw-semibold" data-act="bmBack"><i class="bi bi-arrow-return-left me-1"></i>Trả lại</button>`);
+  box.innerHTML = `<div class="alert alert-${c} py-2 mb-2 d-flex flex-wrap gap-2 align-items-center">
+    <div class="me-auto"><i class="bi ${ic} me-1"></i><b>${lb}</b> · ${b.soPhieu} phiếu đã duyệt trong kỳ${extra.length ? `<div class="small">${extra.join(" · ")}</div>` : ""}</div>${btns.join("")}</div>`;
+}
+function setBm(res) { if (res && res.bm01) { S.bm01 = res.bm01; if (S.view === "quyettoan") renderQT(); } }
+function bmGui(btn) {
+  confirmBox(`Gửi Biểu mẫu 01 tháng ${my(S.month)} sang Tiền lương xác nhận? Sau khi gửi, nếu số liệu thay đổi thì Tiền lương phải xác nhận lại.`, { ok: "Gửi" }).then(ok => {
+    if (!ok) return;
+    call("apiGuiBM01", [S.token, S.month], { btn, text: "Đang gửi...", key: "BM" }).then(res => { setBm(res); toast("Đã gửi Tiền lương xác nhận"); }).catch(showErr);
+  });
+}
+function bmXacNhan(btn) {
+  const b = S.bm01, { sum } = calcQT();
+  confirmBox(`Xác nhận Biểu mẫu 01 tháng ${my(S.month)} của ${S.donVi.tenDonVi}: ${b.soPhieu} phiếu đã duyệt, tổng cộng ${nf(sum.tong)} đồng?`, { ok: "Xác nhận" }).then(ok => {
+    if (!ok) return;
+    call("apiXacNhanBM01", [S.token, S.month, b.fp], { btn, text: "Đang xác nhận...", key: "BM" }).then(res => { setBm(res); toast("Đã xác nhận Biểu mẫu 01"); }).catch(e => { showErr(e); refresh(false); });
+  });
+}
+function bmBackOpen() { $("bmLyDo").value = ""; showModal("mdBmBack"); setTimeout(() => $("bmLyDo").focus(), 250); }
+function bmBackDo(btn) {
+  const ly = $("bmLyDo").value.trim();
+  if (ly.length < 5) { toast("Vui lòng nhập lý do trả lại (tối thiểu 5 ký tự).", "danger"); return; }
+  call("apiTraLaiBM01", [S.token, S.month, ly], { btn, text: "Đang gửi...", key: "BM" }).then(res => { hideModal("mdBmBack"); setBm(res); toast("Đã trả lại đơn vị"); }).catch(showErr);
+}
+function bmPendingOpen() {
+  $("pdList").innerHTML = '<div class="text-center text-secondary py-3"><span class="spinner-border spinner-border-sm me-1"></span>Đang tải...</div>';
+  showModal("mdPending");
+  call("apiBM01Pending", [S.token], { key: "PEND" }).then(res => {
+    $("pdList").innerHTML = res.list.length ? res.list.map(x => `<button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" data-act="bmGo" data-id="${esc(x.id)}" data-m="${esc(x.thang)}">
+      <span><b>${esc(x.ten)}</b><div class="small text-secondary">Tháng ${esc(my(x.thang))} · gửi bởi ${esc(x.gui)} lúc ${esc(x.thoiGui)}</div></span><i class="bi bi-chevron-right"></i></button>`).join("")
+      : '<div class="text-center text-secondary py-3">Không có biểu mẫu nào đang chờ xác nhận.</div>';
+  }).catch(e => { hideModal("mdPending"); showErr(e); });
+}
+function bmGo(id, month) {
+  hideModal("mdPending");
+  S.month = month; S.view = "quyettoan"; S.bm01 = null;
+  call("apiSwitchUnit", [S.token, id], { key: "SWITCH" }).then(res => {
+    S.token = res.token; saveSession();
+    S.selected.clear(); S.dashInit = false; S.cfgDirty = false; S.nkLimit = 150; S.units = null;
+    applyData(res, false);
+    if (res.month !== month) { $("inpMonth").value = month; S.month = month; refresh(false); }
+    else toast("Đang xem: " + (res.donVi.tenDonVi || ""), "info");
+  }).catch(showErr);
+}
+/** Cổng kiểm tra tại máy chủ ngay trước khi In / xuất Excel BM01. */
+function gateBm(kind, btn, fn) {
+  call("apiBM01Cho", [S.token, S.month, kind], { btn, text: "Đang kiểm tra...", key: "BMG" })
+    .then(res => { setBm(res); fn(); })
+    .catch(e => { showErr(e); if (e && e.code === "BM01") refresh(false); });
 }
 
 // ---------------------------------------------------------------- IN ẤN & EXCEL
@@ -1721,7 +1823,8 @@ const ACTIONS = {
   fToday: () => { $("fDate").value = todayStr(); renderNK(); },
   fClear: () => { $("fDate").value = ""; $("fStatus").value = "ALL"; $("fQ").value = ""; $("fToDoi").value = "ALL"; renderNK(); },
   nkMore: () => { S.nkLimit += 150; renderNK(); },
-  exportNK: () => exportNK(), printNK: () => printNK(), exportQT: () => exportQT(), printQT: () => printQT(), doPrint: () => doPrint(),
+  exportNK: () => exportNK(), printNK: () => printNK(), exportQT: (id, btn) => gateBm("excel", btn, exportQT), printQT: (id, btn) => gateBm("in", btn, printQT),
+  bmGui: (id, btn) => bmGui(btn), bmOk: (id, btn) => bmXacNhan(btn), bmBack: () => bmBackOpen(), bmBackDo: (id, btn) => bmBackDo(btn), bmPending: () => bmPendingOpen(), bmGo: (id, btn) => bmGo(id, btn.dataset.m), doPrint: () => doPrint(),
   addUser: () => openUser(null), editUser: id => openUser(id), resetPin: (id, btn) => resetPin(id, btn), toggleUser: (id, btn) => toggleUser(id, btn),
   archive: (id, btn) => archiveYear(btn),
   cfgGPS: (id, btn) => getGPS(btn, c => { $("cfgToaDo").value = `${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)}`; S.cfgDirty = true; toast(`Đã lấy tọa độ (sai số ±${Math.round(c.accuracy)} m). Bấm Lưu cấu hình để áp dụng.`, "info"); }),
@@ -1793,6 +1896,7 @@ function bindEvents() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".appVer").forEach(x => { x.textContent = APP_VER; });
   bindEvents();
   if (!API_URL) { showFatal("Chưa cấu hình máy chủ", "Trang chưa được gắn địa chỉ máy chủ. Vui lòng liên hệ Tổ Tổng hợp."); $("btnFatalRetry").classList.add("d-none"); return; }
   if (!LINK_OK) { showFatal("Đường link không hợp lệ", "Link đơn vị không đúng hoặc chưa được đăng ký trong hệ thống. Vui lòng dùng đúng link do Tổ Tổng hợp gửi."); $("btnFatalRetry").classList.add("d-none"); return; }
