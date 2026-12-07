@@ -71,6 +71,20 @@
 </div>
 
 <!-- ============ MÀN HÌNH: LỖI / KHÓA ============ -->
+<!-- ============ MÀN HÌNH: TRANG CHỦ (chọn đơn vị) ============ -->
+<div id="scrHome" class="d-none login-bg" style="min-height:100vh;padding:24px 12px">
+  <div class="container" style="max-width:920px">
+    <div class="text-center text-white mb-3">
+      <div class="brand-icon mx-auto mb-2" style="width:58px;height:58px;font-size:1.7rem"><i class="bi bi-lightning-charge-fill"></i></div>
+      <h1 class="h4 fw-bold mb-1">SỔ NHẬT KÝ CÔNG TÁC ĐIỆN TỬ</h1>
+      <div class="small opacity-75">Công ty Điện lực Phú Thọ · Chọn đơn vị của bạn để đăng nhập</div>
+    </div>
+    <input id="homeFind" type="search" class="form-control form-control-lg mb-3" placeholder="Tìm đơn vị..." autocomplete="off">
+    <div id="homeList" class="row g-2"></div>
+    <div class="text-center mt-4 small"><a id="homeAdmin" href="?u=quantri" class="text-white opacity-50 text-decoration-none"></a></div>
+  </div>
+</div>
+
 <div id="scrFatal" class="full-center d-none">
   <div class="card shadow border-0 text-center" style="max-width:420px">
     <div class="card-body p-4">
@@ -313,7 +327,7 @@
     <!-- ===== NHÂN SỰ & CẤU HÌNH ===== -->
     <section id="view-nhansu" class="view d-none">
       <div class="row g-3 mb-3">
-        <div class="col-lg-7">
+        <div class="col-lg-7" data-perm="cauHinh">
           <div class="card border-0 shadow-sm h-100">
             <div class="card-header bg-white fw-bold small text-uppercase text-primary"><i class="bi bi-sliders me-1"></i>Cấu hình trụ sở & đơn giá quyết toán</div>
             <div class="card-body">
@@ -435,6 +449,16 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
       </div>
       <div class="modal-body">
+        <div id="tkChinh" class="alert alert-warning py-2 small d-none"></div>
+        <div id="tkTLKm" class="border rounded p-2 mb-2 d-none">
+          <div class="fw-semibold small mb-1"><i class="bi bi-pencil-square me-1"></i>Tiền lương: chỉnh số Km của phiếu này</div>
+          <div class="row g-2">
+            <div class="col-4"><input id="tlKm" type="number" min="0" max="1000" step="0.1" class="form-control" placeholder="Km mới"></div>
+            <div class="col-8"><input id="tlLyDo" type="text" maxlength="300" class="form-control" placeholder="Lý do chỉnh (bắt buộc, 5–300 ký tự)"></div>
+            <div class="col-12"><button class="btn btn-warning fw-bold" data-act="tlKm"><i class="bi bi-check2 me-1"></i>Lưu Km và gửi xác nhận lại</button>
+              <div class="form-text">Phiếu giữ nguyên trạng thái duyệt; thay đổi được ghi nhật ký và Biểu mẫu 01 tự chuyển về "Chờ xác nhận".</div></div>
+          </div>
+        </div>
         <div id="tkLock" class="alert alert-success py-2 small d-none"><i class="bi bi-lock-fill me-1"></i>Phiếu đã được phê duyệt và khóa. Muốn sửa, Lãnh đạo cần <b>Bỏ duyệt</b> trước.</div>
         <div id="tkInfo"></div>
 
@@ -634,15 +658,24 @@
 // Địa chỉ máy chủ Apps Script (kết thúc bằng /exec).
 const API_URL = "https://script.google.com/macros/s/AKfycbzeR6PWe3fTen4nDrQAYRMFRKJf1kkEdKvVv7L5bXyreWEJRmQmYp22oFVz85qYB7QB/exec";
 // Mã đơn vị lấy từ đường link: ...?id=<mã>. Máy chủ vẫn kiểm tra mã này có nằm trong danh sách được phép hay không.
-const SHEET_ID = (new URLSearchParams(location.search).get("id") || "").trim();
-const LINK_OK = SHEET_ID === "" || /^[A-Za-z0-9_-]{20,80}$/.test(SHEET_ID);
+// Link ngắn: trang 404.html chuyển /dlck thành ?u=dlck. Lần đầu hỏi máy chủ mã file, các lần sau dùng bản đã nhớ trên máy.
+const SLUG = (() => { const u = (new URLSearchParams(location.search).get("u") || "").trim().toLowerCase(); return /^[a-z0-9]{3,12}$/.test(u) ? u : ""; })();
+const ADMIN = SLUG === "quantri";            // /quantri = vào file Master (Quản trị tối cao / Tiền lương)
+const ID_Q = (new URLSearchParams(location.search).get("id") || "").trim();
+let SLUG_ID = ""; try { if (SLUG && !ADMIN && !ID_Q) SLUG_ID = localStorage.getItem("NK7_SLUG_" + SLUG) || ""; } catch (_) {}
+const SHEET_ID = ADMIN ? "" : ID_Q || (/^[A-Za-z0-9_-]{20,80}$/.test(SLUG_ID) ? SLUG_ID : "");
+const ADMIN_LABEL = "Trung tâm điều hành";   // tên hiển thị của lối vào Quản trị (đổi ở đây nếu cần)
+const NEED_RESOLVE = !!SLUG && !ADMIN && !SHEET_ID && !ID_Q;
+const IS_HOME = !SLUG && !ID_Q && !(new URLSearchParams(location.search).has("u"));   // trang gốc không kèm mã: hiện danh sách đơn vị   // có mã ngắn nhưng chưa biết mã file: KHÔNG được rơi vào trang chính (Master)
+const U_BAD = new URLSearchParams(location.search).has("u") && !SLUG && !ID_Q;   // có ?u= nhưng sai định dạng
+const LINK_OK = !U_BAD && (NEED_RESOLVE || SHEET_ID === "" || /^[A-Za-z0-9_-]{20,80}$/.test(SHEET_ID));
 const COMPANY = "CÔNG TY ĐIỆN LỰC PHÚ THỌ";
 const CV_NOTE = "(Kèm theo Công văn số ....../PCPT-TCNS+TCKT +KHVT ngày .../7/2025)";
 const LIB_CHART = "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js";
 const LIB_XLSX = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
 const KET_QUA = ["Chưa thực hiện", "Đang thực hiện", "Đã hoàn thành", "Tồn tại / Hoãn"];
 const AT_CHIPS = ["Cắt điện, có biện pháp chống đóng điện trở lại", "Kiểm tra không còn điện", "Đặt tiếp địa di động 2 phía", "Treo biển báo, rào chắn khu vực", "Trang bị đủ BHLĐ, dây an toàn", "Có người giám sát an toàn"];
-const APP_VER = "v5-tienluong · 07/12/2026 · đợt 3";
+const APP_VER = "v7-linkngan · 07/12/2026 · đợt 3";
 const ROLE_LABEL = { tien_luong: "Tiền lương", super: "Quản trị hệ thống", lanh_dao: "Lãnh đạo", tong_hop: "Tổng hợp", to_truong: "Tổ trưởng", chtt: "CHTT / Công nhân" };
 const ROLE_BADGE = { "Lãnh đạo": "text-bg-primary", "Tổng hợp": "text-bg-info", "Tổ trưởng": "text-bg-warning", "CHTT": "text-bg-success" };
 const KEY = SHEET_ID || "MASTER";
@@ -654,7 +687,7 @@ const S = {
   curTask: null, editingId: null, tfMembers: new Set(), editingUser: null, ecp: [], cfgDirty: false, dashInit: false,
   real: null, viewAs: null
 };
-const PERMS_C = { giaoViec: ["lanh_dao", "tong_hop", "to_truong"], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao", "tong_hop"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"], guiXacNhan: ["lanh_dao", "tong_hop"], xacNhan: [] };
+const PERMS_C = { giaoViec: ["lanh_dao", "to_truong"], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"], guiXacNhan: ["lanh_dao", "tong_hop"], xacNhan: [], suaKm: [] };
 function roleKey(vt) {
   const v = String(vt || "").normalize("NFC").toLowerCase();
   if (v.includes("lãnh đạo") || v.includes("giám đốc")) return "lanh_dao";
@@ -775,7 +808,7 @@ function handleAppError(res) {
 function showErr(e) { if (!e || e.silent || e.code === "AUTH" || e.code === "LOCKED") return; toast(e.message || "Có lỗi xảy ra", "danger"); }
 
 // ---------------------------------------------------------------- phiên & màn hình
-function show(id) { ["scrLoading", "scrLogin", "scrFatal", "scrApp"].forEach(x => $(x).classList.toggle("d-none", x !== id)); }
+function show(id) { ["scrLoading", "scrLogin", "scrFatal", "scrApp", "scrHome"].forEach(x => $(x).classList.toggle("d-none", x !== id)); }
 function closeAllModals() { document.querySelectorAll(".modal.show").forEach(m => bootstrap.Modal.getOrCreateInstance(m).hide()); }
 function showLogin(msg) {
   closeAllModals(); show("scrLogin");
@@ -797,6 +830,7 @@ function readCache() {
   return null;
 }
 function loadUnitName() {
+  if (ADMIN) return;
   rpc("apiUnitInfo", [SHEET_ID]).then(r => {
     if (r && r.status === "success") { const b = $("loginUnit"); b.textContent = r.tenDonVi + " (" + r.maDonVi + ")"; b.classList.remove("d-none"); }
   }, () => {});
@@ -910,15 +944,13 @@ function applyRoleUI() {
   $("ddRole").textContent = `${ROLE_LABEL[me.role] || ""} · ${me.toDoi || ""}`;
   document.querySelectorAll("[data-perm]").forEach(el => el.classList.toggle("d-none", !S.perms[el.dataset.perm]));
   document.querySelectorAll("[data-mgr]").forEach(el => el.classList.toggle("d-none", !isMgr()));
-  const isTL = me.role === "tien_luong";   // Tiền lương: chỉ thấy Quyết toán BM01
-  document.querySelectorAll('[data-view="dashboard"],[data-view="nhatky"]').forEach(b => (b.closest("li") || b).classList.toggle("d-none", isTL));
-  if (isTL && S.view !== "quyettoan") S.view = "quyettoan";
+
   $("badgeArchive").classList.toggle("d-none", !S.tasks.some(t => t.luuTru));
   if (!S.dashInit) { S.dashInit = true; if (me.role === "to_truong") S.dashToDoiDefault = me.toDoi; else if (S.viewAs) S.dashToDoiDefault = "ALL"; }
 }
-const viewAllowed = v => S.me && S.me.role === "tien_luong" ? v === "quyettoan" : v === "dashboard" || v === "nhatky" || (v === "quyettoan" && S.perms.quyetToan) || (v === "nhansu" && S.perms.nhanSu);
+const viewAllowed = v => v === "dashboard" || v === "nhatky" || (v === "quyettoan" && S.perms.quyetToan) || (v === "nhansu" && S.perms.nhanSu);
 function switchView(v) {
-  if (!viewAllowed(v)) v = S.me && S.me.role === "tien_luong" ? "quyettoan" : "dashboard";
+  if (!viewAllowed(v)) v = "dashboard";
   const changed = S.view !== v;
   S.view = v;
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("d-none", x.id !== "view-" + v));
@@ -948,7 +980,7 @@ function populateLists() {
 
 // ---------------------------------------------------------------- hiển thị phiếu
 function statusBadge(t) {
-  if (isDuyet(t)) return '<span class="badge text-bg-success"><i class="bi bi-lock-fill me-1"></i>Đã duyệt</span>';
+  if (isDuyet(t)) return '<span class="badge text-bg-success"><i class="bi bi-lock-fill me-1"></i>Đã duyệt</span>' + (t.chinh ? ' <span class="badge text-bg-warning" title="Tiền lương đã chỉnh Km: ' + nf(t.chinh.kmCu) + " → " + nf(t.chinh.kmMoi) + ' (' + esc(t.chinh.nguoi) + ', ' + esc(t.chinh.thoi) + ')"><i class="bi bi-pencil-fill me-1"></i>Đã chỉnh Km</span>' : "");
   if (isCho(t)) return isReady(t) ? '<span class="badge text-bg-warning">Chờ duyệt</span>' : '<span class="badge text-bg-warning bg-opacity-50">Chờ duyệt · thiếu Km</span>';
   return '<span class="badge text-bg-secondary">Mới giao</span>';
 }
@@ -960,7 +992,7 @@ function canReport(t) {
   if (isDuyet(t) || t.luuTru) return false;
   if (isMine(t)) return true;
   const r = S.me.role;
-  if (r === "super" || r === "tong_hop") return true;
+  if (r === "super") return true;
   if (r === "to_truong") return t.toDoi === S.me.toDoi || normName(t.nguoiPhanCong) === normName(S.me.hoTen);
   return false;
 }
@@ -1216,6 +1248,11 @@ function openTask(id) {
     ${info("Lãnh đạo", t.nguoiDuyet ? esc(t.nguoiDuyet) + (t.nhanXetLanhDao ? ": <i>" + esc(t.nhanXetLanhDao) + "</i>" : "") : (esc(t.nhanXetLanhDao) || "—"))}
   </div>`;
   $("tkLock").classList.toggle("d-none", !isDuyet(t));
+  const ch = $("tkChinh"); ch.classList.toggle("d-none", !t.chinh);
+  if (t.chinh) ch.innerHTML = `<i class="bi bi-pencil-fill me-1"></i><b>Tiền lương đã chỉnh Km:</b> ${nf(t.chinh.kmCu)} → ${nf(t.chinh.kmMoi)} km · ${esc(t.chinh.nguoi)} · ${esc(t.chinh.thoi)}<br><b>Lý do:</b> ${esc(t.chinh.lyDo)}`;
+  const tl = !!S.perms.suaKm && isDuyet(t);
+  $("tkTLKm").classList.toggle("d-none", !tl);
+  if (tl) { $("tlKm").value = t.km || ""; $("tlLyDo").value = ""; }
 
   const rep = canReport(t);
   $("tkReport").classList.toggle("d-none", !rep);
@@ -1529,6 +1566,8 @@ function renderBm() {
   if (b.gui && b.thoiGui) extra.push(`Gửi: ${esc(b.gui)} lúc ${esc(b.thoiGui)}`);
   if (b.xl && b.thoiXl && (b.st === "DA_XAC_NHAN" || b.st === "TRA_LAI")) extra.push(`${b.st === "DA_XAC_NHAN" ? "Xác nhận" : "Trả lại"}: ${esc(b.xl)} lúc ${esc(b.thoiXl)}`);
   if (b.st === "TRA_LAI" && b.lyDo) extra.push(`<b>Lý do:</b> ${esc(b.lyDo)}`);
+  const nChinh = S.tasks.filter(t => t.chinh && isDuyet(t) && t.ngay.startsWith(S.month)).length;
+  if (nChinh) extra.push(`<span class="text-warning-emphasis fw-semibold"><i class="bi bi-pencil-fill"></i> Tiền lương đã chỉnh Km ${nChinh} phiếu trong kỳ (xem dấu "Đã chỉnh Km" ở nhật ký)</span>`);
   const btns = [];
   if (S.perms.guiXacNhan && b.st !== "DA_XAC_NHAN" && b.soPhieu > 0) btns.push(`<button class="btn btn-sm btn-warning fw-semibold" data-act="bmGui"><i class="bi bi-send me-1"></i>${b.st === "CHO_XAC_NHAN" ? "Gửi lại" : "Gửi Tiền lương xác nhận"}</button>`);
   if (S.perms.xacNhan && (b.st === "CHO_XAC_NHAN" || b.st === "CAN_XAC_NHAN_LAI")) btns.push(`<button class="btn btn-sm btn-success fw-semibold" data-act="bmOk"><i class="bi bi-check2-circle me-1"></i>Xác nhận</button>`);
@@ -1548,6 +1587,19 @@ function bmXacNhan(btn) {
   confirmBox(`Xác nhận Biểu mẫu 01 tháng ${my(S.month)} của ${S.donVi.tenDonVi}: ${b.soPhieu} phiếu đã duyệt, tổng cộng ${nf(sum.tong)} đồng?`, { ok: "Xác nhận" }).then(ok => {
     if (!ok) return;
     call("apiXacNhanBM01", [S.token, S.month, b.fp], { btn, text: "Đang xác nhận...", key: "BM" }).then(res => { setBm(res); toast("Đã xác nhận Biểu mẫu 01"); }).catch(e => { showErr(e); refresh(false); });
+  });
+}
+function tlSuaKm(btn) {
+  const t = curTask(); if (!t) return;
+  const km = Number($("tlKm").value), ly = $("tlLyDo").value.trim();
+  if (!($("tlKm").value !== "" && km >= 0 && km <= 1000)) return toast("Số Km không hợp lệ (0–1000)", "warning");
+  if (km === Number(t.km)) return toast("Số Km mới trùng số Km hiện tại", "warning");
+  if (ly.length < 5) return toast("Vui lòng nhập lý do chỉnh (tối thiểu 5 ký tự)", "warning");
+  confirmBox(`Chỉnh Km phiếu ${t.id}: ${nf(t.km)} → ${nf(km)} km? Biểu mẫu 01 tháng ${my(t.ngay.slice(0, 7))} sẽ chuyển về "Chờ xác nhận" để Tiền lương xác nhận lại.`, { ok: "Chỉnh Km" }).then(ok => {
+    if (!ok) return;
+    call("apiTLSuaKm", [S.token, t.id, km, ly], { btn, text: "Đang lưu...", key: "TLKM_" + t.id }).then(res => {
+      applyPatches([res.patch]); setBm(res); persist(); hideModal("mdTask"); renderView(); toast("Đã chỉnh Km và chuyển Biểu mẫu 01 về Chờ xác nhận");
+    }).catch(showErr);
   });
 }
 function bmBackOpen() { $("bmLyDo").value = ""; showModal("mdBmBack"); setTimeout(() => $("bmLyDo").focus(), 250); }
@@ -1824,7 +1876,7 @@ const ACTIONS = {
   fClear: () => { $("fDate").value = ""; $("fStatus").value = "ALL"; $("fQ").value = ""; $("fToDoi").value = "ALL"; renderNK(); },
   nkMore: () => { S.nkLimit += 150; renderNK(); },
   exportNK: () => exportNK(), printNK: () => printNK(), exportQT: (id, btn) => gateBm("excel", btn, exportQT), printQT: (id, btn) => gateBm("in", btn, printQT),
-  bmGui: (id, btn) => bmGui(btn), bmOk: (id, btn) => bmXacNhan(btn), bmBack: () => bmBackOpen(), bmBackDo: (id, btn) => bmBackDo(btn), bmPending: () => bmPendingOpen(), bmGo: (id, btn) => bmGo(id, btn.dataset.m), doPrint: () => doPrint(),
+  tlKm: (id, btn) => tlSuaKm(btn), bmGui: (id, btn) => bmGui(btn), bmOk: (id, btn) => bmXacNhan(btn), bmBack: () => bmBackOpen(), bmBackDo: (id, btn) => bmBackDo(btn), bmPending: () => bmPendingOpen(), bmGo: (id, btn) => bmGo(id, btn.dataset.m), doPrint: () => doPrint(),
   addUser: () => openUser(null), editUser: id => openUser(id), resetPin: (id, btn) => resetPin(id, btn), toggleUser: (id, btn) => toggleUser(id, btn),
   archive: (id, btn) => archiveYear(btn),
   cfgGPS: (id, btn) => getGPS(btn, c => { $("cfgToaDo").value = `${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)}`; S.cfgDirty = true; toast(`Đã lấy tọa độ (sai số ±${Math.round(c.accuracy)} m). Bấm Lưu cấu hình để áp dụng.`, "info"); }),
@@ -1898,9 +1950,37 @@ function bindEvents() {
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".appVer").forEach(x => { x.textContent = APP_VER; });
   bindEvents();
+  if (IS_HOME && API_URL) {
+    $("homeAdmin").textContent = ADMIN_LABEL;
+    let all = []; try { all = JSON.parse(localStorage.getItem("NK7_HOME") || "[]"); } catch (_) {}
+    const draw = () => {
+      const fold = v => String(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+      const q = fold($("homeFind").value.trim());
+      const list = all.filter(x => !q || fold(x.ten).includes(q) || x.ma.includes(q));
+      $("homeList").innerHTML = list.length ? list.map(x => `<div class="col-6 col-md-4"><a class="btn btn-light w-100 text-start fw-semibold py-3" href="?u=${esc(x.ma)}"><i class="bi bi-building me-1 text-primary"></i>${esc(x.ten)}</a></div>`).join("")
+        : `<div class="col-12 text-center text-white">${all.length ? "Không tìm thấy đơn vị phù hợp." : '<span class="spinner-border spinner-border-sm me-1"></span>Đang tải danh sách đơn vị...'}</div>`;
+    };
+    $("homeFind").addEventListener("input", draw);
+    show("scrHome"); draw();
+    rpc("apiListUnitsPublic", []).then(r => {
+      if (r && r.status === "success") { all = r.list; try { localStorage.setItem("NK7_HOME", JSON.stringify(all)); } catch (_) {} draw(); }
+      else if (!all.length) $("homeList").innerHTML = '<div class="col-12 text-center text-white">Không tải được danh sách đơn vị. Vui lòng tải lại trang.</div>';
+    }, () => { if (!all.length) $("homeList").innerHTML = '<div class="col-12 text-center text-white">Không kết nối được máy chủ. Kiểm tra mạng rồi tải lại trang.</div>'; });
+    return;
+  }
+  if (SLUG && SHEET_ID) { try { history.replaceState(null, "", location.pathname.replace(/[^\/]*$/, "") + SLUG); } catch (_) {} }   // giữ link ngắn trên thanh địa chỉ
+  if (NEED_RESOLVE && API_URL) {
+    show("scrLoading");
+    rpc("apiResolveUnit", [SLUG]).then(r => {
+      if (r && r.status === "success" && /^[A-Za-z0-9_-]{20,80}$/.test(r.id)) { try { localStorage.setItem("NK7_SLUG_" + SLUG, r.id); } catch (_) {} location.reload(); }
+      else { $("btnFatalRetry").classList.add("d-none"); showFatal("Đường link không hợp lệ", (r && r.message) || "Mã đơn vị chưa được đăng ký trong hệ thống. Vui lòng dùng đúng link do Tổ Tổng hợp gửi."); }
+    }, () => { showFatal("Không kết nối được máy chủ", "Kiểm tra mạng rồi tải lại trang."); });
+    return;
+  }
   if (!API_URL) { showFatal("Chưa cấu hình máy chủ", "Trang chưa được gắn địa chỉ máy chủ. Vui lòng liên hệ Tổ Tổng hợp."); $("btnFatalRetry").classList.add("d-none"); return; }
   if (!LINK_OK) { showFatal("Đường link không hợp lệ", "Link đơn vị không đúng hoặc chưa được đăng ký trong hệ thống. Vui lòng dùng đúng link do Tổ Tổng hợp gửi."); $("btnFatalRetry").classList.add("d-none"); return; }
   S.month = curMonth(); $("inpMonth").value = S.month;
+  if (ADMIN) { const b = $("loginUnit"); b.textContent = ADMIN_LABEL; b.classList.remove("d-none"); }
   try { S.token = localStorage.getItem(LS.token); } catch (_) { S.token = null; }
   if (!S.token) { showLogin(); return; }
   const cached = readCache();

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Sổ nhật ký điện tử</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Link ngắn dạng .../so-nhat-ky-web/dlck -> chuyển sang trang chính kèm ?u=dlck (GitHub Pages không có đường dẫn động).
+(function () {
+  var base = location.pathname.split("/").slice(0, 2).join("/") + "/";   // "/so-nhat-ky-web/"
+  var slug = location.pathname.slice(base.length).replace(/\/+$/, "").toLowerCase();
+  if (/^[a-z0-9]{3,12}$/.test(slug)) location.replace(base + "?u=" + slug);
+  else location.replace(base);
+})();
+</script></head>
+<body style="font-family:sans-serif;text-align:center;padding:40px;color:#555">Đang chuyển hướng...</body></html>
