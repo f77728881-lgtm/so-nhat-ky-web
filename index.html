@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3d91">
+  <title>Sổ Nhật Ký Công Tác & Quyết Toán Điện Tử</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root { --brand:#0b3d91; --brand-dark:#082c6c; --accent:#ffc107; --bg:#f2f4f8; }
+    body { background:var(--bg); font-size:15px; -webkit-tap-highlight-color:transparent; }
+    .app-navbar { background:linear-gradient(90deg,var(--brand-dark),var(--brand)); }
+    .brand-icon { width:38px; height:38px; border-radius:10px; background:var(--accent); color:var(--brand-dark); display:grid; place-items:center; font-size:1.25rem; flex:0 0 auto; }
+    .min-w-0 { min-width:0; }
+    .full-center { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:1rem; }
+    .login-bg { background:linear-gradient(135deg,#061f4d,#0b3d91 55%,#1a5fd0); }
+    .nav-pills .nav-link { color:#495057; font-weight:600; }
+    .nav-pills .nav-link.active { background:var(--brand); }
+    .kpi .label { font-size:.72rem; font-weight:700; text-transform:uppercase; color:#6c757d; letter-spacing:.02em; }
+    .kpi .value { font-size:1.55rem; font-weight:800; line-height:1.2; }
+    .task-card { border-left:4px solid #adb5bd !important; }
+    .task-card.st-cho { border-left-color:#ffc107 !important; }
+    .task-card.st-duyet { border-left-color:#198754 !important; }
+    .safety { color:#b02a37; font-size:.82rem; }
+    .clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .table-nk td { font-size:.86rem; vertical-align:top; }
+    .table-nk .col-nd { min-width:220px; } .table-nk .col-at { min-width:220px; max-width:320px; }
+    .member-box { max-height:190px; overflow-y:auto; border:1px solid #dee2e6; border-radius:.375rem; padding:.25rem .5rem; background:#f8f9fa; }
+    .member-box .form-check { padding-top:.2rem; padding-bottom:.2rem; }
+    .kq-grid { display:grid; grid-template-columns:1fr 1fr; gap:.4rem; }
+    .kq-grid .btn { padding:.55rem .25rem; font-weight:600; font-size:.88rem; }
+    .btn-touch { min-height:46px; }
+    .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:1030; background:#fff; border-top:1px solid #dee2e6; display:flex; padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -2px 10px rgba(0,0,0,.05); }
+    .bottom-nav button { flex:1; border:0; background:none; padding:.5rem 0 .4rem; font-size:.7rem; color:#6c757d; display:flex; flex-direction:column; align-items:center; gap:1px; }
+    .bottom-nav button i { font-size:1.3rem; }
+    .bottom-nav button.active { color:var(--brand); font-weight:700; }
+    .fab { position:fixed; right:16px; bottom:calc(74px + env(safe-area-inset-bottom)); z-index:1031; width:58px; height:58px; border-radius:50%; font-size:1.6rem; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+    @media (max-width:767.98px) { main { padding-bottom:96px; } .container-xl { padding-left:.6rem; padding-right:.6rem; } }
+    .sticky-bulk { position:sticky; top:62px; z-index:5; }
+    #cfBody { white-space:pre-line; }
+    .print-paper { background:#fff; max-width:1123px; margin:0 auto; padding:24px; box-shadow:0 2px 16px rgba(0,0,0,.15); }
+    .print-doc { font-family:"Times New Roman",Times,serif; color:#000; font-size:10.5pt; }
+    .print-doc table.grid { border-collapse:collapse; width:100%; }
+    .print-doc table.grid th, .print-doc table.grid td { border:1px solid #000; padding:3px 4px; vertical-align:top; }
+    .print-doc table.grid th { text-align:center; font-weight:bold; background:#f1f1f1; }
+    .print-doc .c { text-align:center; } .print-doc .r { text-align:right; } .print-doc .b { font-weight:bold; } .print-doc .i { font-style:italic; }
+    .print-doc .hdr { display:flex; justify-content:space-between; gap:12px; text-align:center; }
+    .print-doc .sign { display:grid; text-align:center; font-weight:bold; margin-top:14px; }
+    .print-doc .sign .sp { height:70px; }
+    [contenteditable=true]:hover { background:#fff3cd; }
+    [contenteditable=true]:focus { outline:1px dashed #b58105; background:#fff8e1; }
+    #printArea { display:none; }
+    @media print {
+      @page { size:A4 landscape; margin:7mm; }
+      body { background:#fff !important; }
+      body > *:not(#printArea) { display:none !important; }
+      #printArea { display:block !important; }
+      [contenteditable] { background:none !important; outline:none !important; }
+      .print-doc table.grid th { background:#eee !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============ MÀN HÌNH: ĐANG TẢI ============ -->
+<div id="scrLoading" class="full-center flex-column text-center">
+  <div class="spinner-border text-primary mb-3" role="status"></div>
+  <div class="text-secondary">Đang tải dữ liệu...</div>
+</div>
+
+<!-- ============ MÀN HÌNH: LỖI / KHÓA ============ -->
+<div id="scrFatal" class="full-center d-none">
+  <div class="card shadow border-0 text-center" style="max-width:420px">
+    <div class="card-body p-4">
+      <div class="display-6 text-danger mb-2"><i class="bi bi-exclamation-octagon"></i></div>
+      <h1 class="h5 fw-bold" id="fatalTitle">Có lỗi</h1>
+      <p class="text-secondary small mb-3" id="fatalMsg"></p>
+      <button class="btn btn-primary" data-act="retry" id="btnFatalRetry"><i class="bi bi-arrow-clockwise me-1"></i>Thử lại</button>
+      <div class="small text-secondary mt-3 border-top pt-2">Bản quyền: <b>Phùng Đức Nam - 09.7772.8881</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MÀN HÌNH: ĐĂNG NHẬP ============ -->
+<div id="scrLogin" class="full-center login-bg d-none">
+  <div class="card shadow-lg border-0" style="max-width:390px;width:100%">
+    <div class="card-body p-4">
+      <div class="text-center mb-3">
+        <div class="brand-icon mx-auto mb-2" style="width:58px;height:58px;font-size:1.7rem"><i class="bi bi-lightning-charge-fill"></i></div>
+        <h1 class="h5 fw-bold mb-0">SỔ NHẬT KÝ CÔNG TÁC</h1>
+        <div class="text-secondary small">& Quyết toán phương tiện (BM01)</div>
+        <div class="badge text-bg-primary mt-2 d-none" id="loginUnit"></div>
+      </div>
+      <form id="frmLogin" novalidate autocomplete="on">
+        <label class="form-label small fw-semibold mb-1" for="inpPhone">Số điện thoại</label>
+        <input id="inpPhone" type="tel" inputmode="numeric" autocomplete="username" class="form-control form-control-lg mb-3" placeholder="VD: 0912345678" required>
+        <label class="form-label small fw-semibold mb-1" for="inpPin">Mã PIN</label>
+        <div class="input-group input-group-lg">
+          <input id="inpPin" type="password" inputmode="numeric" autocomplete="current-password" class="form-control" placeholder="••••••" required>
+          <button class="btn btn-outline-secondary" type="button" id="btnTogglePin" aria-label="Hiện/ẩn PIN"><i class="bi bi-eye"></i></button>
+        </div>
+        <div id="loginErr" class="alert alert-danger py-2 small mt-3 mb-0 d-none"></div>
+        <button class="btn btn-primary btn-lg w-100 mt-3 fw-bold" id="btnLogin" type="submit">Đăng nhập</button>
+      </form>
+      <div class="small text-secondary mt-3 text-center">Quên PIN? Liên hệ Tổ Tổng hợp của đơn vị để đặt lại.</div>
+      <div class="text-center small text-secondary mt-2 border-top pt-2">Bản quyền: <b>Phùng Đức Nam - 09.7772.8881</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ỨNG DỤNG ============ -->
+<div id="scrApp" class="d-none">
+  <nav class="navbar navbar-dark app-navbar sticky-top py-2 shadow-sm">
+    <div class="container-xl flex-nowrap gap-2">
+      <div class="d-flex align-items-center gap-2 min-w-0">
+        <div class="brand-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+        <div class="lh-sm min-w-0">
+          <div class="fw-bold text-white small text-uppercase text-truncate">Sổ nhật ký & Quyết toán</div>
+          <div class="text-warning small fw-semibold text-truncate" id="lblUnit"></div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <span id="syncStatus" class="badge rounded-pill text-bg-light d-none d-sm-inline-block"></span>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-light dropdown-toggle d-flex align-items-center gap-1" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle"></i><span id="lblUser" class="d-none d-sm-inline text-truncate" style="max-width:150px"></span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow">
+            <li class="px-3 py-2"><div class="fw-bold" id="ddName"></div><div class="small text-secondary" id="ddRole"></div></li>
+            <li><hr class="dropdown-divider"></li>
+            <li class="d-none" id="ddUnits"><button class="dropdown-item text-primary fw-semibold" data-act="unitsOpen"><i class="bi bi-building me-2"></i>Chuyển đơn vị...</button></li>
+            <li class="d-none" id="ddViewAs"><button class="dropdown-item text-warning-emphasis fw-semibold" data-act="viewAsOpen"><i class="bi bi-person-badge me-2"></i>Xem thử theo vai trò...</button></li>
+            <li><button class="dropdown-item" data-act="refresh"><i class="bi bi-arrow-clockwise me-2"></i>Làm mới dữ liệu</button></li>
+            <li><button class="dropdown-item" data-act="changePin"><i class="bi bi-key me-2"></i>Đổi mã PIN</button></li>
+            <li><button class="dropdown-item" data-act="install"><i class="bi bi-phone me-2"></i>Cài app ra màn hình chính</button></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><button class="dropdown-item text-danger" data-act="logout"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div id="adminBar" class="alert alert-info rounded-0 border-0 border-bottom py-2 mb-0 d-none">
+    <div class="container-xl d-flex flex-wrap align-items-center gap-2 small">
+      <i class="bi bi-building-fill-gear"></i><span>Quản trị tối cao đang thao tác tại: <b id="adminUnit"></b></span>
+      <button class="btn btn-sm btn-primary ms-auto" data-act="unitsOpen"><i class="bi bi-arrow-left-right me-1"></i>Chuyển đơn vị</button>
+    </div>
+  </div>
+  <div id="viewAsBar" class="alert alert-warning rounded-0 border-0 border-bottom border-warning py-2 mb-0 d-none">
+    <div class="container-xl d-flex flex-wrap align-items-center gap-2 small">
+      <i class="bi bi-eye-fill"></i><span>Đang <b>xem thử</b> giao diện của <b id="viewAsName"></b> (<span id="viewAsRole"></span>). Thao tác lưu vẫn ghi dưới tài khoản Quản trị.</span>
+      <button class="btn btn-sm btn-dark ms-auto" data-act="viewAsExit"><i class="bi bi-x-lg me-1"></i>Thoát xem thử</button>
+    </div>
+  </div>
+
+  <main class="container-xl pt-3">
+    <!-- Thanh điều hướng desktop -->
+    <ul class="nav nav-pills gap-1 d-none d-md-flex mb-3 align-items-center">
+      <li class="nav-item"><button class="nav-link active" data-view="dashboard"><i class="bi bi-speedometer2 me-1"></i>Tổng quan</button></li>
+      <li class="nav-item"><button class="nav-link" data-view="nhatky"><i class="bi bi-journal-text me-1"></i>Sổ nhật ký</button></li>
+      <li class="nav-item" data-perm="quyetToan"><button class="nav-link" data-view="quyettoan"><i class="bi bi-cash-coin me-1"></i>Quyết toán BM01</button></li>
+      <li class="nav-item" data-perm="nhanSu"><button class="nav-link" data-view="nhansu"><i class="bi bi-people me-1"></i>Nhân sự & Cấu hình</button></li>
+      <li class="nav-item ms-auto" data-perm="giaoViec"><button class="btn btn-outline-primary fw-semibold" data-act="importEcp"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import ECP</button></li>
+      <li class="nav-item" data-perm="giaoViec"><button class="btn btn-success fw-bold" data-act="newTask"><i class="bi bi-plus-circle me-1"></i>Giao việc mới</button></li>
+    </ul>
+
+    <!-- Kỳ dữ liệu -->
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body py-2 d-flex flex-wrap align-items-center gap-2">
+        <label class="small fw-semibold text-secondary mb-0" for="inpMonth"><i class="bi bi-calendar3 me-1"></i>Kỳ</label>
+        <div class="input-group input-group-sm" style="width:auto">
+          <button class="btn btn-outline-secondary" data-act="monthPrev" aria-label="Tháng trước"><i class="bi bi-chevron-left"></i></button>
+          <input type="month" id="inpMonth" class="form-control form-control-sm" style="width:175px">
+          <button class="btn btn-outline-secondary" data-act="monthNext" aria-label="Tháng sau"><i class="bi bi-chevron-right"></i></button>
+        </div>
+        <span id="badgeArchive" class="badge text-bg-danger d-none"><i class="bi bi-archive me-1"></i>Gồm dữ liệu sổ lưu trữ (chỉ xem)</span>
+        <span class="badge text-bg-secondary d-sm-none ms-auto" id="syncStatusMobile"></span>
+      </div>
+    </div>
+
+    <!-- ===== TỔNG QUAN ===== -->
+    <section id="view-dashboard" class="view">
+      <div id="dashTodo"></div>
+      <div id="dashToday" class="card border-0 shadow-sm mb-3 d-none">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <div class="fw-bold text-primary text-uppercase small"><i class="bi bi-broadcast-pin text-success me-1"></i>Việc của tôi hôm nay <span id="todayLbl" class="text-secondary"></span></div>
+          <span id="todayCount" class="badge rounded-pill text-bg-primary"></span>
+        </div>
+        <div class="card-body p-2 vstack gap-2" id="todayList"></div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+        <div class="btn-group btn-group-sm" role="group">
+          <button class="btn btn-outline-primary" data-act="presetToday" id="btnPresetToday">Hôm nay</button>
+          <button class="btn btn-outline-primary active" data-act="presetMonth" id="btnPresetMonth">Cả kỳ</button>
+        </div>
+        <select id="dashToDoi" class="form-select form-select-sm w-auto" data-mgr></select>
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm kpi h-100"><div class="card-body p-3"><div class="label" id="kpiL1">Tổng phiếu</div><div class="value text-dark" id="kpiV1">0</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm kpi h-100"><div class="card-body p-3"><div class="label" id="kpiL2">Hoàn thành</div><div class="value text-success" id="kpiV2">0%</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm kpi h-100"><div class="card-body p-3"><div class="label" id="kpiL3">Chờ duyệt</div><div class="value text-warning" id="kpiV3">0</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm kpi h-100"><div class="card-body p-3"><div class="label" id="kpiL4">Tổng Km</div><div class="value text-primary" id="kpiV4">0</div></div></div></div>
+      </div>
+
+      <div id="dashEmpty" class="card border-0 shadow-sm text-center d-none">
+        <div class="card-body py-5">
+          <div class="display-6 text-secondary mb-2"><i class="bi bi-inbox"></i></div>
+          <div class="fw-semibold">Chưa có phiếu công tác nào trong kỳ này</div>
+          <div class="small text-secondary mb-3">Biểu đồ và số liệu sẽ hiện khi có phiếu được giao.</div>
+          <div class="d-flex gap-2 justify-content-center flex-wrap" data-perm="giaoViec">
+            <button class="btn btn-success fw-bold" data-act="newTask"><i class="bi bi-plus-circle me-1"></i>Giao việc mới</button>
+            <button class="btn btn-outline-primary" data-act="importEcp"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import từ ECP</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3" id="chartRow" data-mgr>
+        <div class="col-lg-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small fw-bold text-uppercase text-secondary mb-2">Tiến độ phê duyệt</div><div style="height:220px"><canvas id="chStatus"></canvas></div></div></div></div>
+        <div class="col-lg-8"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small fw-bold text-uppercase text-secondary mb-2">Số Km theo Chỉ huy trực tiếp (top 15)</div><div style="height:220px"><canvas id="chKm"></canvas></div></div></div></div>
+      </div>
+    </section>
+
+    <!-- ===== SỔ NHẬT KÝ ===== -->
+    <section id="view-nhatky" class="view d-none">
+      <div class="card border-0 shadow-sm mb-2">
+        <div class="card-body py-2">
+          <div class="d-flex d-md-none gap-2 align-items-center">
+            <button class="btn btn-sm btn-outline-secondary flex-fill" type="button" data-bs-toggle="collapse" data-bs-target="#nkFilters"><i class="bi bi-funnel me-1"></i>Bộ lọc & tìm kiếm <span id="fCount" class="badge text-bg-primary d-none"></span></button>
+            <button class="btn btn-sm btn-light border" data-act="fToday">Hôm nay</button>
+          </div>
+          <div class="row g-2 align-items-end collapse d-md-flex mt-1 mt-md-0" id="nkFilters">
+            <div class="col-6 col-md-2"><label class="form-label small mb-0" for="fDate">Ngày</label><input type="date" id="fDate" class="form-control form-control-sm"></div>
+            <div class="col-6 col-md-2" data-mgr><label class="form-label small mb-0" for="fToDoi">Tổ / Đội</label><select id="fToDoi" class="form-select form-select-sm"></select></div>
+            <div class="col-6 col-md-2"><label class="form-label small mb-0" for="fStatus">Trạng thái</label>
+              <select id="fStatus" class="form-select form-select-sm">
+                <option value="ALL">Tất cả</option><option value="MOI">Mới giao</option><option value="NOTDONE">Chưa hoàn thành</option>
+                <option value="CHO">Chờ duyệt</option><option value="READY">Đủ điều kiện duyệt</option><option value="DUYET">Đã duyệt</option>
+              </select></div>
+            <div class="col-6 col-md-3"><label class="form-label small mb-0" for="fQ">Tìm kiếm</label><input type="search" id="fQ" class="form-control form-control-sm" placeholder="Mã, nội dung, TBA, tên..."></div>
+            <div class="col-12 col-md-3 d-flex gap-1 flex-wrap justify-content-md-end">
+              <button class="btn btn-sm btn-light border d-none d-md-inline-block" data-act="fToday">Hôm nay</button>
+              <button class="btn btn-sm btn-light border" data-act="fClear" title="Xóa bộ lọc"><i class="bi bi-x-circle"></i></button>
+              <button class="btn btn-sm btn-success" data-act="exportNK"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+              <button class="btn btn-sm btn-dark" data-act="printNK"><i class="bi bi-printer"></i> In A4</button>
+              <button class="btn btn-sm btn-outline-primary d-md-none" data-act="importEcp" data-perm="giaoViec"><i class="bi bi-file-earmark-arrow-up"></i> ECP</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bulkBar" class="alert alert-warning py-2 px-3 d-flex flex-wrap align-items-center gap-2 sticky-bulk shadow-sm d-none">
+        <div class="form-check mb-0">
+          <input class="form-check-input" type="checkbox" id="chkAllReady">
+          <label class="form-check-label small fw-semibold" for="chkAllReady">Chọn tất cả phiếu đủ điều kiện (<span id="readyCount">0</span>)</label>
+        </div>
+        <button class="btn btn-sm btn-success ms-auto fw-bold" data-act="bulkApprove" id="btnBulkApprove" disabled><i class="bi bi-check2-all me-1"></i>Duyệt <span id="selCount">0</span> phiếu</button>
+      </div>
+
+      <div class="small text-secondary mb-1" id="nkSummary"></div>
+      <div class="card border-0 shadow-sm d-none d-md-block">
+        <div class="table-responsive">
+          <table class="table table-hover table-nk mb-0">
+            <thead class="table-light small text-uppercase">
+              <tr>
+                <th style="width:34px" data-perm="duyet"></th>
+                <th>Mã / Ngày</th><th class="col-nd">Nội dung & Địa điểm</th><th class="col-at">Biện pháp an toàn</th>
+                <th>CHTT & Nhóm</th><th class="text-center">Km / GPS</th><th class="text-center">Kết quả</th><th class="text-center">Trạng thái</th><th class="text-end">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="tbNK"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="cardsNK" class="d-md-none vstack gap-2"></div>
+      <div class="text-center my-3 d-none" id="nkMoreWrap"><button class="btn btn-outline-secondary btn-sm" data-act="nkMore">Hiển thị thêm</button></div>
+    </section>
+
+    <!-- ===== QUYẾT TOÁN ===== -->
+    <section id="view-quyettoan" class="view d-none">
+      <div class="card border-0 shadow-sm mb-2">
+        <div class="card-body py-2 d-flex flex-wrap gap-2 align-items-center">
+          <div class="me-auto">
+            <div class="fw-bold text-uppercase small">Bảng thanh toán tiền tự túc phương tiện cá nhân — Biểu mẫu 01</div>
+            <div class="small text-secondary">Tháng <b id="qtMonth"></b> · Hao mòn <b id="qtDG1"></b> đ/ngày · Khoán xăng <b id="qtDG2"></b> đ/km · Chỉ tính phiếu <b>Đã duyệt</b> · Số ngày = số ngày khác nhau có công tác</div>
+          </div>
+          <button class="btn btn-sm btn-success" data-act="exportQT"><i class="bi bi-file-earmark-excel me-1"></i>Excel BM01</button>
+          <button class="btn btn-sm btn-primary" data-act="printQT"><i class="bi bi-printer me-1"></i>In BM01</button>
+        </div>
+      </div>
+      <div id="qtWarn"></div>
+      <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm mb-0 text-center align-middle small">
+            <thead class="table-light">
+              <tr><th rowspan="2">TT</th><th rowspan="2" class="text-start">Họ và tên</th><th rowspan="2" class="text-start">Chức danh</th>
+                <th colspan="3" class="table-primary">Chi phí hao mòn phương tiện</th><th colspan="3" class="table-warning">Chi phí hỗ trợ xăng xe</th>
+                <th rowspan="2">Tổng cộng</th><th rowspan="2">Số phiếu</th></tr>
+              <tr><th>Số ngày (1)</th><th>Đơn giá (2)</th><th>Thành tiền (3=1×2)</th><th>Tổng km (4)</th><th>Đơn giá (5)</th><th>Thành tiền (6=4×5)</th></tr>
+            </thead>
+            <tbody id="tbQT"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== NHÂN SỰ & CẤU HÌNH ===== -->
+    <section id="view-nhansu" class="view d-none">
+      <div class="row g-3 mb-3">
+        <div class="col-lg-7">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-bold small text-uppercase text-primary"><i class="bi bi-sliders me-1"></i>Cấu hình trụ sở & đơn giá quyết toán</div>
+            <div class="card-body">
+              <form id="frmCfg" class="row g-2" novalidate>
+                <div class="col-12">
+                  <label class="form-label small fw-semibold mb-1" for="cfgToaDo">Tọa độ trụ sở (Vĩ độ, Kinh độ)</label>
+                  <div class="input-group">
+                    <input id="cfgToaDo" class="form-control font-monospace" placeholder="21.318026, 105.388500" required>
+                    <button class="btn btn-outline-success" type="button" data-act="cfgGPS" title="Lấy vị trí hiện tại (khi đang đứng tại trụ sở)"><i class="bi bi-crosshair"></i></button>
+                  </div>
+                </div>
+                <div class="col-4"><label class="form-label small fw-semibold mb-1" for="cfgHM">Hao mòn (đ/ngày)</label><input type="number" id="cfgHM" class="form-control" min="0" required></div>
+                <div class="col-4"><label class="form-label small fw-semibold mb-1" for="cfgXang">Khoán xăng (đ/km)</label><input type="number" id="cfgXang" class="form-control" min="0" required></div>
+                <div class="col-4"><label class="form-label small fw-semibold mb-1" for="cfgHeSo">Hệ số uốn lượn</label><input type="number" step="0.05" min="1" max="3" id="cfgHeSo" class="form-control" required></div>
+                <div class="col-12 d-none" id="superBox">
+                  <div class="row g-2 p-2 rounded bg-warning-subtle border border-warning-subtle">
+                    <div class="col-sm-6"><label class="form-label small fw-bold mb-1" for="cfgTrangThai"><i class="bi bi-lock me-1"></i>Trạng thái đơn vị</label>
+                      <select id="cfgTrangThai" class="form-select"><option value="HOAT_DONG">HOẠT ĐỘNG</option><option value="TAM_KHOA">TẠM KHÓA truy cập</option></select></div>
+                    <div class="col-sm-6"><label class="form-label small fw-bold mb-1" for="cfgGoi"><i class="bi bi-layers me-1"></i>Gói tính năng</label>
+                      <select id="cfgGoi" class="form-select"><option value="FULL">FULL (Nhật ký + Quyết toán)</option><option value="CHI_NHAT_KY">Chỉ Sổ nhật ký</option></select></div>
+                  </div>
+                </div>
+                <div class="col-12 text-end"><button class="btn btn-primary fw-bold" type="submit" id="btnCfgSave"><i class="bi bi-save me-1"></i>Lưu cấu hình</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-bold small text-uppercase text-warning-emphasis"><i class="bi bi-archive me-1"></i>Đóng sổ & lưu trữ theo năm</div>
+            <div class="card-body small">
+              <p class="text-secondary mb-2">Chuyển toàn bộ phiếu của một năm sang trang <code>LUU_TRU_YYYY</code> để sổ hiện hành luôn nhẹ. Dữ liệu lưu trữ vẫn xem được bằng cách chọn <b>Kỳ dữ liệu</b> của năm đó.</p>
+              <div class="input-group" style="max-width:300px">
+                <input type="number" id="inpArchiveYear" min="2020" max="2099" class="form-control fw-bold text-center">
+                <button class="btn btn-warning fw-bold" data-act="archive"><i class="bi bi-folder-plus me-1"></i>Đóng sổ năm</button>
+              </div>
+              <div class="mt-2 text-secondary" id="archivedInfo"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white d-flex flex-wrap gap-2 align-items-center">
+          <div class="fw-bold small text-uppercase me-auto"><i class="bi bi-people me-1"></i>Danh bạ & phân quyền (<span id="nsCount">0</span>)</div>
+          <input type="search" id="nsQ" class="form-control form-control-sm" style="max-width:220px" placeholder="Tìm tên, SĐT, tổ...">
+          <button class="btn btn-sm btn-primary fw-bold" data-act="addUser"><i class="bi bi-person-plus me-1"></i>Thêm cán bộ</button>
+        </div>
+        <div id="nsWarn"></div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 small align-middle">
+            <thead class="table-light"><tr><th>SĐT đăng nhập</th><th>Họ và tên</th><th>Tổ / Đội</th><th>Chức danh</th><th class="text-center">Vai trò</th><th class="text-center">Trạng thái</th><th class="text-end">Tác vụ</th></tr></thead>
+            <tbody id="tbNS"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center small text-secondary py-4">
+      <i class="bi bi-shield-check text-primary"></i> Hệ thống Sổ Nhật Ký Công Tác & Quyết Toán Phương Tiện (CV 440 — Biểu mẫu 01) · Bản quyền: <b>Phùng Đức Nam - 09.7772.8881</b>
+    </footer>
+  </main>
+
+  <!-- Điều hướng dưới (điện thoại) -->
+  <nav class="bottom-nav d-md-none">
+    <button data-view="dashboard" class="active"><i class="bi bi-speedometer2"></i>Tổng quan</button>
+    <button data-view="nhatky"><i class="bi bi-journal-text"></i>Nhật ký</button>
+    <button data-view="quyettoan" data-perm="quyetToan"><i class="bi bi-cash-coin"></i>Quyết toán</button>
+    <button data-view="nhansu" data-perm="nhanSu"><i class="bi bi-people"></i>Nhân sự</button>
+  </nav>
+  <button class="btn btn-success fab d-md-none" data-act="newTask" data-perm="giaoViec" aria-label="Giao việc mới"><i class="bi bi-plus-lg"></i></button>
+</div>
+
+<!-- ============ MODAL: GIAO VIỆC / SỬA PHIẾU ============ -->
+<div class="modal fade" id="mdTaskForm" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+    <form class="modal-content" id="frmTask" novalidate>
+      <div class="modal-header py-2">
+        <h5 class="modal-title fs-6 fw-bold text-uppercase" id="tfTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-2">
+          <div class="col-6 col-md-4"><label class="form-label small fw-semibold mb-1">Mã phiếu</label><div class="form-control bg-light fw-bold text-primary text-truncate" id="tfId"></div></div>
+          <div class="col-6 col-md-4"><label class="form-label small fw-semibold mb-1" for="tfToDoi">Tổ phụ trách</label><select id="tfToDoi" class="form-select" required></select></div>
+          <div class="col-12 col-md-4"><label class="form-label small fw-semibold mb-1" for="tfNgay">Ngày công tác</label><input type="date" id="tfNgay" class="form-control" required></div>
+          <div class="col-6"><label class="form-label small fw-semibold mb-1" for="tfGioBD">Giờ bắt đầu</label><input type="time" id="tfGioBD" class="form-control" required></div>
+          <div class="col-6"><label class="form-label small fw-semibold mb-1" for="tfGioKT">Dự kiến kết thúc</label><input type="time" id="tfGioKT" class="form-control" required></div>
+          <div class="col-12"><label class="form-label small fw-semibold mb-1" for="tfNoiDung">Nội dung công tác</label>
+            <textarea id="tfNoiDung" rows="2" class="form-control" required maxlength="1000" placeholder="Nội dung chi tiết..."></textarea><div class="invalid-feedback">Nhập nội dung công tác</div></div>
+          <div class="col-12"><label class="form-label small fw-semibold mb-1" for="tfDiaDiem">Địa điểm / TBA</label>
+            <input id="tfDiaDiem" class="form-control" list="dlDiaDiem" required maxlength="300" placeholder="Gõ để chọn địa điểm đã dùng..."><datalist id="dlDiaDiem"></datalist><div class="invalid-feedback">Nhập địa điểm</div></div>
+          <div class="col-12"><label class="form-label small fw-semibold mb-1" for="tfAnToan">Biện pháp an toàn bắt buộc</label>
+            <textarea id="tfAnToan" rows="3" class="form-control" required maxlength="1500" placeholder="Cắt điện, kiểm tra không còn điện, tiếp địa..."></textarea>
+            <div class="d-flex flex-wrap gap-1 mt-1" id="atChips"></div><div class="invalid-feedback">Nhập biện pháp an toàn</div></div>
+          <div class="col-12 mt-2"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="tfBorrow"><label class="form-check-label small" for="tfBorrow">Mượn người tổ khác</label></div></div>
+          <div class="col-12 col-md-5"><label class="form-label small fw-semibold mb-1" for="tfCHTT">Chỉ huy trực tiếp (CHTT)</label><select id="tfCHTT" class="form-select fw-semibold" required></select></div>
+          <div class="col-12 col-md-7">
+            <label class="form-label small fw-semibold mb-1 d-flex justify-content-between"><span>Thành viên tham gia (<span id="tfMemCount">0</span>)</span><a href="#" class="small" data-act="tfClearMem">Bỏ chọn hết</a></label>
+            <input type="search" id="tfMemQ" class="form-control form-control-sm mb-1" placeholder="Tìm tên...">
+            <div id="tfMembers" class="member-box"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-primary fw-bold" id="btnTaskSave"><i class="bi bi-save me-1"></i>Lưu lệnh công tác</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL: CHI TIẾT / BÁO CÁO / PHÊ DUYỆT ============ -->
+<div class="modal fade" id="mdTask" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h5 class="modal-title fs-6 fw-bold" id="tkTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body">
+        <div id="tkLock" class="alert alert-success py-2 small d-none"><i class="bi bi-lock-fill me-1"></i>Phiếu đã được phê duyệt và khóa. Muốn sửa, Lãnh đạo cần <b>Bỏ duyệt</b> trước.</div>
+        <div id="tkInfo"></div>
+
+        <div id="tkReport" class="card border-warning mt-3">
+          <div class="card-header bg-warning-subtle fw-bold small text-uppercase"><i class="bi bi-geo-alt-fill me-1"></i>Báo cáo hiện trường</div>
+          <div class="card-body">
+            <button class="btn btn-success w-100 btn-touch fw-bold" data-act="getGPS" type="button"><i class="bi bi-crosshair me-1"></i>Lấy GPS tại hiện trường & tự tính Km</button>
+            <div class="small text-secondary mt-1 mb-2" id="rpGpsNote">Đứng tại vị trí công tác, bấm nút trên để hệ thống tính Km khứ hồi từ trụ sở.</div>
+            <div class="row g-2">
+              <div class="col-12"><label class="form-label small mb-1" for="rpGPS">Tọa độ GPS</label><input id="rpGPS" class="form-control font-monospace" placeholder="Bấm nút để lấy tọa độ" inputmode="decimal"></div>
+              <div class="col-6"><label class="form-label small mb-1" for="rpKm">Km khứ hồi (2 chiều)</label><input type="number" id="rpKm" min="0" max="1000" step="1" inputmode="numeric" class="form-control form-control-lg fw-bold text-primary"></div>
+              <div class="col-6"><label class="form-label small mb-1" for="rpGioKT">Giờ kết thúc</label><input type="time" id="rpGioKT" class="form-control form-control-lg"></div>
+              <div class="col-12"><label class="form-label small mb-1">Kết quả công tác</label><div class="kq-grid" id="rpKQ"></div></div>
+            </div>
+            <button class="btn btn-primary w-100 btn-touch fw-bold mt-3" data-act="saveReport" type="button"><i class="bi bi-send me-1"></i>Lưu báo cáo</button>
+          </div>
+        </div>
+
+        <div id="tkApprove" class="card border-primary mt-3">
+          <div class="card-header bg-primary-subtle fw-bold small text-uppercase"><i class="bi bi-pen me-1"></i>Đánh giá & phê duyệt (Lãnh đạo)</div>
+          <div class="card-body">
+            <ul id="apCond" class="list-unstyled small mb-2"></ul>
+            <textarea id="apComment" class="form-control" rows="2" maxlength="500" placeholder="Ý kiến chỉ đạo / nhận xét (không bắt buộc)"></textarea>
+            <div class="d-flex gap-2 mt-2">
+              <button class="btn btn-success fw-bold flex-fill btn-touch" data-act="approve" id="btnApprove"><i class="bi bi-check2-circle me-1"></i>Phê duyệt</button>
+              <button class="btn btn-outline-danger fw-bold flex-fill btn-touch" data-act="unapprove" id="btnUnapprove"><i class="bi bi-arrow-counterclockwise me-1"></i>Bỏ duyệt</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer py-2"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: NHÂN SỰ ============ -->
+<div class="modal fade" id="mdUser" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+    <form class="modal-content" id="frmUser" novalidate>
+      <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold" id="uTitle"></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body row g-2">
+        <div class="col-12"><label class="form-label small fw-semibold mb-1" for="uMaNV">SĐT đăng nhập</label><input id="uMaNV" type="tel" inputmode="numeric" class="form-control font-monospace" required pattern="0?[0-9]{9,10}" placeholder="0912345678"><div class="invalid-feedback">SĐT gồm 10 chữ số</div></div>
+        <div class="col-12"><label class="form-label small fw-semibold mb-1" for="uHoTen">Họ và tên</label><input id="uHoTen" class="form-control" required maxlength="100"><div class="form-text">Họ tên phải duy nhất trong đơn vị (dùng để tổng hợp quyết toán).</div></div>
+        <div class="col-6"><label class="form-label small fw-semibold mb-1" for="uToDoi">Tổ / Đội</label><input id="uToDoi" class="form-control" list="dlToDoi" required maxlength="100"><datalist id="dlToDoi"></datalist></div>
+        <div class="col-6"><label class="form-label small fw-semibold mb-1" for="uChucDanh">Chức danh</label><input id="uChucDanh" class="form-control" list="dlChucDanh" maxlength="100"><datalist id="dlChucDanh"></datalist></div>
+        <div class="col-6"><label class="form-label small fw-semibold mb-1" for="uVaiTro">Vai trò trên app</label>
+          <select id="uVaiTro" class="form-select fw-semibold"><option>Công nhân</option><option>CHTT</option><option>Tổ trưởng</option><option>Tổng hợp</option><option>Lãnh đạo</option></select></div>
+        <div class="col-6"><label class="form-label small fw-semibold mb-1" for="uTrangThai">Trạng thái</label>
+          <select id="uTrangThai" class="form-select"><option value="Dang_Lam_Viec">Đang làm việc</option><option value="Nghi_Viec">Khóa / Đã nghỉ</option></select></div>
+        <div class="col-12"><div class="alert alert-info small py-2 mb-0" id="uPinNote">Tài khoản mới có PIN mặc định <b>do hệ thống cấp</b>, bắt buộc đổi ở lần đăng nhập đầu.</div></div>
+      </div>
+      <div class="modal-footer py-2"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary fw-bold" id="btnUserSave">Lưu nhân sự</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL: ĐỔI PIN ============ -->
+<div class="modal fade" id="mdPin" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="frmPin" novalidate>
+      <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold"><i class="bi bi-key me-1"></i>Đổi mã PIN</h5></div>
+      <div class="modal-body">
+        <div class="alert alert-warning small py-2 d-none" id="pinForceNote">Bạn đang dùng PIN mặc định. Vì an toàn, vui lòng đặt PIN mới trước khi sử dụng.</div>
+        <label class="form-label small fw-semibold mb-1" for="pOld">PIN hiện tại</label><input id="pOld" type="password" inputmode="numeric" autocomplete="current-password" class="form-control mb-2" required>
+        <label class="form-label small fw-semibold mb-1" for="pNew">PIN mới (6–8 chữ số)</label><input id="pNew" type="password" inputmode="numeric" autocomplete="new-password" class="form-control mb-2" required pattern="[0-9]{6,8}">
+        <label class="form-label small fw-semibold mb-1" for="pNew2">Nhập lại PIN mới</label><input id="pNew2" type="password" inputmode="numeric" autocomplete="new-password" class="form-control" required>
+        <div class="text-danger small mt-2 d-none" id="pinErr"></div>
+      </div>
+      <div class="modal-footer py-2"><button type="button" class="btn btn-light" id="btnPinCancel" data-bs-dismiss="modal">Để sau</button><button type="submit" class="btn btn-primary fw-bold" id="btnPinSave">Đổi PIN</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL: IMPORT ECP ============ -->
+<div class="modal fade" id="mdImport" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-lg-down">
+    <div class="modal-content">
+      <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold"><i class="bi bi-file-earmark-excel text-success me-1"></i>Import danh sách từ phần mềm An toàn ECP</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <label for="fileEcp" class="d-block border border-2 border-primary-subtle rounded-3 p-3 text-center bg-primary-subtle bg-opacity-25 mb-3" style="cursor:pointer;border-style:dashed !important">
+          <i class="bi bi-cloud-arrow-up fs-2 text-primary"></i>
+          <div class="small fw-bold">Chọn file Excel xuất từ ECP (VD: Dvibc-LLV.Tuan_...)</div>
+          <div class="small text-secondary" id="ecpFileName">Hỗ trợ .xlsx, .xls, .csv</div>
+        </label>
+        <input type="file" id="fileEcp" accept=".xlsx,.xls,.csv" class="d-none">
+        <div class="table-responsive border rounded">
+          <table class="table table-sm mb-0 small align-top">
+            <thead class="table-light"><tr><th style="width:34px"><input type="checkbox" class="form-check-input" id="ecpAll" checked></th><th>Mã phiếu</th><th>Ngày & giờ</th><th>Nội dung & địa điểm</th><th>CHTT</th><th>Biện pháp an toàn</th><th>Ghi chú</th></tr></thead>
+            <tbody id="ecpBody"><tr><td colspan="7" class="text-center text-secondary py-4">Chưa chọn tệp.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer py-2 justify-content-between">
+        <span class="small fw-bold text-primary" id="ecpInfo">0 dòng</span>
+        <div><button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
+          <button type="button" class="btn btn-primary fw-bold" data-act="doImport" id="btnDoImport" disabled>Nạp vào hệ thống</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: XEM TRƯỚC BẢN IN ============ -->
+<div class="modal fade" id="mdPrint" tabindex="-1">
+  <div class="modal-dialog modal-fullscreen">
+    <div class="modal-content bg-secondary-subtle">
+      <div class="modal-header py-2 bg-dark text-white">
+        <div class="me-auto"><span class="badge text-bg-warning me-2" id="prTitle"></span><span class="small text-warning-emphasis d-none d-sm-inline text-white-50">Nhấp vào ô bất kỳ để sửa trực tiếp trước khi in</span></div>
+        <button class="btn btn-primary btn-sm fw-bold me-2" data-act="doPrint"><i class="bi bi-printer me-1"></i>In ngay</button>
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+      </div>
+      <div class="modal-body"><div class="print-paper"><div id="prContent"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: XEM THỬ THEO VAI TRÒ (chỉ Quản trị) ============ -->
+<div class="modal fade" id="mdViewAs" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold"><i class="bi bi-person-badge me-1"></i>Xem thử giao diện theo vai trò</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <p class="small text-secondary">Chọn một cán bộ để xem đúng màn hình họ nhìn thấy (menu, nút bấm, danh sách phiếu). Dùng để kiểm thử luồng mà không cần mật khẩu của họ.</p>
+        <select id="vaUser" class="form-select mb-2"></select>
+        <div class="small text-secondary"><i class="bi bi-info-circle me-1"></i>Máy chủ vẫn kiểm tra quyền theo tài khoản Quản trị, nên các thao tác lưu sẽ ghi tên "Quản trị hệ thống".</div>
+      </div>
+      <div class="modal-footer py-2"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button type="button" class="btn btn-warning fw-bold" data-act="viewAsApply">Xem thử</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: CHUYỂN ĐƠN VỊ (chỉ Quản trị tối cao) ============ -->
+<div class="modal fade" id="mdUnits" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold"><i class="bi bi-building me-1"></i>Chuyển đơn vị</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input id="unQ" type="search" class="form-control mb-2" placeholder="Gõ tên hoặc mã đơn vị để lọc..." autocomplete="off">
+        <div id="unList" class="list-group"></div>
+        <div class="small text-secondary mt-2"><i class="bi bi-info-circle me-1"></i>Vào đơn vị nào thì mọi thao tác lưu đều áp dụng cho đơn vị đó và được ghi vào Nhật ký hệ thống của đơn vị.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: XÁC NHẬN ============ -->
+<div class="modal fade" id="mdConfirm" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold" id="cfTitle">Xác nhận</h5></div>
+      <div class="modal-body small" id="cfBody"></div>
+      <div class="modal-footer py-2"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button type="button" class="btn btn-primary fw-bold" id="cfOk">Đồng ý</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: HƯỚNG DẪN CÀI APP ============ -->
+<div class="modal fade" id="mdInstall" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold"><i class="bi bi-phone me-1 text-warning"></i>Cài app ra màn hình chính</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body small">
+        <p class="fw-bold text-primary mb-1">Android (Chrome / Cốc Cốc)</p><p>Bấm <b>⋮</b> ở góc trên → <b>Thêm vào màn hình chính</b>.</p>
+        <p class="fw-bold text-primary mb-1">iPhone / iPad (Safari)</p><p>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên) → <b>Thêm vào MH chính</b>.</p>
+        <p class="fw-bold text-primary mb-1">Máy tính (Chrome / Edge)</p><p class="mb-0">Bấm biểu tượng <b>Cài đặt</b> ở cuối thanh địa chỉ, hoặc kéo link ra màn hình Desktop.</p>
+      </div>
+      <div class="modal-footer py-2"><button class="btn btn-primary" data-bs-dismiss="modal">Đã hiểu</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" id="toastBox" style="z-index:1100"></div>
+<div id="printArea"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+'use strict';
+// ====================================================================
+// FRONTEND v7.0 — Sổ nhật ký công tác & Quyết toán BM01
+// ====================================================================
+// Địa chỉ máy chủ Apps Script (kết thúc bằng /exec). ĐỂ TRỐNG cho đến khi Sếp Nam duyệt địa chỉ dùng.
+const API_URL = "";
+// Mã đơn vị lấy từ đường link: ...?id=<mã>. Máy chủ vẫn kiểm tra mã này có nằm trong danh sách được phép hay không.
+const SHEET_ID = (new URLSearchParams(location.search).get("id") || "").trim();
+const LINK_OK = SHEET_ID === "" || /^[A-Za-z0-9_-]{20,80}$/.test(SHEET_ID);
+const COMPANY = "CÔNG TY ĐIỆN LỰC PHÚ THỌ";
+const CV_NOTE = "(Kèm theo Công văn số ....../PCPT-TCNS+TCKT +KHVT ngày .../7/2025)";
+const LIB_CHART = "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js";
+const LIB_XLSX = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+const KET_QUA = ["Chưa thực hiện", "Đang thực hiện", "Đã hoàn thành", "Tồn tại / Hoãn"];
+const AT_CHIPS = ["Cắt điện, có biện pháp chống đóng điện trở lại", "Kiểm tra không còn điện", "Đặt tiếp địa di động 2 phía", "Treo biển báo, rào chắn khu vực", "Trang bị đủ BHLĐ, dây an toàn", "Có người giám sát an toàn"];
+const ROLE_LABEL = { super: "Quản trị hệ thống", lanh_dao: "Lãnh đạo", tong_hop: "Tổng hợp", to_truong: "Tổ trưởng", chtt: "CHTT / Công nhân" };
+const ROLE_BADGE = { "Lãnh đạo": "text-bg-primary", "Tổng hợp": "text-bg-info", "Tổ trưởng": "text-bg-warning", "CHTT": "text-bg-success" };
+const KEY = SHEET_ID || "MASTER";
+const LS = { token: "NK7_TK_" + KEY, phone: "NK7_PHONE_" + KEY, data: "NK7_DATA_" + KEY };
+
+const S = {
+  token: null, me: null, perms: {}, donVi: {}, nhanSu: [], tasks: [], month: "", archivedYears: [],
+  view: "dashboard", dashPreset: "month", loadedAt: 0, selected: new Set(), nkLimit: 150,
+  curTask: null, editingId: null, tfMembers: new Set(), editingUser: null, ecp: [], cfgDirty: false, dashInit: false,
+  real: null, viewAs: null
+};
+const PERMS_C = { giaoViec: ["lanh_dao", "tong_hop", "to_truong"], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao", "tong_hop"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"] };
+function roleKey(vt) {
+  const v = String(vt || "").normalize("NFC").toLowerCase();
+  if (v.includes("lãnh đạo") || v.includes("giám đốc")) return "lanh_dao";
+  if (v.includes("tổng hợp") || v.includes("kế toán") || v.includes("admin")) return "tong_hop";
+  if (v.includes("tổ trưởng") || v.includes("đội trưởng")) return "to_truong";
+  return "chtt";
+}
+const charts = {};
+
+// ---------------------------------------------------------------- tiện ích
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf = n => (Number(n) || 0).toLocaleString("vi-VN");
+const pad2 = n => String(n).padStart(2, "0");
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }; // giờ máy (VN), không dùng UTC
+const curMonth = () => todayStr().slice(0, 7);
+const dmy = s => { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : (s || ""); };
+const my = s => { const p = String(s || "").split("-"); return p.length === 2 ? `${p[1]}/${p[0]}` : s; };
+const normName = s => String(s || "").normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();
+const uid = () => ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12));
+const isDuyet = t => String(t.trangThai).includes("Đã duyệt");
+const isCho = t => String(t.trangThai).includes("Chờ duyệt");
+const isXong = t => t.ketQua === "Đã hoàn thành";
+const isReady = t => !isDuyet(t) && !t.luuTru && isXong(t) && Number(t.km) > 0;
+const isMine = t => { const me = normName(S.me && S.me.hoTen); return !!me && (normName(t.nguoiChiHuy) === me || (t.thanhVien || []).some(x => normName(x) === me)); };
+const isMgr = () => S.me && S.me.role !== "chtt";
+const debounce = (fn, ms) => { let h; return (...a) => { clearTimeout(h); h = setTimeout(() => fn(...a), ms); }; };
+const showModal = id => bootstrap.Modal.getOrCreateInstance($(id)).show();
+const hideModal = id => bootstrap.Modal.getOrCreateInstance($(id)).hide();
+function durH(a, b) {
+  const p = s => { const m = String(s).match(/(\d+):(\d+)/); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+  const x = p(a), y = p(b);
+  if (x == null || y == null || y <= x) return "";
+  return String(Math.round((y - x) / 6) / 10).replace(".", ",") + "h";
+}
+function normTime(v, fb) { const m = String(v || "").match(/(\d{1,2})\s*[:hH]\s*(\d{2})/); return m ? `${pad2(m[1])}:${m[2]}` : fb; }
+function haversine(la1, lo1, la2, lo2) {
+  const R = 6371, r = Math.PI / 180, dLa = (la2 - la1) * r, dLo = (lo2 - lo1) * r;
+  const a = Math.sin(dLa / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+const scripts = {};
+function loadScript(src) {
+  if (!scripts[src]) scripts[src] = new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = src; s.onload = res;
+    s.onerror = () => { delete scripts[src]; rej({ message: "Không tải được thư viện, kiểm tra kết nối mạng." }); };
+    document.head.appendChild(s);
+  });
+  return scripts[src];
+}
+
+function toast(msg, type = "success") {
+  const el = document.createElement("div");
+  el.className = `toast align-items-center text-bg-${type} border-0 shadow`;
+  el.setAttribute("role", "alert");
+  el.innerHTML = `<div class="d-flex"><div class="toast-body fw-semibold">${esc(msg)}</div><button type="button" class="btn-close ${type === "warning" || type === "light" ? "" : "btn-close-white"} me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
+  $("toastBox").appendChild(el);
+  const t = new bootstrap.Toast(el, { delay: type === "danger" ? 7000 : 3500 });
+  el.addEventListener("hidden.bs.toast", () => el.remove());
+  t.show();
+}
+function confirmBox(msg, { title = "Xác nhận", ok = "Đồng ý", danger = false } = {}) {
+  return new Promise(resolve => {
+    $("cfTitle").textContent = title; $("cfBody").textContent = msg;
+    const b = $("cfOk"); b.textContent = ok; b.className = "btn fw-bold " + (danger ? "btn-danger" : "btn-primary");
+    let yes = false;
+    b.onclick = () => { yes = true; hideModal("mdConfirm"); };
+    $("mdConfirm").addEventListener("hidden.bs.modal", () => resolve(yes), { once: true });
+    showModal("mdConfirm");
+  });
+}
+function busy(btn, text = "Đang xử lý...") {
+  if (!btn) return () => {};
+  const html = btn.innerHTML, dis = btn.disabled;
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>${esc(text)}`;
+  return () => { btn.disabled = dis; btn.innerHTML = html; };
+}
+
+// ---------------------------------------------------------------- gọi máy chủ
+// Gọi máy chủ Apps Script qua HTTP POST. Dùng text/plain để trình duyệt không gửi yêu cầu kiểm tra CORS trước.
+function rpc(fn, args) {
+  if (!API_URL) return Promise.reject(new Error("API_URL chưa cấu hình"));
+  const ctl = typeof AbortController === "function" ? new AbortController() : null;
+  const tm = ctl ? setTimeout(() => ctl.abort(), 70000) : null;
+  return fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn, args }), redirect: "follow", credentials: "omit", signal: ctl ? ctl.signal : undefined })
+    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .finally(() => { if (tm) clearTimeout(tm); });
+}
+const inflight = new Set();
+function call(fn, args = [], { btn = null, text, retries = 2, key = null } = {}) {
+  if (key && inflight.has(key)) return Promise.reject({ silent: true });
+  if (key) inflight.add(key);
+  const restore = busy(btn, text);
+  return new Promise((resolve, reject) => {
+    let n = 0, busyTry = 0;
+    const done = () => { restore(); if (key) inflight.delete(key); };
+    const run = () => {
+      n++;
+      rpc(fn, args).then(res => {
+          // Máy chủ đang bận ghi (BUSY): chưa ghi gì nên gửi lại an toàn, giãn cách ngẫu nhiên để không dồn cục
+          if (res && res.status === "error" && res.code === "BUSY" && busyTry < 3) { busyTry++; setTimeout(run, 800 + Math.random() * 1700); return; }
+          done();
+          if (res && res.status === "error") { handleAppError(res); reject(res); }
+          else resolve(res);
+        }, () => {
+          if (n <= retries) setTimeout(run, 1200 * n + Math.random() * 800);
+          else { done(); reject({ code: "NETWORK", message: "Không kết nối được máy chủ. Kiểm tra mạng và thử lại." }); }
+        });
+    };
+    run();
+  });
+}
+function handleAppError(res) {
+  if (res.code === "AUTH") { clearSession(); showLogin(res.message); }
+  else if (res.code === "LOCKED") { clearSession(); showFatal("Đơn vị đang tạm khóa", res.message); }
+}
+function showErr(e) { if (!e || e.silent || e.code === "AUTH" || e.code === "LOCKED") return; toast(e.message || "Có lỗi xảy ra", "danger"); }
+
+// ---------------------------------------------------------------- phiên & màn hình
+function show(id) { ["scrLoading", "scrLogin", "scrFatal", "scrApp"].forEach(x => $(x).classList.toggle("d-none", x !== id)); }
+function closeAllModals() { document.querySelectorAll(".modal.show").forEach(m => bootstrap.Modal.getOrCreateInstance(m).hide()); }
+function showLogin(msg) {
+  closeAllModals(); show("scrLogin");
+  const e = $("loginErr"); e.classList.toggle("d-none", !msg); e.textContent = msg || "";
+  try { $("inpPhone").value = localStorage.getItem(LS.phone) || ""; } catch (_) {}
+  setTimeout(() => ($("inpPhone").value ? $("inpPin") : $("inpPhone")).focus(), 80);
+  loadUnitName();
+}
+function showFatal(title, msg) { closeAllModals(); $("fatalTitle").textContent = title; $("fatalMsg").textContent = msg; show("scrFatal"); }
+function saveSession() { try { localStorage.setItem(LS.token, S.token); } catch (_) {} }
+function clearSession() { S.token = null; try { localStorage.removeItem(LS.token); localStorage.removeItem(LS.data); } catch (_) {} }
+function persist() {
+  if (S.token) setSync("ok");
+  if (S.month !== curMonth() || S.viewAs) return;
+  try { localStorage.setItem(LS.data, JSON.stringify({ at: Date.now(), res: { me: S.me, perms: S.perms, donVi: S.donVi, nhanSu: S.nhanSu, tasks: S.tasks, month: S.month, archivedYears: S.archivedYears } })); } catch (_) {}
+}
+function readCache() {
+  try { const o = JSON.parse(localStorage.getItem(LS.data) || "null"); if (o && Date.now() - o.at < 12 * 3600e3 && o.res.month === curMonth()) return o.res; } catch (_) {}
+  return null;
+}
+function loadUnitName() {
+  rpc("apiUnitInfo", [SHEET_ID]).then(r => {
+    if (r && r.status === "success") { const b = $("loginUnit"); b.textContent = r.tenDonVi + " (" + r.maDonVi + ")"; b.classList.remove("d-none"); }
+  }, () => {});
+}
+function setSync(st) {
+  const map = {
+    loading: ["text-bg-light", '<span class="spinner-border spinner-border-sm me-1" style="width:.7rem;height:.7rem"></span>Đang đồng bộ'],
+    ok: ["text-bg-success", '<i class="bi bi-cloud-check me-1"></i>Đã đồng bộ ' + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })],
+    cache: ["text-bg-warning", '<i class="bi bi-lightning-charge me-1"></i>Dữ liệu tạm'],
+    error: ["text-bg-danger", '<i class="bi bi-wifi-off me-1"></i>Mất kết nối']
+  }[st];
+  ["syncStatus", "syncStatusMobile"].forEach(id => { const el = $(id); el.className = el.className.replace(/text-bg-\w+/g, "") + " " + map[0]; el.innerHTML = map[1]; });
+}
+
+function doLogin(e) {
+  e.preventDefault();
+  const phone = $("inpPhone").value.trim(), pin = $("inpPin").value.trim();
+  $("loginErr").classList.add("d-none");
+  if (!phone || !pin) { $("loginErr").textContent = "Nhập số điện thoại và mã PIN."; $("loginErr").classList.remove("d-none"); return; }
+  call("apiLogin", [SHEET_ID, phone, pin], { btn: $("btnLogin"), text: "Đang đăng nhập...", retries: 1, key: "LOGIN" })
+    .then(res => {
+      S.token = res.token; saveSession();
+      try { localStorage.setItem(LS.phone, phone); } catch (_) {}
+      $("inpPin").value = "";
+      applyData(res, false); persist();
+    })
+    .catch(err => {
+      if (!err || err.silent || err.code === "LOCKED") return;
+      $("loginErr").textContent = err.message || "Đăng nhập thất bại."; $("loginErr").classList.remove("d-none");
+    });
+}
+
+function refresh(silent = true, btn = null) {
+  if (!S.token) return;
+  setSync("loading");
+  // Chỉ làm mới TỰ ĐỘNG mới gửi mã phiên bản; bấm làm mới / đổi tháng / xem thử vai trò luôn tải đầy đủ.
+  const useVer = silent && !S.viewAs && S.ver && S.verMonth === S.month;
+  return call("apiGetData", useVer ? [S.token, S.month, S.ver] : [S.token, S.month], { btn, text: "Đang tải...", key: "LOAD" })
+    .then(res => {
+      if (res && res.unchanged) { S.loadedAt = Date.now(); setSync("ok"); return; }
+      applyData(res, false); persist();
+    })
+    .catch(e => {
+      if (e && e.silent) return;
+      setSync("error");
+      if ($("scrApp").classList.contains("d-none") && e.code !== "AUTH" && e.code !== "LOCKED") showFatal("Không tải được dữ liệu", e.message || "");
+      else if (!silent) showErr(e);
+    });
+}
+
+function applyData(res, fromCache) {
+  S.me = res.me; S.perms = res.perms || {}; S.donVi = res.donVi || {}; S.nhanSu = res.nhanSu || [];
+  S.tasks = (res.tasks || []).map(t => Object.assign(t, { thanhVien: Array.isArray(t.thanhVien) ? t.thanhVien : [], km: Number(t.km) || 0 }));
+  S.month = res.month || S.month; S.archivedYears = res.archivedYears || [];
+  S.loadedAt = fromCache ? 0 : Date.now();
+  if (!fromCache) { S.ver = res.ver || null; S.verMonth = S.month; }
+  S.real = { me: res.me, perms: res.perms };
+  if (S.real.me.role !== "super") S.viewAs = null;
+  applyViewAs();
+  $("inpMonth").value = S.month;
+  setSync(fromCache ? "cache" : "ok");
+  applyRoleUI(); populateLists();
+  if (!S.cfgDirty) fillConfig();
+  show("scrApp");
+  switchView(S.view);
+  if (!fromCache && S.real.me.mustChangePin) openPin(true);
+}
+
+// ---------------------------------------------------------------- XEM THỬ THEO VAI TRÒ (Quản trị)
+function applyViewAs() {
+  const isSuperUser = !!(S.real && S.real.me.role === "super");
+  $("ddViewAs").classList.toggle("d-none", !isSuperUser);
+  $("ddUnits").classList.toggle("d-none", !isSuperUser);
+  $("adminBar").classList.toggle("d-none", !isSuperUser);
+  if (isSuperUser) $("adminUnit").textContent = `${S.donVi.tenDonVi || ""} (${S.donVi.maDonVi || ""})`;
+  $("viewAsBar").classList.toggle("d-none", !S.viewAs);
+  if (!S.viewAs) return;
+  const u = S.viewAs, role = roleKey(u.vaiTro);
+  S.me = { hoTen: u.hoTen, toDoi: u.toDoi, chucDanh: u.chucDanh, role, maNV: u.maNV, mustChangePin: false };
+  const p = {};
+  Object.keys(PERMS_C).forEach(k => { p[k] = PERMS_C[k].includes(role); });
+  if (S.donVi.goiTinhNang === "CHI_NHAT_KY") p.quyetToan = false;
+  p.superAdmin = false;
+  S.perms = p;
+  if (role === "chtt") S.tasks = S.tasks.filter(isMine);
+  $("viewAsName").textContent = u.hoTen;
+  $("viewAsRole").textContent = ROLE_LABEL[role] + " · " + (u.toDoi || "");
+}
+function openViewAs() {
+  const list = S.nhanSu.filter(n => n.trangThai !== "Nghi_Viec")
+    .sort((a, b) => roleKey(b.vaiTro).localeCompare(roleKey(a.vaiTro)) || a.hoTen.localeCompare(b.hoTen, "vi"));
+  $("vaUser").innerHTML = list.map(n => `<option value="${esc(n.maNV)}">${esc(n.hoTen)} — ${esc(ROLE_LABEL[roleKey(n.vaiTro)])} · ${esc(n.toDoi)}</option>`).join("");
+  showModal("mdViewAs");
+}
+function setViewAs(u) {
+  S.viewAs = u; S.selected.clear(); S.dashInit = false; S.dashToDoiDefault = u && roleKey(u.vaiTro) === "to_truong" ? u.toDoi : null;
+  hideModal("mdViewAs"); setSync("loading");
+  refresh(false);
+}
+
+// ---------------------------------------------------------------- vai trò & điều hướng
+function applyRoleUI() {
+  const me = S.me, d = S.donVi;
+  $("lblUnit").textContent = `${d.tenDonVi || ""} (${d.maDonVi || ""})`;
+  $("lblUser").textContent = me.hoTen;
+  $("ddName").textContent = me.hoTen;
+  $("ddRole").textContent = `${ROLE_LABEL[me.role] || ""} · ${me.toDoi || ""}`;
+  document.querySelectorAll("[data-perm]").forEach(el => el.classList.toggle("d-none", !S.perms[el.dataset.perm]));
+  document.querySelectorAll("[data-mgr]").forEach(el => el.classList.toggle("d-none", !isMgr()));
+  $("badgeArchive").classList.toggle("d-none", !S.tasks.some(t => t.luuTru));
+  if (!S.dashInit) { S.dashInit = true; if (me.role === "to_truong") S.dashToDoiDefault = me.toDoi; else if (S.viewAs) S.dashToDoiDefault = "ALL"; }
+}
+const viewAllowed = v => v === "dashboard" || v === "nhatky" || (v === "quyettoan" && S.perms.quyetToan) || (v === "nhansu" && S.perms.nhanSu);
+function switchView(v) {
+  if (!viewAllowed(v)) v = "dashboard";
+  const changed = S.view !== v;
+  S.view = v;
+  document.querySelectorAll(".view").forEach(x => x.classList.toggle("d-none", x.id !== "view-" + v));
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+  renderView();
+  if (changed) window.scrollTo({ top: 0 });
+}
+function renderView() { ({ dashboard: renderDashboard, nhatky: renderNK, quyettoan: renderQT, nhansu: renderNS })[S.view](); }
+
+function populateLists() {
+  const set = new Set();
+  S.nhanSu.forEach(n => n.toDoi && set.add(n.toDoi));
+  S.tasks.forEach(t => t.toDoi && set.add(t.toDoi));
+  const list = [...set].sort((a, b) => a.localeCompare(b, "vi"));
+  S.toDoiList = list;
+  ["fToDoi", "dashToDoi"].forEach(id => {
+    const sel = $(id);
+    let v = sel.value || "ALL";
+    if (id === "dashToDoi" && S.dashToDoiDefault) { v = S.dashToDoiDefault; S.dashToDoiDefault = null; }
+    sel.innerHTML = '<option value="ALL">Tất cả tổ</option>' + list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+    sel.value = list.includes(v) ? v : "ALL";
+  });
+  $("dlToDoi").innerHTML = list.map(x => `<option value="${esc(x)}">`).join("");
+  $("dlChucDanh").innerHTML = [...new Set(S.nhanSu.map(n => n.chucDanh).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join("");
+  $("dlDiaDiem").innerHTML = [...new Set(S.tasks.map(t => t.diaDiem).filter(Boolean))].slice(0, 300).map(x => `<option value="${esc(x)}">`).join("");
+}
+
+// ---------------------------------------------------------------- hiển thị phiếu
+function statusBadge(t) {
+  if (isDuyet(t)) return '<span class="badge text-bg-success"><i class="bi bi-lock-fill me-1"></i>Đã duyệt</span>';
+  if (isCho(t)) return isReady(t) ? '<span class="badge text-bg-warning">Chờ duyệt</span>' : '<span class="badge text-bg-warning bg-opacity-50">Chờ duyệt · thiếu Km</span>';
+  return '<span class="badge text-bg-secondary">Mới giao</span>';
+}
+function kqBadge(t) {
+  const c = isXong(t) ? "text-bg-success" : t.ketQua === "Đang thực hiện" ? "text-bg-info" : String(t.ketQua).includes("Hoãn") ? "text-bg-danger" : "text-bg-light border";
+  return `<span class="badge ${c}">${esc(t.ketQua)}</span>`;
+}
+function canReport(t) {
+  if (isDuyet(t) || t.luuTru) return false;
+  if (isMine(t)) return true;
+  const r = S.me.role;
+  if (r === "super" || r === "tong_hop") return true;
+  if (r === "to_truong") return t.toDoi === S.me.toDoi || normName(t.nguoiPhanCong) === normName(S.me.hoTen);
+  return false;
+}
+function canEdit(t) {
+  if (!S.perms.giaoViec || isDuyet(t) || t.luuTru) return false;
+  return S.me.role === "to_truong" ? t.toDoi === S.me.toDoi : true;
+}
+function actionButtons(t, compact) {
+  const id = esc(t.id), b = [];
+  if (S.perms.duyet && !t.luuTru) {
+    const lb = isDuyet(t) ? ["btn-outline-primary", "bi-eye", "Xem"] : isReady(t) ? ["btn-primary", "bi-pen", "Duyệt"] : canReport(t) ? ["btn-success", "bi-geo-alt", "Báo cáo"] : ["btn-outline-secondary", "bi-hourglass-split", "Chờ báo cáo"];
+    b.push(`<button class="btn btn-sm ${lb[0]}" data-act="openTask" data-id="${id}"><i class="bi ${lb[1]}"></i> ${lb[2]}</button>`);
+  }
+  else if (canReport(t)) b.push(`<button class="btn btn-sm btn-success" data-act="openTask" data-id="${id}"><i class="bi bi-geo-alt"></i> Báo cáo</button>`);
+  else b.push(`<button class="btn btn-sm btn-outline-secondary" data-act="openTask" data-id="${id}"><i class="bi bi-eye"></i> Xem</button>`);
+  if (canEdit(t)) b.push(`<button class="btn btn-sm btn-outline-warning" data-act="editTask" data-id="${id}" title="Sửa"><i class="bi bi-pencil-square"></i></button>`);
+  if (S.perms.xoa && !isDuyet(t) && !t.luuTru) b.push(`<button class="btn btn-sm btn-outline-danger" data-act="delTask" data-id="${id}" title="Xóa"><i class="bi bi-trash"></i></button>`);
+  return b.join(" ");
+}
+// ---------------------------------------------------------------- KM ƯỚC TÍNH THEO GPS (chỉ Lãnh đạo / Tổng hợp / Quản trị nhận được)
+function kmWarn(t) {
+  if (!t.canhBaoKm) return "";
+  return `<div class="small text-danger fw-semibold" title="Km nhập ${nf(t.km)} so với ước tính theo GPS ${nf(t.kmUoc)}"><i class="bi bi-exclamation-triangle-fill"></i> Lệch GPS ${t.lechPct > 0 ? "+" : ""}${t.lechPct}%</div>`;
+}
+function kmUocLine(t) {
+  if (t.kmUoc == null) return "";
+  const warn = !!t.canhBaoKm;
+  return `<li class="${warn ? "text-danger fw-semibold" : "text-secondary"}"><i class="bi ${warn ? "bi-exclamation-triangle-fill" : "bi-info-circle"} me-1"></i>Km ước tính theo GPS: ${nf(t.kmUoc)} km (đã nhập ${nf(t.km)} km, ${t.lechPct > 0 ? "+" : ""}${t.lechPct}%)${warn ? " — lệch lớn, nên kiểm tra trước khi duyệt" : ""}</li>`;
+}
+
+// ---------------------------------------------------------------- CHUYỂN ĐƠN VỊ (Quản trị tối cao)
+function openUnits() {
+  $("unQ").value = "";
+  $("unList").innerHTML = '<div class="text-center text-secondary py-3"><span class="spinner-border spinner-border-sm me-1"></span>Đang tải danh sách...</div>';
+  showModal("mdUnits");
+  call("apiListUnits", [S.token], { key: "UNITS" }).then(res => { S.units = res; renderUnits(); })
+    .catch(e => { hideModal("mdUnits"); showErr(e); });
+}
+function renderUnits() {
+  const u = S.units; if (!u) return;
+  const q = normName($("unQ").value);
+  const items = [{ id: "MASTER", ma: "MASTER", ten: "Trang chính (file Master)" }].concat(u.list)
+    .filter(x => !q || normName(x.ten).includes(q) || normName(x.ma).includes(q));
+  $("unList").innerHTML = items.length ? items.map(x => {
+    const isCur = x.id === "MASTER" ? u.current === u.master : x.id === u.current;
+    return `<button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center ${isCur ? "active" : ""}" data-act="unitPick" data-id="${esc(x.id)}">
+      <span><b>${esc(x.ten)}</b> <span class="small ${isCur ? "" : "text-secondary"}">${x.id === "MASTER" ? "" : esc(x.ma)}</span></span>${isCur ? '<span class="badge text-bg-light">Đang ở đây</span>' : '<i class="bi bi-chevron-right"></i>'}</button>`;
+  }).join("") : '<div class="text-center text-secondary py-3">Không có đơn vị phù hợp.</div>';
+}
+function switchUnit(id, btn) {
+  if (!id) return;
+  call("apiSwitchUnit", [S.token, id === "MASTER" ? "" : id], { btn, text: "Đang vào...", key: "SWITCH" }).then(res => {
+    S.token = res.token; saveSession();
+    S.viewAs = null; S.selected.clear(); S.dashInit = false; S.cfgDirty = false; S.nkLimit = 150; S.units = null;
+    hideModal("mdUnits");
+    applyData(res, false); persist();
+    toast("Đang thao tác tại: " + (res.donVi.tenDonVi || ""), "info");
+  }).catch(showErr);
+}
+
+function others(t) { return (t.thanhVien || []).filter(x => normName(x) !== normName(t.nguoiChiHuy)); }
+function cardTask(t, withChk) {
+  const cls = isDuyet(t) ? "st-duyet" : isCho(t) ? "st-cho" : "st-moi";
+  const chk = withChk && S.perms.duyet && isReady(t) ? `<input type="checkbox" class="form-check-input chk-sel me-2" value="${esc(t.id)}" ${S.selected.has(t.id) ? "checked" : ""}>` : "";
+  const ot = others(t);
+  return `<div class="card task-card ${cls} border-0 shadow-sm" data-row="${esc(t.id)}"><div class="card-body p-2 px-3">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <div class="d-flex align-items-center">${chk}<div><span class="fw-bold text-primary">${esc(t.id)}</span> <span class="small text-secondary">${dmy(t.ngay)} · ${esc(t.gioBatDau)}–${esc(t.gioKetThuc)}</span></div></div>
+      <div class="text-nowrap">${statusBadge(t)}</div>
+    </div>
+    <div class="fw-semibold mt-1">${esc(t.noiDung)}</div>
+    <div class="small text-secondary"><i class="bi bi-geo-alt"></i> ${esc(t.diaDiem)} · <span class="badge text-bg-light border">${esc(t.toDoi)}</span></div>
+    ${t.anToan ? `<div class="safety mt-1 clamp-2"><i class="bi bi-shield-exclamation"></i> ${esc(t.anToan)}</div>` : ""}
+    <div class="small mt-1"><b>CHTT:</b> ${esc(t.nguoiChiHuy)}${ot.length ? ` · <span class="text-secondary">${esc(ot.join(", "))}</span>` : ""}</div>
+    <div class="d-flex justify-content-between align-items-center mt-2 gap-2 flex-wrap">
+      <div class="small">${kqBadge(t)} <b class="ms-1">${nf(t.km)} km</b>${kmWarn(t)}</div>
+      <div class="d-flex gap-1">${actionButtons(t, true)}</div>
+    </div></div></div>`;
+}
+
+// ---------------------------------------------------------------- TỔNG QUAN
+function alertBox(type, icon, html, act, label) {
+  return `<div class="alert alert-${type} d-flex align-items-center gap-2 py-2 shadow-sm"><i class="bi ${icon} fs-5"></i><div class="flex-fill small">${html}</div>${act ? `<button class="btn btn-sm btn-${type} fw-bold text-nowrap" data-act="${act}">${label}</button>` : ""}</div>`;
+}
+function renderDashboard() {
+  const today = todayStr(), role = S.me.role, mgr = isMgr(), isCur = S.month === curMonth();
+  // Việc của tôi hôm nay
+  const mine = isCur ? S.tasks.filter(t => t.ngay === today && isMine(t)) : [];
+  $("dashToday").classList.toggle("d-none", !(role === "chtt" || role === "to_truong" || mine.length));
+  $("todayLbl").textContent = "(" + dmy(today) + ")";
+  $("todayCount").textContent = mine.length + " việc";
+  $("todayList").innerHTML = !isCur
+    ? '<div class="text-center text-secondary small py-3">Đang xem kỳ khác. Chọn kỳ tháng hiện tại để xem việc hôm nay.</div>'
+    : mine.length ? mine.map(t => cardTask(t)).join("") : '<div class="text-center text-secondary small py-3">Hôm nay chưa có lệnh công tác nào giao cho bạn.</div>';
+
+  // Việc cần xử lý theo vai trò
+  const todo = [];
+  if (S.perms.duyet) {
+    const n = S.tasks.filter(isReady).length;
+    if (n) todo.push(alertBox("warning", "bi-pen", `Có <b>${n}</b> phiếu đủ điều kiện đang chờ bạn phê duyệt.`, "gotoReady", "Duyệt ngay"));
+  }
+  if (role === "to_truong") {
+    const n = S.tasks.filter(t => t.toDoi === S.me.toDoi && t.ngay < today && !isXong(t) && !isDuyet(t)).length;
+    if (n) todo.push(alertBox("danger", "bi-hourglass-split", `<b>${n}</b> phiếu của tổ đã qua ngày nhưng chưa báo cáo hoàn thành.`, "gotoNotDone", "Xem"));
+  }
+  if (role === "chtt") {
+    const n = S.tasks.filter(t => isMine(t) && t.ngay <= today && !isXong(t) && !isDuyet(t)).length;
+    if (n) todo.push(alertBox("danger", "bi-exclamation-circle", `Bạn còn <b>${n}</b> phiếu chưa báo cáo hoàn thành.`, "gotoNotDone", "Báo cáo"));
+  }
+  if (S.perms.quyetToan) {
+    const n = S.tasks.filter(t => !isDuyet(t)).length;
+    if (n && S.month < curMonth()) todo.push(alertBox("info", "bi-info-circle", `Kỳ ${my(S.month)} còn <b>${n}</b> phiếu chưa duyệt — chưa được tính vào BM01.`, "gotoNotApproved", "Xem"));
+  }
+  $("dashTodo").innerHTML = todo.join("");
+
+  // KPI
+  let scope = S.tasks;
+  const td = $("dashToDoi").value;
+  if (mgr && td !== "ALL") scope = scope.filter(t => t.toDoi === td);
+  if (role === "chtt") scope = scope.filter(isMine);
+  if (S.dashPreset === "today") scope = scope.filter(t => t.ngay === today);
+  const total = scope.length, done = scope.filter(isXong).length, cho = scope.filter(isCho).length, duyet = scope.filter(isDuyet).length;
+  const km = scope.reduce((s, t) => s + (Number(t.km) || 0), 0);
+  $("kpiL1").textContent = role === "chtt" ? "Việc của tôi" : "Tổng phiếu"; $("kpiV1").textContent = nf(total);
+  $("kpiL2").textContent = "Tỷ lệ hoàn thành"; $("kpiV2").textContent = (total ? Math.round(done * 100 / total) : 0) + "%";
+  if (role === "chtt") { $("kpiL3").textContent = "Đã được duyệt"; $("kpiV3").textContent = `${duyet}/${total}`; }
+  else { $("kpiL3").textContent = "Chờ duyệt"; $("kpiV3").textContent = nf(cho); }
+  $("kpiL4").textContent = role === "chtt" ? "Km cá nhân" : "Tổng Km"; $("kpiV4").textContent = nf(km) + " km";
+  $("btnPresetToday").classList.toggle("active", S.dashPreset === "today");
+  $("btnPresetMonth").classList.toggle("active", S.dashPreset === "month");
+  const empty = S.tasks.length === 0;
+  $("dashEmpty").classList.toggle("d-none", !empty);
+  $("chartRow").classList.toggle("d-none", !mgr || empty);
+  if (mgr && !empty) renderCharts(scope);
+}
+function renderCharts(scope) {
+  loadScript(LIB_CHART).then(() => {
+    const st = [scope.filter(t => !isCho(t) && !isDuyet(t)).length, scope.filter(isCho).length, scope.filter(isDuyet).length];
+    if (!charts.st) charts.st = new Chart($("chStatus"), { type: "doughnut", data: { labels: ["Mới giao", "Chờ duyệt", "Đã duyệt"], datasets: [{ data: st, backgroundColor: ["#adb5bd", "#ffc107", "#198754"] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } } });
+    else { charts.st.data.datasets[0].data = st; charts.st.update(); }
+    const map = {};
+    scope.forEach(t => { if (t.km > 0) map[t.nguoiChiHuy] = (map[t.nguoiChiHuy] || 0) + Number(t.km); });
+    const ent = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 15);
+    const labels = ent.length ? ent.map(e => e[0]) : ["Chưa có dữ liệu"], data = ent.length ? ent.map(e => e[1]) : [0];
+    if (!charts.km) charts.km = new Chart($("chKm"), { type: "bar", data: { labels, datasets: [{ label: "Km", data, backgroundColor: "#0b3d91", borderRadius: 4 }] }, options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+    else { charts.km.data.labels = labels; charts.km.data.datasets[0].data = data; charts.km.update(); }
+  }).catch(() => {});
+}
+
+// ---------------------------------------------------------------- SỔ NHẬT KÝ
+function nkFiltered() {
+  const d = $("fDate").value, td = $("fToDoi").value, st = $("fStatus").value, q = normName($("fQ").value);
+  return S.tasks.filter(t => {
+    if (d && t.ngay !== d) return false;
+    if (isMgr() && td !== "ALL" && t.toDoi !== td) return false;
+    if (st === "MOI" && (isCho(t) || isDuyet(t))) return false;
+    if (st === "CHO" && !isCho(t)) return false;
+    if (st === "READY" && !isReady(t)) return false;
+    if (st === "DUYET" && !isDuyet(t)) return false;
+    if (st === "NOTDONE" && (isXong(t) || isDuyet(t))) return false;
+    if (st === "NOTAPPROVED" && isDuyet(t)) return false;
+    if (q && !normName([t.id, t.noiDung, t.diaDiem, t.nguoiChiHuy, (t.thanhVien || []).join(" "), t.anToan, t.toDoi].join(" ")).includes(q)) return false;
+    return true;
+  });
+}
+function rowNK(t) {
+  const ot = others(t);
+  const gps = t.toadoGPS ? `<div><a class="small" href="https://maps.google.com/?q=${encodeURIComponent(t.toadoGPS)}" target="_blank" rel="noopener"><i class="bi bi-geo-alt"></i> Bản đồ</a></div>` : "";
+  const chk = S.perms.duyet ? `<td>${isReady(t) ? `<input type="checkbox" class="form-check-input chk-sel" value="${esc(t.id)}" ${S.selected.has(t.id) ? "checked" : ""}>` : ""}</td>` : "";
+  return `<tr data-row="${esc(t.id)}">${chk}
+    <td class="text-nowrap"><div class="fw-bold text-primary">${esc(t.id)}</div><div class="small text-success fw-semibold">${dmy(t.ngay)}</div><div class="small text-secondary">${esc(t.gioBatDau)}–${esc(t.gioKetThuc)}</div><span class="badge text-bg-light border">${esc(t.toDoi)}</span></td>
+    <td class="col-nd"><div class="fw-semibold">${esc(t.noiDung)}</div><div class="small text-secondary"><i class="bi bi-geo-alt"></i> ${esc(t.diaDiem)}</div></td>
+    <td class="col-at safety"><div class="clamp-2" title="${esc(t.anToan)}">${esc(t.anToan)}</div></td>
+    <td><div class="fw-semibold">${esc(t.nguoiChiHuy)}</div><div class="small text-secondary">${esc(ot.join(", "))}</div></td>
+    <td class="text-center text-nowrap"><b>${nf(t.km)} km</b>${kmWarn(t)}${gps}</td>
+    <td class="text-center">${kqBadge(t)}</td>
+    <td class="text-center">${statusBadge(t)}${t.nhanXetLanhDao ? `<div class="small fst-italic text-secondary mt-1">${esc(t.nhanXetLanhDao)}</div>` : ""}</td>
+    <td class="text-end text-nowrap">${actionButtons(t, false)}</td></tr>`;
+}
+function renderNK() {
+  S.selected.forEach(id => { const t = S.tasks.find(x => x.id === id); if (!t || !isReady(t)) S.selected.delete(id); });
+  const list = nkFiltered(), shown = list.slice(0, S.nkLimit);
+  const cols = S.perms.duyet ? 9 : 8;
+  const empty = "Không có phiếu nào phù hợp bộ lọc.";
+  $("tbNK").innerHTML = shown.length ? shown.map(rowNK).join("") : `<tr><td colspan="${cols}" class="text-center text-secondary py-4">${empty}</td></tr>`;
+  $("cardsNK").innerHTML = shown.length ? shown.map(t => cardTask(t, true)).join("") : `<div class="text-center text-secondary py-4">${empty}</div>`;
+  $("nkMoreWrap").classList.toggle("d-none", list.length <= shown.length);
+  const km = list.reduce((s, t) => s + (Number(t.km) || 0), 0);
+  const nf2 = [$("fDate").value, isMgr() && $("fToDoi").value !== "ALL", $("fStatus").value !== "ALL", $("fQ").value.trim()].filter(Boolean).length;
+  $("fCount").textContent = nf2; $("fCount").classList.toggle("d-none", !nf2);
+  $("nkSummary").textContent = `${list.length} phiếu · ${list.filter(isDuyet).length} đã duyệt · ${nf(km)} km` + (list.length > shown.length ? ` · đang hiển thị ${shown.length}` : "");
+  updateBulk();
+}
+function updateBulk() {
+  if (!S.perms.duyet) { $("bulkBar").classList.add("d-none"); return; }
+  const ready = nkFiltered().filter(isReady);
+  $("bulkBar").classList.toggle("d-none", !ready.length);
+  $("readyCount").textContent = ready.length;
+  $("selCount").textContent = S.selected.size;
+  $("btnBulkApprove").disabled = !S.selected.size;
+  $("chkAllReady").checked = ready.length > 0 && ready.every(t => S.selected.has(t.id));
+}
+function gotoNK(status) { $("fStatus").value = status; $("fDate").value = ""; $("fQ").value = ""; S.nkLimit = 150; switchView("nhatky"); }
+function applyPatches(list) { (list || []).forEach(p => S.tasks.filter(x => x.id === p.id).forEach(t => Object.assign(t, p))); }
+function upsertTask(task) {
+  task.thanhVien = task.thanhVien || [];
+  const i = S.tasks.findIndex(x => x.id === task.id);
+  if (task.ngay.slice(0, 7) !== S.month) { if (i >= 0) S.tasks.splice(i, 1); toast(`Phiếu ${task.id} thuộc tháng ${my(task.ngay.slice(0, 7))}, không nằm trong kỳ đang xem.`, "info"); return; }
+  if (i >= 0) S.tasks[i] = task; else S.tasks.unshift(task);
+}
+
+function bulkApprove(btn) {
+  const ids = [...S.selected];
+  if (!ids.length) return;
+  confirmBox(`Phê duyệt ${ids.length} phiếu đã chọn?\nPhiếu sau khi duyệt sẽ bị khóa và được tính vào quyết toán BM01.`, { title: "Phê duyệt hàng loạt", ok: "Phê duyệt" }).then(ok => {
+    if (!ok) return;
+    call("apiApproveTasks", [S.token, ids, "approve", ""], { btn, text: "Đang duyệt...", key: "APPROVE" }).then(res => {
+      applyPatches(res.updated); S.selected.clear(); persist(); renderView();
+      toast(`Đã duyệt ${res.updated.length} phiếu` + (res.failed.length ? ` · ${res.failed.length} phiếu không đủ điều kiện` : ""), res.failed.length ? "warning" : "success");
+    }).catch(showErr);
+  });
+}
+function delTask(id, btn) {
+  const t = S.tasks.find(x => x.id === id); if (!t) return;
+  confirmBox(`Xóa vĩnh viễn phiếu ${id}?\n${t.noiDung}`, { title: "Xóa phiếu", ok: "Xóa", danger: true }).then(ok => {
+    if (!ok) return;
+    const rows = document.querySelectorAll(`[data-row="${CSS.escape(id)}"]`);
+    rows.forEach(r => r.classList.add("opacity-50", "pe-none"));
+    toast("Đang xóa phiếu " + id + "...", "secondary");
+    call("apiDeleteTask", [S.token, id], { btn, text: "", key: "DEL_" + id }).then(() => {
+      S.tasks = S.tasks.filter(x => x.id !== id); persist(); renderView(); toast("Đã xóa phiếu " + id);
+    }).catch(e => { rows.forEach(r => r.classList.remove("opacity-50", "pe-none")); showErr(e); });
+  });
+}
+
+// ---------------------------------------------------------------- MODAL CHI TIẾT / BÁO CÁO / DUYỆT
+const curTask = () => S.tasks.find(x => x.id === S.curTask);
+function info(label, val, full) {
+  return `<div class="${full ? "col-12" : "col-6 col-md-3"}"><div class="text-secondary small">${label}</div><div class="fw-semibold text-break">${val}</div></div>`;
+}
+function openTask(id) {
+  const t = S.tasks.find(x => x.id === id); if (!t) return;
+  S.curTask = id;
+  $("tkTitle").innerHTML = `Phiếu <span class="text-primary">${esc(t.id)}</span> ${statusBadge(t)}`;
+  const gpsLink = t.toadoGPS ? `${esc(t.toadoGPS)} <a href="https://maps.google.com/?q=${encodeURIComponent(t.toadoGPS)}" target="_blank" rel="noopener"><i class="bi bi-map"></i></a>` : "—";
+  $("tkInfo").innerHTML = `<div class="row g-2">
+    ${info("Ngày / giờ", `${dmy(t.ngay)} · ${esc(t.gioBatDau)}–${esc(t.gioKetThuc)}`)}${info("Tổ phụ trách", esc(t.toDoi))}
+    ${info("Người giao", esc(t.nguoiPhanCong) || "—")}${info("Chỉ huy trực tiếp", esc(t.nguoiChiHuy))}
+    ${info("Thành viên", esc(others(t).join(", ")) || "—", true)}
+    ${info("Nội dung", esc(t.noiDung), true)}${info("Địa điểm / TBA", esc(t.diaDiem), true)}
+    <div class="col-12"><div class="p-2 rounded bg-danger-subtle text-danger-emphasis small"><b><i class="bi bi-shield-exclamation"></i> Biện pháp an toàn:</b> ${esc(t.anToan) || "—"}</div></div>
+    ${info("Km khứ hồi", nf(t.km) + " km")}${info("GPS", gpsLink)}${info("Kết quả", kqBadge(t))}
+    ${info("Lãnh đạo", t.nguoiDuyet ? esc(t.nguoiDuyet) + (t.nhanXetLanhDao ? ": <i>" + esc(t.nhanXetLanhDao) + "</i>" : "") : (esc(t.nhanXetLanhDao) || "—"))}
+  </div>`;
+  $("tkLock").classList.toggle("d-none", !isDuyet(t));
+
+  const rep = canReport(t);
+  $("tkReport").classList.toggle("d-none", !rep);
+  if (rep) {
+    $("rpGPS").value = t.toadoGPS || "";
+    $("rpKm").value = t.km || "";
+    $("rpGioKT").value = normTime(t.gioKetThuc, "17:00");
+    $("rpGpsNote").textContent = "Đứng tại vị trí công tác, bấm nút trên để hệ thống tính Km khứ hồi từ trụ sở.";
+    $("rpKQ").innerHTML = KET_QUA.map((k, i) => `<input type="radio" class="btn-check" name="rpKQ" id="kq${i}" value="${esc(k)}" ${t.ketQua === k ? "checked" : ""}><label class="btn btn-outline-${i === 2 ? "success" : i === 3 ? "danger" : "secondary"}" for="kq${i}">${esc(k)}</label>`).join("");
+  }
+
+  const ap = !!S.perms.duyet && !t.luuTru;
+  $("tkApprove").classList.toggle("d-none", !ap);
+  if (ap) {
+    const c1 = Number(t.km) > 0, c2 = isXong(t);
+    const li = (ok, txt) => `<li class="${ok ? "text-success" : "text-danger"}"><i class="bi ${ok ? "bi-check-circle-fill" : "bi-x-circle-fill"} me-1"></i>${txt}</li>`;
+    $("apCond").innerHTML = li(c1, `Số Km > 0 (hiện tại: ${nf(t.km)} km)`) + li(c2, `Kết quả "Đã hoàn thành" (hiện tại: ${esc(t.ketQua)})`) + kmUocLine(t);
+    $("apComment").value = t.nhanXetLanhDao || "";
+    $("btnApprove").classList.toggle("d-none", isDuyet(t));
+    $("btnApprove").disabled = !(c1 && c2);
+    $("btnUnapprove").classList.toggle("d-none", !isDuyet(t));
+  }
+  showModal("mdTask");
+}
+function getGPS(btn, onDone) {
+  if (!navigator.geolocation) return toast("Thiết bị không hỗ trợ định vị GPS", "danger");
+  const restore = busy(btn, "Đang định vị...");
+  navigator.geolocation.getCurrentPosition(pos => {
+    restore();
+    onDone(pos.coords);
+  }, err => {
+    restore();
+    const msg = err.code === 1 ? "Bạn đã chặn quyền vị trí. Vào cài đặt trình duyệt cho phép truy cập vị trí rồi thử lại."
+      : err.code === 3 ? "Hết thời gian chờ GPS. Hãy ra nơi thoáng và thử lại." : "Không lấy được vị trí: " + err.message;
+    toast(msg, "danger");
+  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+}
+function gpsForReport(btn) {
+  $("rpGpsNote").textContent = "Đang bắt tín hiệu GPS... (nên đứng nơi thoáng)";
+  getGPS(btn, c => {
+    const la = c.latitude, lo = c.longitude, acc = Math.round(c.accuracy || 0);
+    $("rpGPS").value = `${la.toFixed(6)}, ${lo.toFixed(6)}`;
+    const base = String(S.donVi.toaDoTruSo || "").split(",").map(Number);
+    if (base.length >= 2 && !isNaN(base[0]) && !isNaN(base[1])) {
+      const d = haversine(base[0], base[1], la, lo), hs = Number(S.donVi.heSoUonLuon) || 1.3;
+      const km = Math.max(1, Math.round(d * hs * 2));
+      $("rpKm").value = km;
+      $("rpGpsNote").innerHTML = `Cách trụ sở ~${d.toFixed(1)} km (đường thẳng) × hệ số ${hs} × 2 chiều = <b>${km} km</b>. Sai số GPS ±${acc} m.` + (acc > 200 ? ' <span class="text-danger fw-semibold">Tín hiệu yếu, nên thử lại.</span>' : "");
+    }
+  });
+}
+function saveReport(btn) {
+  const t = curTask(); if (!t) return;
+  const km = Number($("rpKm").value || 0);
+  const kqEl = document.querySelector('input[name="rpKQ"]:checked');
+  if (!kqEl) return toast("Chọn kết quả công tác", "warning");
+  if (!(km >= 0 && km <= 1000)) return toast("Số Km không hợp lệ (0–1000)", "warning");
+  if (kqEl.value === "Đã hoàn thành" && km <= 0 && !window.confirm("Số Km đang bằng 0 nên phiếu sẽ KHÔNG đủ điều kiện phê duyệt/quyết toán.\nVẫn lưu?")) return;
+  const payload = { id: t.id, km, toadoGPS: $("rpGPS").value.trim(), gioKetThuc: $("rpGioKT").value, ketQua: kqEl.value };
+  call("apiReportTask", [S.token, payload], { btn, text: "Đang lưu...", key: "REP_" + t.id }).then(res => {
+    applyPatches([res.patch]); persist(); hideModal("mdTask"); renderView();
+    toast(res.patch.trangThai.includes("Chờ duyệt") ? "Đã báo cáo hoàn thành — phiếu chuyển sang Chờ duyệt" : "Đã lưu báo cáo");
+  }).catch(showErr);
+}
+function approveOne(decision, btn) {
+  const t = curTask(); if (!t) return;
+  call("apiApproveTasks", [S.token, [t.id], decision, $("apComment").value.trim()], { btn, text: "Đang lưu...", key: "APPROVE" }).then(res => {
+    if (res.failed.length) return toast(res.failed[0].reason, "danger");
+    applyPatches(res.updated); persist(); hideModal("mdTask"); renderView();
+    toast(decision === "approve" ? "Đã phê duyệt phiếu " + t.id : "Đã bỏ duyệt — phiếu mở lại để hiệu chỉnh");
+  }).catch(showErr);
+}
+
+// ---------------------------------------------------------------- MODAL GIAO VIỆC
+function openTaskForm(id) {
+  const t = id ? S.tasks.find(x => x.id === id) : null;
+  if (id && !t) return;
+  S.editingId = t ? t.id : null;
+  const f = $("frmTask"); f.reset(); f.classList.remove("was-validated");
+  $("tfTitle").textContent = t ? "Sửa lệnh công tác" : "Giao việc & cấp lệnh công tác";
+  $("tfId").textContent = t ? t.id : "Tự động cấp khi lưu";
+  const isTT = S.me.role === "to_truong";
+  const list = S.toDoiList && S.toDoiList.length ? S.toDoiList : [S.me.toDoi];
+  $("tfToDoi").innerHTML = (isTT ? [S.me.toDoi] : list).map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+  $("tfToDoi").value = t ? t.toDoi : defaultToDoi(list);
+  $("tfToDoi").disabled = isTT;
+  $("tfNgay").value = t ? t.ngay : todayStr();
+  $("tfGioBD").value = t ? t.gioBatDau : "07:30";
+  $("tfGioKT").value = t ? t.gioKetThuc : "17:00";
+  $("tfNoiDung").value = t ? t.noiDung : "";
+  $("tfDiaDiem").value = t ? t.diaDiem : "";
+  $("tfAnToan").value = t ? t.anToan : "";
+  $("tfMemQ").value = "";
+  S.tfMembers = new Set(t ? others(t) : []);
+  S.tfCHTT = t ? t.nguoiChiHuy : "";
+  const toDoiCur = $("tfToDoi").value;
+  $("tfBorrow").checked = !!t && [t.nguoiChiHuy, ...t.thanhVien].some(n => { const ns = S.nhanSu.find(x => normName(x.hoTen) === normName(n)); return ns && ns.toDoi !== toDoiCur; });
+  renderMemberPicker();
+  showModal("mdTaskForm");
+}
+/** Tổ mặc định khi giao việc: tổ dùng lần trước → tổ của mình (nếu có ≥2 người) → tổ đông người nhất. */
+function defaultToDoi(list) {
+  if (S.me.role === "to_truong") return S.me.toDoi;
+  let last = ""; try { last = localStorage.getItem("NK7_LASTTO_" + KEY) || ""; } catch (_) {}
+  if (last && list.includes(last)) return last;
+  const cnt = {};
+  S.nhanSu.filter(n => n.trangThai !== "Nghi_Viec").forEach(n => { cnt[n.toDoi] = (cnt[n.toDoi] || 0) + 1; });
+  if ((cnt[S.me.toDoi] || 0) >= 2 && list.includes(S.me.toDoi)) return S.me.toDoi;
+  return list.slice().sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0))[0] || S.me.toDoi;
+}
+function renderMemberPicker() {
+  const borrow = $("tfBorrow").checked, to = $("tfToDoi").value, q = normName($("tfMemQ").value);
+  const active = S.nhanSu.filter(n => n.trangThai !== "Nghi_Viec");
+  const pool = active.filter(n => borrow || n.toDoi === to).sort((a, b) => (a.toDoi || "").localeCompare(b.toDoi || "", "vi") || a.hoTen.localeCompare(b.hoTen, "vi"));
+  const sel = $("tfCHTT"), keep = sel.value || S.tfCHTT;
+  const opts = pool.slice();
+  if (keep && !opts.some(n => n.hoTen === keep)) { const ex = active.find(n => n.hoTen === keep); if (ex) opts.unshift(ex); }
+  sel.innerHTML = '<option value="">-- Chọn CHTT --</option>' + opts.map(n => `<option value="${esc(n.hoTen)}">${esc(n.hoTen)} · ${esc(n.chucDanh || n.toDoi)}</option>`).join("");
+  sel.value = keep && opts.some(n => n.hoTen === keep) ? keep : "";
+  S.tfCHTT = sel.value;
+  const chosenExtra = [...S.tfMembers].filter(m => !pool.some(n => n.hoTen === m)).map(m => active.find(n => n.hoTen === m) || { hoTen: m, toDoi: "" });
+  const all = chosenExtra.concat(pool).filter(n => n.hoTen !== sel.value);
+  const vis = all.filter(n => !q || normName(n.hoTen).includes(q));
+  $("tfMembers").innerHTML = vis.length ? vis.map((n, i) => `<div class="form-check"><input class="form-check-input" type="checkbox" id="mb${i}" value="${esc(n.hoTen)}" ${S.tfMembers.has(n.hoTen) ? "checked" : ""}><label class="form-check-label" for="mb${i}">${esc(n.hoTen)} <span class="text-secondary small">${esc(n.toDoi)}</span></label></div>`).join("")
+    : '<div class="small text-secondary py-2">Không có nhân sự phù hợp. Bật "Mượn người tổ khác" để xem thêm.</div>';
+  S.tfMembers.delete(sel.value);
+  $("tfMemCount").textContent = S.tfMembers.size + (sel.value ? 1 : 0);
+}
+function submitTaskForm(e) {
+  e.preventDefault();
+  const f = $("frmTask");
+  if (!f.checkValidity()) { f.classList.add("was-validated"); return toast("Vui lòng nhập đủ các trường bắt buộc", "warning"); }
+  const chtt = $("tfCHTT").value;
+  if (!chtt) return toast("Chọn Chỉ huy trực tiếp", "warning");
+  if ($("tfGioKT").value <= $("tfGioBD").value) return toast("Giờ kết thúc phải sau giờ bắt đầu", "warning");
+  const payload = {
+    id: S.editingId || "", toDoi: $("tfToDoi").value, ngay: $("tfNgay").value, gioBatDau: $("tfGioBD").value, gioKetThuc: $("tfGioKT").value,
+    noiDung: $("tfNoiDung").value.trim(), diaDiem: $("tfDiaDiem").value.trim(), anToan: $("tfAnToan").value.trim(),
+    nguoiChiHuy: chtt, thanhVien: [chtt, ...S.tfMembers]
+  };
+  const editing = !!S.editingId, btn = $("btnTaskSave");
+  try { localStorage.setItem("NK7_LASTTO_" + KEY, payload.toDoi); } catch (_) {}
+  const p = editing ? call("apiUpdateTask", [S.token, payload], { btn, text: "Đang lưu...", key: "TF" })
+                    : call("apiCreateTask", [S.token, payload, uid()], { btn, text: "Đang lưu...", key: "TF" });
+  p.then(res => {
+    upsertTask(res.task); persist(); hideModal("mdTaskForm"); populateLists(); renderView();
+    toast(editing ? "Đã cập nhật phiếu " + res.task.id : "Đã giao việc — mã phiếu " + res.task.id);
+  }).catch(showErr);
+}
+
+// ---------------------------------------------------------------- IMPORT ECP
+function openImport() {
+  S.ecp = [];
+  $("fileEcp").value = ""; $("ecpFileName").textContent = "Hỗ trợ .xlsx, .xls, .csv";
+  $("ecpBody").innerHTML = '<tr><td colspan="7" class="text-center text-secondary py-4">Chưa chọn tệp.</td></tr>';
+  $("ecpInfo").textContent = "0 dòng"; $("btnDoImport").disabled = true; $("ecpAll").checked = true;
+  showModal("mdImport");
+  loadScript(LIB_XLSX).catch(showErr);
+}
+function parseEcpRows(rows) {
+  const out = [];
+  let curDate = todayStr();
+  for (const row of rows) {
+    if (!row || !row.length) continue;
+    const c0 = String(row[0] == null ? "" : row[0]).trim(), c1 = String(row[1] == null ? "" : row[1]).trim();
+    const joined = row.slice(0, 5).join(" ").toLowerCase();
+    if (joined.includes("ngày") && (joined.includes("thứ") || joined.includes("chủ nhật") || joined.includes("cn"))) {
+      const m = joined.match(/(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
+      if (m) curDate = `${m[3]}-${pad2(m[2])}-${pad2(m[1])}`;
+      continue;
+    }
+    if (["I", "II", "III", "IV", "V", "TT", "STT"].includes(c0.toUpperCase()) || c1.toLowerCase().includes("điện lực") || c0.toLowerCase().includes("công việc") || c1.toLowerCase().includes("nội dung công việc")) continue;
+    const stt = c0.replace(/\./g, "").trim();
+    if (!/^\d+$/.test(stt) || !c1 || c1 === "2") continue;
+    let gioBD = "07:30", gioKT = "17:00";
+    const tg = String(row[4] || "").trim();
+    if (tg.includes("-")) { const p = tg.split("-"); gioBD = normTime(p[0], "07:30"); gioKT = normTime(p[1], "17:00"); }
+    let chtt = String(row[6] || "").trim(); if (chtt.includes("-")) chtt = chtt.split("-")[0].trim();
+    const catDien = String(row[12] || "").trim(), tiepDia = String(row[13] || "").trim();
+    const anToan = (catDien || tiepDia) ? `${catDien}${catDien && tiepDia ? "; " : ""}${tiepDia}. Thực hiện đúng biện pháp an toàn theo phiếu/lệnh.` : "Thực hiện đúng quy trình an toàn điện.";
+    const ld = String(row[10] || row[9] || "").trim();
+    out.push({
+      id: String(row[21] == null ? "" : row[21]).trim(),
+      toDoi: String(row[2] || S.me.toDoi || "").trim(), ngay: curDate, gioBatDau: gioBD, gioKetThuc: gioKT,
+      noiDung: c1, diaDiem: String(row[3] || "Hiện trường").trim(), anToan,
+      nguoiPhanCong: ld ? ld.split("-")[0].trim() : S.me.hoTen,
+      nguoiChiHuy: chtt || S.me.hoTen, thanhVien: chtt ? [chtt] : []
+    });
+  }
+  return out;
+}
+function onEcpFile(e) {
+  const file = e.target.files[0]; if (!file) return;
+  $("ecpFileName").textContent = file.name;
+  $("ecpBody").innerHTML = '<tr><td colspan="7" class="text-center text-primary py-4"><span class="spinner-border spinner-border-sm me-2"></span>Đang phân tích tệp...</td></tr>';
+  loadScript(LIB_XLSX).then(() => file.arrayBuffer()).then(buf => {
+    const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", raw: false });
+    const list = parseEcpRows(rows);
+    const known = new Set(S.tasks.map(t => t.id)), seen = new Set();
+    const names = new Set(S.nhanSu.map(n => normName(n.hoTen)));
+    S.ecp = list.map(t => {
+      let note = "", on = true;
+      if (t.id && (known.has(t.id) || seen.has(t.id))) { note = "Trùng mã — bỏ qua"; on = false; }
+      else if (t.nguoiChiHuy && !names.has(normName(t.nguoiChiHuy))) note = "CHTT chưa có trong danh bạ";
+      if (t.id) seen.add(t.id);
+      return Object.assign(t, { _on: on, _note: note });
+    });
+    renderEcp();
+  }).catch(err => { $("ecpBody").innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">${esc(err.message || "Không đọc được tệp.")}</td></tr>`; });
+}
+function renderEcp() {
+  $("ecpBody").innerHTML = S.ecp.length ? S.ecp.map((t, i) => `<tr class="${t._on ? "" : "text-decoration-line-through text-secondary"}">
+      <td><input type="checkbox" class="form-check-input ecp-chk" data-i="${i}" ${t._on ? "checked" : ""}></td>
+      <td class="fw-bold text-primary text-nowrap">${esc(t.id || "(tự cấp)")}</td>
+      <td class="text-nowrap">${dmy(t.ngay)}<br><span class="text-secondary">${esc(t.gioBatDau)}–${esc(t.gioKetThuc)}</span></td>
+      <td>${esc(t.noiDung)}<div class="text-secondary">${esc(t.diaDiem)}</div></td>
+      <td class="fw-semibold">${esc(t.nguoiChiHuy)}</td>
+      <td class="safety"><div class="clamp-2">${esc(t.anToan)}</div></td>
+      <td>${t._note ? `<span class="badge ${t._on ? "text-bg-warning" : "text-bg-secondary"}">${esc(t._note)}</span>` : '<span class="badge text-bg-success">Mới</span>'}</td></tr>`).join("")
+    : '<tr><td colspan="7" class="text-center text-danger py-4 fw-semibold">Không tìm thấy dòng công việc hợp lệ trong tệp này.</td></tr>';
+  updateEcpInfo();
+}
+function updateEcpInfo() {
+  const n = S.ecp.filter(t => t._on).length;
+  $("ecpInfo").textContent = `Nhận diện ${S.ecp.length} dòng · sẽ nạp ${n} phiếu`;
+  $("btnDoImport").disabled = !n;
+}
+function doImport(btn) {
+  const list = S.ecp.filter(t => t._on).map(t => { const o = Object.assign({}, t); delete o._on; delete o._note; return o; });
+  if (!list.length) return;
+  call("apiImportBatch", [S.token, list, uid()], { btn, text: `Đang nạp ${list.length} phiếu...`, key: "IMPORT" }).then(res => {
+    res.inserted.forEach(t => { if (t.ngay.slice(0, 7) === S.month && !S.tasks.some(x => x.id === t.id)) S.tasks.unshift(t); });
+    S.tasks.sort((a, b) => (b.ngay + b.gioBatDau).localeCompare(a.ngay + a.gioBatDau));
+    persist(); hideModal("mdImport"); populateLists(); renderView();
+    toast(`Đã nạp ${res.inserted.length} phiếu` + (res.skipped.length ? `, bỏ qua ${res.skipped.length} phiếu đã có` : ""));
+  }).catch(showErr);
+}
+
+// ---------------------------------------------------------------- QUYẾT TOÁN BM01
+function calcQT() {
+  const nsBy = new Map(S.nhanSu.map(n => [normName(n.hoTen), n]));
+  const map = new Map();
+  S.tasks.filter(t => isDuyet(t) && t.ngay.startsWith(S.month)).forEach(t => {
+    const team = new Map();
+    [t.nguoiChiHuy, ...(t.thanhVien || [])].forEach(n => { const k = normName(n); if (k && !team.has(k)) team.set(k, String(n).trim()); });
+    team.forEach((name, k) => {
+      if (!map.has(k)) { const ns = nsBy.get(k); map.set(k, { name: ns ? ns.hoTen : name, chucDanh: ns ? (ns.chucDanh || ns.vaiTro) : "", toDoi: ns ? ns.toDoi : "", days: new Set(), km: 0, phieu: 0 }); }
+      const r = map.get(k); r.days.add(t.ngay); r.km += Number(t.km) || 0; r.phieu++;
+    });
+  });
+  const dg1 = Number(S.donVi.donGiaHaoMon) || 0, dg2 = Number(S.donVi.donGiaKhoanXang) || 0;
+  const rows = [...map.values()]
+    .sort((a, b) => (a.toDoi || "").localeCompare(b.toDoi || "", "vi") || a.name.localeCompare(b.name, "vi"))
+    .map((r, i) => { const soNgay = r.days.size, t1 = soNgay * dg1, t2 = Math.round(r.km * dg2); return { tt: i + 1, name: r.name, chucDanh: r.chucDanh || "Công nhân QLVH", soNgay, t1, km: r.km, t2, tong: t1 + t2, phieu: r.phieu }; });
+  const sum = rows.reduce((s, r) => ({ soNgay: s.soNgay + r.soNgay, t1: s.t1 + r.t1, km: s.km + r.km, t2: s.t2 + r.t2, tong: s.tong + r.tong }), { soNgay: 0, t1: 0, km: 0, t2: 0, tong: 0 });
+  return { rows, sum, dg1, dg2 };
+}
+function renderQT() {
+  const { rows, sum, dg1, dg2 } = calcQT();
+  $("qtMonth").textContent = my(S.month); $("qtDG1").textContent = nf(dg1); $("qtDG2").textContent = nf(dg2);
+  const pending = S.tasks.filter(t => !isDuyet(t)).length;
+  $("qtWarn").innerHTML = pending ? alertBox("warning", "bi-exclamation-triangle", `Còn <b>${pending}</b> phiếu trong kỳ chưa được duyệt nên <b>chưa tính</b> vào bảng.`, "gotoNotApproved", "Xem phiếu") : "";
+  $("tbQT").innerHTML = rows.length ? rows.map(r => `<tr><td>${r.tt}</td><td class="text-start fw-semibold">${esc(r.name)}</td><td class="text-start text-secondary">${esc(r.chucDanh)}</td>
+      <td class="fw-semibold">${r.soNgay}</td><td class="text-end">${nf(dg1)}</td><td class="text-end text-primary fw-semibold">${nf(r.t1)}</td>
+      <td class="fw-semibold">${nf(r.km)}</td><td class="text-end">${nf(dg2)}</td><td class="text-end text-warning-emphasis fw-semibold">${nf(r.t2)}</td>
+      <td class="text-end fw-bold">${nf(r.tong)}</td><td class="text-secondary">${r.phieu}</td></tr>`).join("") +
+    `<tr class="table-secondary fw-bold"><td colspan="3">TỔNG CỘNG</td><td>${nf(sum.soNgay)}</td><td></td><td class="text-end">${nf(sum.t1)}</td><td>${nf(sum.km)}</td><td></td><td class="text-end">${nf(sum.t2)}</td><td class="text-end">${nf(sum.tong)}</td><td></td></tr>
+     <tr><td colspan="11" class="text-start fst-italic">Bằng chữ: ${esc(docSo(sum.tong))}</td></tr>`
+    : `<tr><td colspan="11" class="text-secondary py-4">Chưa có phiếu nào được duyệt trong tháng ${my(S.month)}.</td></tr>`;
+}
+function docSo(n) {
+  n = Math.round(Number(n) || 0);
+  if (n === 0) return "Không đồng";
+  const cs = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"];
+  const units = ["", "nghìn", "triệu", "tỷ", "nghìn tỷ", "triệu tỷ"];
+  const doc3 = (x, full) => {
+    const tr = Math.floor(x / 100), ch = Math.floor((x % 100) / 10), dv = x % 10, w = [];
+    if (full || tr > 0) w.push(cs[tr], "trăm");
+    if (ch === 0) { if (dv > 0 && (full || tr > 0)) w.push("linh"); }
+    else if (ch === 1) w.push("mười");
+    else w.push(cs[ch], "mươi");
+    if (dv > 0) w.push(dv === 1 && ch > 1 ? "mốt" : dv === 5 && ch > 0 ? "lăm" : dv === 4 && ch > 1 ? "tư" : cs[dv]);
+    return w.join(" ");
+  };
+  const g = []; let x = n; while (x > 0) { g.push(x % 1000); x = Math.floor(x / 1000); }
+  const parts = [];
+  for (let i = g.length - 1; i >= 0; i--) { if (g[i] === 0) continue; parts.push(doc3(g[i], i < g.length - 1) + (units[i] ? " " + units[i] : "")); }
+  const s = parts.join(" ");
+  return s.charAt(0).toUpperCase() + s.slice(1) + " đồng";
+}
+
+// ---------------------------------------------------------------- IN ẤN & EXCEL
+function openPrint(title, html) { $("prTitle").textContent = title; $("prContent").innerHTML = html; showModal("mdPrint"); }
+function doPrint() { $("printArea").innerHTML = $("prContent").innerHTML; window.print(); setTimeout(() => { $("printArea").innerHTML = ""; }, 1500); }
+const ce = 'contenteditable="true"';
+function printNK() {
+  const list = nkFiltered().slice().sort((a, b) => (a.ngay + a.gioBatDau).localeCompare(b.ngay + b.gioBatDau));
+  const td = $("fToDoi").value, d = $("fDate").value;
+  const toName = td === "ALL" ? (S.me.role === "to_truong" ? S.me.toDoi : "Toàn đơn vị") : td;
+  const ky = d ? "Ngày " + dmy(d) : "Tháng " + my(S.month);
+  const html = `<div class="print-doc">
+    <div class="hdr"><div class="b"><div>${COMPANY}</div><div style="text-decoration:underline">${esc(S.donVi.tenDonVi)}</div></div>
+      <div><div class="b">CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="i" style="text-decoration:underline">Độc lập - Tự do - Hạnh phúc</div></div></div>
+    <div class="c" style="margin:12px 0"><div class="b" style="font-size:13pt">SỔ PHÂN CÔNG CÔNG VIỆC HÀNG NGÀY</div><div class="i" ${ce}>Đơn vị: ${esc(toName)} — ${ky}</div></div>
+    <table class="grid"><thead><tr><th>Ngày</th><th>Địa điểm & Nội dung</th><th>Biện pháp an toàn</th><th>Người giao</th><th>CHTT</th><th>Thành viên</th><th>Giờ BĐ</th><th>Giờ KT</th><th>Tổng</th><th>Kết quả</th><th>Km</th><th>Lãnh đạo duyệt</th></tr>
+      <tr class="i">${[1,2,3,4,5,6,7,8,9,10,11,12].map(i => `<th style="font-weight:normal">(${i})</th>`).join("")}</tr></thead>
+    <tbody>${list.length ? list.map(t => `<tr><td class="c" ${ce}>${dmy(t.ngay)}</td><td ${ce}>${esc(t.noiDung)} (${esc(t.diaDiem)})</td><td ${ce}>${esc(t.anToan)}</td><td ${ce}>${esc(t.nguoiPhanCong)}</td>
+      <td class="b" ${ce}>${esc(t.nguoiChiHuy)}</td><td ${ce}>${esc(others(t).join(", "))}</td><td class="c" ${ce}>${esc(t.gioBatDau)}</td><td class="c" ${ce}>${esc(t.gioKetThuc)}</td>
+      <td class="c" ${ce}>${durH(t.gioBatDau, t.gioKetThuc)}</td><td class="c" ${ce}>${esc(t.ketQua)}</td><td class="c" ${ce}>${nf(t.km)}</td>
+      <td class="i" ${ce}>${isDuyet(t) ? esc(t.nguoiDuyet || "Đã duyệt") + (t.nhanXetLanhDao ? ": " + esc(t.nhanXetLanhDao) : "") : ""}</td></tr>`).join("") : `<tr><td colspan="12" class="c i">Không có phiếu</td></tr>`}</tbody></table>
+    <div class="sign" style="grid-template-columns:1fr 1fr"><div><div ${ce}>TỔ TRƯỞNG</div><div class="i" style="font-weight:normal">(Ký, ghi rõ họ tên)</div><div class="sp"></div></div>
+      <div><div ${ce}>TRƯỞNG ĐIỆN LỰC</div><div class="i" style="font-weight:normal">(Ký, ghi rõ họ tên)</div><div class="sp"></div></div></div></div>`;
+  openPrint("Sổ nhật ký — " + ky, html);
+}
+function printQT() {
+  const { rows, sum, dg1, dg2 } = calcQT();
+  const [nam, thang] = S.month.split("-");
+  const html = `<div class="print-doc">
+    <div class="r b">BIỂU MẪU 01</div>
+    <div class="b"><div>${COMPANY}</div><div style="text-decoration:underline">ĐƠN VỊ: ${esc(S.donVi.tenDonVi)}</div></div>
+    <div class="c" style="margin:10px 0"><div class="b" style="font-size:13pt">BẢNG THANH TOÁN TIỀN TỰ TÚC PHƯƠNG TIỆN CÁ NHÂN</div><div class="b">THÁNG ${thang} NĂM ${nam}</div><div class="i" ${ce}>${CV_NOTE}</div></div>
+    <table class="grid"><thead>
+      <tr><th rowspan="2">TT</th><th rowspan="2">Họ và tên</th><th rowspan="2">Chức danh (thuộc đối tượng hưởng)</th><th colspan="3">Chi phí hao mòn phương tiện</th><th colspan="3">Chi phí hỗ trợ xăng xe</th><th rowspan="2">Tổng cộng tiền</th><th rowspan="2">Ký nhận</th></tr>
+      <tr><th>Số ngày công lưu động thực tế</th><th>Đơn giá hao mòn xe</th><th>Thành tiền</th><th>Tổng số km đi thực tế trong tháng</th><th>Đơn giá khoán</th><th>Thành tiền</th></tr>
+      <tr class="i"><th style="font-weight:normal">A</th><th style="font-weight:normal">B</th><th style="font-weight:normal">C</th><th style="font-weight:normal">1</th><th style="font-weight:normal">2</th><th style="font-weight:normal">3=1x2</th><th style="font-weight:normal">4</th><th style="font-weight:normal">5</th><th style="font-weight:normal">6=4x5</th><th style="font-weight:normal">7=3+6</th><th style="font-weight:normal">8</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td class="c">${r.tt}</td><td class="b" ${ce}>${esc(r.name)}</td><td ${ce}>${esc(r.chucDanh)}</td><td class="c" ${ce}>${r.soNgay}</td><td class="r" ${ce}>${nf(dg1)}</td><td class="r" ${ce}>${nf(r.t1)}</td>
+      <td class="c" ${ce}>${nf(r.km)}</td><td class="r" ${ce}>${nf(dg2)}</td><td class="r" ${ce}>${nf(r.t2)}</td><td class="r b" ${ce}>${nf(r.tong)}</td><td></td></tr>`).join("")}
+      <tr class="b"><td colspan="3" class="c">TỔNG CỘNG</td><td class="c">${nf(sum.soNgay)}</td><td></td><td class="r">${nf(sum.t1)}</td><td class="c">${nf(sum.km)}</td><td></td><td class="r">${nf(sum.t2)}</td><td class="r">${nf(sum.tong)}</td><td></td></tr></tbody></table>
+    <div class="i b" style="margin-top:8px">(Bằng chữ: ${esc(docSo(sum.tong))})</div>
+    <div class="r i" style="margin-top:10px" ${ce}>..............., ngày ...... tháng ...... năm ${nam}</div>
+    <div class="sign" style="grid-template-columns:1fr 1fr 1fr"><div><div ${ce}>NGƯỜI LẬP BIỂU</div><div class="i" style="font-weight:normal">(Ký, ghi rõ họ tên)</div><div class="sp"></div></div>
+      <div><div ${ce}>TỔ TRƯỞNG CMNV<br><span class="i" style="font-weight:normal;font-size:9pt">(hoặc chức danh tương đương)</span></div><div class="i" style="font-weight:normal">(Ký, ghi rõ họ tên)</div><div class="sp"></div></div>
+      <div><div ${ce}>TRƯỞNG ĐƠN VỊ</div><div class="i" style="font-weight:normal">(Ký, ghi rõ họ tên)</div><div class="sp"></div></div></div></div>`;
+  openPrint("Biểu mẫu 01 — tháng " + my(S.month), html);
+}
+function numFmt(ws) { Object.keys(ws).forEach(k => { if (k[0] !== "!" && ws[k].t === "n") ws[k].z = "#,##0"; }); }
+function exportNK() {
+  const list = nkFiltered();
+  loadScript(LIB_XLSX).then(() => {
+    const data = list.map(t => ({
+      "Mã phiếu": t.id, "Ngày": dmy(t.ngay), "Tổ/Đội": t.toDoi, "Nội dung": t.noiDung, "Địa điểm": t.diaDiem, "Biện pháp an toàn": t.anToan,
+      "Người giao": t.nguoiPhanCong, "CHTT": t.nguoiChiHuy, "Thành viên": others(t).join(", "), "Giờ BĐ": t.gioBatDau, "Giờ KT": t.gioKetThuc,
+      "Km": t.km, "GPS": t.toadoGPS, "Kết quả": t.ketQua, "Trạng thái": t.trangThai, "Người duyệt": t.nguoiDuyet, "Ý kiến lãnh đạo": t.nhanXetLanhDao
+    }));
+    const ws = XLSX.utils.json_to_sheet(data);
+    ws["!cols"] = [14, 11, 14, 40, 26, 40, 18, 18, 26, 8, 8, 7, 22, 15, 13, 18, 30].map(w => ({ wch: w }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Nhat_Ky");
+    XLSX.writeFile(wb, `So_Nhat_Ky_${S.donVi.maDonVi}_${$("fDate").value || S.month}.xlsx`);
+  }).catch(showErr);
+}
+function exportQT() {
+  const { rows, sum, dg1, dg2 } = calcQT();
+  const [nam, thang] = S.month.split("-");
+  loadScript(LIB_XLSX).then(() => {
+    const E = (n) => Array(n).fill("");
+    const aoa = [
+      [...E(9), "BIỂU MẪU 01", ""], [COMPANY, ...E(10)], ["ĐƠN VỊ: " + String(S.donVi.tenDonVi || "").toUpperCase(), ...E(10)], E(11),
+      ["BẢNG THANH TOÁN TIỀN TỰ TÚC PHƯƠNG TIỆN CÁ NHÂN", ...E(10)], [`THÁNG ${thang} NĂM ${nam}`, ...E(10)], [CV_NOTE, ...E(10)], E(11),
+      ["TT", "Họ và tên", "Chức danh (thuộc đối tượng hưởng)", "Chi phí hao mòn phương tiện", "", "", "Chi phí hỗ trợ xăng xe", "", "", "Tổng cộng tiền", "Ký nhận"],
+      ["", "", "", "Số ngày công lưu động thực tế", "Đơn giá hao mòn xe", "Thành tiền", "Tổng số km đi thực tế trong tháng", "Đơn giá khoán", "Thành tiền", "", ""],
+      ["A", "B", "C", "1", "2", "3=1x2", "4", "5", "6=4x5", "7=3+6", "8"]
+    ];
+    rows.forEach(r => aoa.push([r.tt, r.name, r.chucDanh, r.soNgay, dg1, r.t1, r.km, dg2, r.t2, r.tong, ""]));
+    aoa.push(["", "Tổng cộng", "", sum.soNgay, "", sum.t1, sum.km, "", sum.t2, sum.tong, ""]);
+    aoa.push(["", `(Bằng chữ: ${docSo(sum.tong)})`, ...E(9)], E(11));
+    aoa.push([...E(7), `..............., ngày ...... tháng ...... năm ${nam}`, "", "", ""]);
+    aoa.push(["NGƯỜI LẬP BIỂU", "", "TỔ TRƯỞNG CMNV (hoặc chức danh tương đương)", ...E(4), "TRƯỞNG ĐƠN VỊ", "", "", ""]);
+    aoa.push(["(Ký, ghi rõ họ tên)", "", "(Ký, ghi rõ họ tên)", ...E(4), "(Ký, ghi rõ họ tên)", "", "", ""]);
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    const M = (r1, c1, r2, c2) => ({ s: { r: r1, c: c1 }, e: { r: r2, c: c2 } });
+    ws["!merges"] = [M(0, 9, 0, 10), M(4, 0, 4, 10), M(5, 0, 5, 10), M(6, 0, 6, 10), M(8, 0, 9, 0), M(8, 1, 9, 1), M(8, 2, 9, 2), M(8, 3, 8, 5), M(8, 6, 8, 8), M(8, 9, 9, 9), M(8, 10, 9, 10)];
+    ws["!cols"] = [5, 26, 26, 14, 12, 15, 14, 12, 15, 16, 12].map(w => ({ wch: w }));
+    numFmt(ws);
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Mau 01");
+    XLSX.writeFile(wb, `BM01_${S.donVi.maDonVi}_T${thang}.${nam}.xlsx`);
+  }).catch(showErr);
+}
+
+// ---------------------------------------------------------------- NHÂN SỰ & CẤU HÌNH
+function fillConfig() {
+  const d = S.donVi;
+  $("cfgToaDo").value = d.toaDoTruSo || ""; $("cfgHM").value = d.donGiaHaoMon; $("cfgXang").value = d.donGiaKhoanXang; $("cfgHeSo").value = d.heSoUonLuon;
+  $("cfgTrangThai").value = d.trangThaiDonVi || "HOAT_DONG"; $("cfgGoi").value = d.goiTinhNang || "FULL";
+}
+function renderNS() {
+  $("superBox").classList.toggle("d-none", !S.perms.superAdmin);
+  if (!$("inpArchiveYear").value) $("inpArchiveYear").value = new Date().getFullYear() - 1;
+  $("archivedInfo").textContent = S.archivedYears.length ? "Đã lưu trữ: " + S.archivedYears.join(", ") : "Chưa có năm nào được lưu trữ.";
+  const q = normName($("nsQ").value);
+  const list = S.nhanSu.filter(n => !q || normName([n.hoTen, n.maNV, n.toDoi, n.chucDanh, n.vaiTro].join(" ")).includes(q))
+    .sort((a, b) => (a.trangThai === "Nghi_Viec") - (b.trangThai === "Nghi_Viec") || (a.toDoi || "").localeCompare(b.toDoi || "", "vi") || a.hoTen.localeCompare(b.hoTen, "vi"));
+  $("nsCount").textContent = S.nhanSu.length;
+  const def = S.nhanSu.filter(n => n.pinMacDinh && n.trangThai !== "Nghi_Viec").length;
+  const warns = [];
+  if (def) warns.push(`<b>${def}</b> cán bộ vẫn dùng PIN mặc định (sẽ bị yêu cầu đổi khi đăng nhập).`);
+  // Tên tổ gần trùng (VD "Tổ TVH" và "Tổ TVH Lập Thạch") → lọc, giao việc, quyết toán bị tách nhóm
+  const tos = [...new Set(S.nhanSu.map(n => n.toDoi).filter(Boolean))];
+  const near = [];
+  tos.forEach(a => tos.forEach(b => { if (a !== b && normName(b).startsWith(normName(a) + " ")) near.push(`"${esc(a)}" ↔ "${esc(b)}"`); }));
+  if (near.length) warns.push(`Tên tổ/đội có thể bị nhập lệch: ${near.join(", ")}. Nên thống nhất một tên để lọc và giao việc không bị tách nhóm.`);
+  const saPhone = S.real && S.real.me.role === "super" ? String(S.real.me.maNV || "").replace(/\D/g, "").replace(/^0+/, "") : "";
+  const clash = saPhone && S.nhanSu.find(n => String(n.maNV).replace(/\D/g, "").replace(/^0+/, "") === saPhone);
+  if (clash) warns.push(`Cán bộ "<b>${esc(clash.hoTen)}</b>" trùng SĐT với tài khoản Quản trị tối cao → đăng nhập SĐT này luôn vào quyền Quản trị, dòng nhân sự này không dùng được. Nên xóa dòng này trong Sheet hoặc đổi SĐT.`);
+  $("nsWarn").innerHTML = warns.map(w => `<div class="alert alert-warning small py-2 m-2 mb-0"><i class="bi bi-exclamation-triangle me-1"></i>${w}</div>`).join("");
+  $("tbNS").innerHTML = list.map(n => {
+    const off = n.trangThai === "Nghi_Viec", id = esc(n.maNV);
+    return `<tr class="${off ? "table-light text-secondary" : ""}">
+      <td class="font-monospace">${esc(n.maNV)}</td><td class="fw-semibold">${esc(n.hoTen)}${n.pinMacDinh && !off ? ' <span class="badge text-bg-warning" title="Đang dùng PIN mặc định">PIN mặc định</span>' : ""}</td>
+      <td>${esc(n.toDoi)}</td><td>${esc(n.chucDanh)}</td>
+      <td class="text-center"><span class="badge ${ROLE_BADGE[n.vaiTro] || "text-bg-light border"}">${esc(n.vaiTro)}</span></td>
+      <td class="text-center"><span class="badge ${off ? "text-bg-secondary" : "text-bg-success"}">${off ? "Đã khóa" : "Đang làm"}</span></td>
+      <td class="text-end text-nowrap">
+        <button class="btn btn-sm btn-outline-primary" data-act="editUser" data-id="${id}" title="Sửa"><i class="bi bi-pencil-square"></i></button>
+        <button class="btn btn-sm btn-outline-warning" data-act="resetPin" data-id="${id}" title="Đặt lại PIN về mặc định"><i class="bi bi-key"></i></button>
+        <button class="btn btn-sm ${off ? "btn-outline-success" : "btn-outline-danger"}" data-act="toggleUser" data-id="${id}" title="${off ? "Mở khóa" : "Khóa"}"><i class="bi ${off ? "bi-person-check" : "bi-person-slash"}"></i></button>
+      </td></tr>`;
+  }).join("") || '<tr><td colspan="7" class="text-center text-secondary py-4">Không có nhân sự phù hợp.</td></tr>';
+}
+function openUser(maNV) {
+  const u = maNV ? S.nhanSu.find(n => n.maNV === maNV) : null;
+  S.editingUser = u ? u.maNV : null;
+  const f = $("frmUser"); f.reset(); f.classList.remove("was-validated");
+  $("uTitle").textContent = u ? "Sửa cán bộ: " + u.hoTen : "Thêm cán bộ mới";
+  $("uMaNV").value = u ? u.maNV : ""; $("uMaNV").readOnly = !!u;
+  $("uHoTen").value = u ? u.hoTen : "";
+  $("uToDoi").value = u ? u.toDoi : (S.me.role === "to_truong" ? S.me.toDoi : "");
+  $("uChucDanh").value = u ? u.chucDanh : "Công nhân QLVH";
+  $("uVaiTro").value = u ? u.vaiTro : "Công nhân";
+  $("uTrangThai").value = u ? u.trangThai : "Dang_Lam_Viec";
+  $("uPinNote").classList.toggle("d-none", !!u);
+  [...$("uVaiTro").options].forEach(o => { o.disabled = o.value === "Lãnh đạo" && S.me.role === "tong_hop" && !(u && u.vaiTro === "Lãnh đạo"); });
+  showModal("mdUser");
+}
+function saveUser(u, btn, msg) {
+  return call("apiSaveUser", [S.token, u], { btn, text: "Đang lưu...", key: "USER_" + u.maNV }).then(res => {
+    const i = S.nhanSu.findIndex(n => n.maNV === res.user.maNV);
+    if (i >= 0) S.nhanSu[i] = res.user; else S.nhanSu.unshift(res.user);
+    persist(); populateLists(); renderNS(); toast(msg || "Đã lưu nhân sự " + res.user.hoTen);
+    return res;
+  });
+}
+function submitUser(e) {
+  e.preventDefault();
+  const f = $("frmUser");
+  if (!f.checkValidity()) { f.classList.add("was-validated"); return; }
+  const oldName = S.editingUser ? (S.nhanSu.find(n => n.maNV === S.editingUser) || {}).hoTen : null;
+  const u = { maNV: $("uMaNV").value.trim(), hoTen: $("uHoTen").value.trim(), toDoi: $("uToDoi").value.trim(), chucDanh: $("uChucDanh").value.trim(), vaiTro: $("uVaiTro").value, trangThai: $("uTrangThai").value };
+  const go = () => saveUser(u, $("btnUserSave")).then(() => hideModal("mdUser")).catch(showErr);
+  if (oldName && normName(oldName) !== normName(u.hoTen) && !window.confirm("Đổi họ tên sẽ KHÔNG tự cập nhật các phiếu cũ đã ghi tên cũ (ảnh hưởng tổng hợp quyết toán). Tiếp tục?")) return;
+  go();
+}
+function resetPin(maNV, btn) {
+  const u = S.nhanSu.find(n => n.maNV === maNV); if (!u) return;
+  confirmBox(`Đặt lại PIN của ${u.hoTen} về mặc định?\nCán bộ sẽ phải đổi PIN ở lần đăng nhập tới; các thiết bị đang đăng nhập sẽ bị đăng xuất.`, { title: "Đặt lại PIN", ok: "Đặt lại" }).then(ok => {
+    if (ok) saveUser(Object.assign({}, u, { resetPin: true }), btn, "Đã đặt lại PIN cho " + u.hoTen).catch(showErr);
+  });
+}
+function toggleUser(maNV, btn) {
+  const u = S.nhanSu.find(n => n.maNV === maNV); if (!u) return;
+  const off = u.trangThai !== "Nghi_Viec";
+  confirmBox(off ? `Khóa tài khoản ${u.hoTen}? Cán bộ sẽ không đăng nhập được nữa.` : `Mở khóa tài khoản ${u.hoTen}?`, { title: off ? "Khóa tài khoản" : "Mở khóa", ok: off ? "Khóa" : "Mở khóa", danger: off }).then(ok => {
+    if (ok) saveUser(Object.assign({}, u, { trangThai: off ? "Nghi_Viec" : "Dang_Lam_Viec" }), btn, off ? "Đã khóa " + u.hoTen : "Đã mở khóa " + u.hoTen).catch(showErr);
+  });
+}
+function submitCfg(e) {
+  e.preventDefault();
+  const cfg = { toaDoTruSo: $("cfgToaDo").value.trim(), donGiaHaoMon: Number($("cfgHM").value), donGiaKhoanXang: Number($("cfgXang").value), heSoUonLuon: Number($("cfgHeSo").value), trangThaiDonVi: $("cfgTrangThai").value, goiTinhNang: $("cfgGoi").value };
+  call("apiUpdateConfig", [S.token, cfg], { btn: $("btnCfgSave"), text: "Đang lưu...", key: "CFG" }).then(res => {
+    S.donVi = res.donVi; S.cfgDirty = false; fillConfig(); persist(); toast("Đã lưu cấu hình đơn vị");
+  }).catch(showErr);
+}
+function archiveYear(btn) {
+  const y = $("inpArchiveYear").value.trim();
+  if (!/^20\d{2}$/.test(y)) return toast("Nhập năm hợp lệ (VD: 2025)", "warning");
+  const warn = Number(y) >= new Date().getFullYear() ? "\n⚠️ Đây là năm hiện tại/tương lai — chỉ nên đóng sổ sau khi kết thúc năm." : "";
+  confirmBox(`Đóng sổ năm ${y}: chuyển toàn bộ phiếu năm ${y} sang trang LUU_TRU_${y}.${warn}\nPhiếu lưu trữ chỉ xem/in, không sửa được.`, { title: "Đóng sổ năm", ok: "Đóng sổ", danger: true }).then(ok => {
+    if (!ok) return;
+    call("apiArchiveYear", [S.token, y], { btn, text: "Đang đóng sổ...", key: "ARCHIVE" }).then(res => {
+      toast(`Đã chuyển ${res.archivedCount} phiếu sang ${res.archiveSheetName}`); refresh(false);
+    }).catch(showErr);
+  });
+}
+
+// ---------------------------------------------------------------- ĐỔI PIN
+let pinModal;
+function openPin(force) {
+  $("frmPin").reset(); $("pinErr").classList.add("d-none");
+  $("pinForceNote").classList.toggle("d-none", !force);
+  $("btnPinCancel").classList.toggle("d-none", !!force);
+  if (force) $("pOld").value = "";
+  pinModal.show();
+  setTimeout(() => $("pOld").focus(), 300);
+}
+function submitPin(e) {
+  e.preventDefault();
+  const o = $("pOld").value.trim(), n = $("pNew").value.trim(), n2 = $("pNew2").value.trim(), err = $("pinErr");
+  const bad = m => { err.textContent = m; err.classList.remove("d-none"); };
+  if (!/^\d{6,8}$/.test(n)) return bad("PIN mới phải gồm 6–8 chữ số.");
+  if (n !== n2) return bad("Hai lần nhập PIN mới không khớp.");
+  if (n === o) return bad("PIN mới phải khác PIN hiện tại.");
+  call("apiChangePin", [S.token, o, n], { btn: $("btnPinSave"), text: "Đang lưu...", key: "PIN" }).then(res => {
+    S.token = res.token; saveSession(); S.me.mustChangePin = false; persist(); pinModal.hide(); toast("Đã đổi mã PIN thành công");
+  }).catch(e2 => { if (e2 && !e2.silent && e2.code !== "AUTH") bad(e2.message); });
+}
+
+// ---------------------------------------------------------------- SỰ KIỆN
+const ACTIONS = {
+  logout: () => confirmBox("Đăng xuất khỏi thiết bị này?", { ok: "Đăng xuất" }).then(ok => { if (ok) { clearSession(); S.dashInit = false; showLogin(); } }),
+  changePin: () => openPin(false),
+  install: () => showModal("mdInstall"),
+  refresh: (id, btn) => refresh(false, btn),
+  retry: () => { if (!LINK_OK) return; if (S.token) { show("scrLoading"); refresh(false); } else showLogin(); },
+  newTask: () => openTaskForm(null),
+  editTask: id => openTaskForm(id),
+  delTask: (id, btn) => delTask(id, btn),
+  openTask: id => openTask(id),
+  importEcp: () => openImport(),
+  doImport: (id, btn) => doImport(btn),
+  getGPS: (id, btn) => gpsForReport(btn),
+  saveReport: (id, btn) => saveReport(btn),
+  approve: (id, btn) => approveOne("approve", btn),
+  unapprove: (id, btn) => approveOne("unapprove", btn),
+  bulkApprove: (id, btn) => bulkApprove(btn),
+  gotoReady: () => gotoNK("READY"),
+  gotoNotDone: () => gotoNK("NOTDONE"),
+  gotoNotApproved: () => { if (!$("fStatus").querySelector('option[value="NOTAPPROVED"]')) $("fStatus").add(new Option("Chưa duyệt", "NOTAPPROVED")); gotoNK("NOTAPPROVED"); },
+  presetToday: () => { S.dashPreset = "today"; renderDashboard(); },
+  presetMonth: () => { S.dashPreset = "month"; renderDashboard(); },
+  fToday: () => { $("fDate").value = todayStr(); renderNK(); },
+  fClear: () => { $("fDate").value = ""; $("fStatus").value = "ALL"; $("fQ").value = ""; $("fToDoi").value = "ALL"; renderNK(); },
+  nkMore: () => { S.nkLimit += 150; renderNK(); },
+  exportNK: () => exportNK(), printNK: () => printNK(), exportQT: () => exportQT(), printQT: () => printQT(), doPrint: () => doPrint(),
+  addUser: () => openUser(null), editUser: id => openUser(id), resetPin: (id, btn) => resetPin(id, btn), toggleUser: (id, btn) => toggleUser(id, btn),
+  archive: (id, btn) => archiveYear(btn),
+  cfgGPS: (id, btn) => getGPS(btn, c => { $("cfgToaDo").value = `${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)}`; S.cfgDirty = true; toast(`Đã lấy tọa độ (sai số ±${Math.round(c.accuracy)} m). Bấm Lưu cấu hình để áp dụng.`, "info"); }),
+  chipAT: (id, btn) => { const ta = $("tfAnToan"); const txt = btn.dataset.text; ta.value = ta.value.trim() ? ta.value.trim().replace(/[.;]?$/, "; ") + txt : txt; ta.focus(); },
+  tfClearMem: () => { S.tfMembers.clear(); renderMemberPicker(); },
+  unitsOpen: () => openUnits(),
+  unitPick: (id, btn) => switchUnit(id, btn),
+  viewAsOpen: () => openViewAs(),
+  viewAsApply: () => { const u = S.nhanSu.find(n => n.maNV === $("vaUser").value); if (u) setViewAs(u); },
+  viewAsExit: () => setViewAs(null),
+  monthPrev: () => shiftMonth(-1),
+  monthNext: () => shiftMonth(1)
+};
+function shiftMonth(d) {
+  const [y, m] = S.month.split("-").map(Number);
+  const dt = new Date(y, m - 1 + d, 1);
+  const v = `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}`;
+  if (v > curMonth()) return toast("Chưa có dữ liệu tháng sau", "secondary");
+  $("inpMonth").value = v; S.month = v; S.selected.clear(); $("fDate").value = ""; refresh(false);
+}
+
+function bindEvents() {
+  $("frmLogin").addEventListener("submit", doLogin);
+  $("btnTogglePin").addEventListener("click", () => { const i = $("inpPin"); i.type = i.type === "password" ? "text" : "password"; });
+  document.addEventListener("click", e => {
+    const v = e.target.closest("[data-view]");
+    if (v && !v.classList.contains("view")) { switchView(v.dataset.view); return; }
+    const a = e.target.closest("[data-act]");
+    if (!a || a.disabled) return;
+    const fn = ACTIONS[a.dataset.act];
+    if (fn) { e.preventDefault(); fn(a.dataset.id, a); }
+  });
+  document.addEventListener("change", e => {
+    const t = e.target;
+    if (t.matches(".chk-sel")) { t.checked ? S.selected.add(t.value) : S.selected.delete(t.value); document.querySelectorAll(`.chk-sel[value="${CSS.escape(t.value)}"]`).forEach(x => x.checked = t.checked); updateBulk(); }
+    else if (t.id === "chkAllReady") { const ready = nkFiltered().filter(isReady); if (t.checked) ready.forEach(x => S.selected.add(x.id)); else S.selected.clear(); renderNK(); }
+    else if (t.matches(".ecp-chk")) { S.ecp[Number(t.dataset.i)]._on = t.checked; t.closest("tr").classList.toggle("text-decoration-line-through", !t.checked); t.closest("tr").classList.toggle("text-secondary", !t.checked); updateEcpInfo(); }
+    else if (t.id === "ecpAll") { S.ecp.forEach(x => x._on = t.checked); renderEcp(); }
+    else if (t.closest("#tfMembers") && t.type === "checkbox") { t.checked ? S.tfMembers.add(t.value) : S.tfMembers.delete(t.value); $("tfMemCount").textContent = S.tfMembers.size + ($("tfCHTT").value ? 1 : 0); }
+  });
+  $("inpMonth").addEventListener("change", e => {
+    const v = e.target.value;
+    if (!/^\d{4}-\d{2}$/.test(v) || v === S.month) return;
+    S.month = v; S.selected.clear(); $("fDate").value = ""; refresh(false);
+  });
+  ["fDate", "fToDoi", "fStatus"].forEach(id => $(id).addEventListener("change", () => { S.nkLimit = 150; renderNK(); }));
+  $("fQ").addEventListener("input", debounce(() => { S.nkLimit = 150; renderNK(); }, 250));
+  $("dashToDoi").addEventListener("change", renderDashboard);
+  $("nsQ").addEventListener("input", debounce(renderNS, 250));
+  $("unQ").addEventListener("input", debounce(renderUnits, 150));
+  $("frmTask").addEventListener("submit", submitTaskForm);
+  $("tfToDoi").addEventListener("change", renderMemberPicker);
+  $("tfBorrow").addEventListener("change", renderMemberPicker);
+  $("tfCHTT").addEventListener("change", () => { S.tfCHTT = $("tfCHTT").value; renderMemberPicker(); });
+  $("tfMemQ").addEventListener("input", debounce(renderMemberPicker, 150));
+  $("frmUser").addEventListener("submit", submitUser);
+  $("frmPin").addEventListener("submit", submitPin);
+  $("frmCfg").addEventListener("submit", submitCfg);
+  $("frmCfg").addEventListener("input", () => { S.cfgDirty = true; });
+  $("fileEcp").addEventListener("change", onEcpFile);
+  $("atChips").innerHTML = AT_CHIPS.map(c => `<button type="button" class="btn btn-sm btn-outline-danger py-0" data-act="chipAT" data-text="${esc(c)}">+ ${esc(c)}</button>`).join("");
+  pinModal = new bootstrap.Modal($("mdPin"), { backdrop: "static", keyboard: false });
+
+  // Tự làm mới khi quay lại app / định kỳ (chỉ khi không mở hộp thoại)
+  const idle = () => S.token && !$("scrApp").classList.contains("d-none") && !document.querySelector(".modal.show") && document.visibilityState === "visible";
+  const JIT = Math.floor(Math.random() * 90e3);   // lệch ngẫu nhiên 0–90 giây để các máy không cùng làm mới một lúc
+  setInterval(() => { if (idle() && Date.now() - S.loadedAt > 5 * 60e3 + JIT) refresh(true); }, 60e3);
+  document.addEventListener("visibilitychange", () => { if (idle() && Date.now() - S.loadedAt > 2 * 60e3) refresh(true); });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  bindEvents();
+  if (!API_URL) { showFatal("Chưa cấu hình máy chủ", "Trang chưa được gắn địa chỉ máy chủ. Vui lòng liên hệ Tổ Tổng hợp."); $("btnFatalRetry").classList.add("d-none"); return; }
+  if (!LINK_OK) { showFatal("Đường link không hợp lệ", "Link đơn vị không đúng hoặc chưa được đăng ký trong hệ thống. Vui lòng dùng đúng link do Tổ Tổng hợp gửi."); $("btnFatalRetry").classList.add("d-none"); return; }
+  S.month = curMonth(); $("inpMonth").value = S.month;
+  try { S.token = localStorage.getItem(LS.token); } catch (_) { S.token = null; }
+  if (!S.token) { showLogin(); return; }
+  const cached = readCache();
+  if (cached) applyData(cached, true); else show("scrLoading");
+  refresh(true);
+});
+</script>
+</body>
+</html>
