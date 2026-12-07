@@ -8,6 +8,9 @@
   <title>Sổ Nhật Ký Công Tác & Quyết Toán Điện Tử</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,300..500&family=Lexend:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root { --brand:#0b3d91; --brand-dark:#082c6c; --accent:#ffc107; --bg:#f2f4f8; }
     body { background:var(--bg); font-size:15px; -webkit-tap-highlight-color:transparent; }
@@ -60,6 +63,315 @@
       [contenteditable] { background:none !important; outline:none !important; }
       .print-doc table.grid th { background:#eee !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     }
+
+    /* ============================================================ */
+    /* v9-pa1 · BLUEPRINT · phong cách sổ nhật ký kỹ thuật           */
+    /* Áp cho phần Công nhân/CHTT (login + danh sách + chi tiết +    */
+    /* báo cáo hiện trường). Chỉ CSS, không đụng JS, không đổi markup.*/
+    /* ============================================================ */
+    :root {
+      --paper:#fbf7ec; --paper-2:#f5efdf; --paper-3:#efe8d1;
+      --ink:#0e1a2b; --ink-soft:#3d4a5f;
+      --muted:#837e68;
+      --copper:#a85a1f; --copper-soft:#d08a52;
+      --sage:#466b45;
+      --safety:#7a3b0f; --safety-bg:#f3e5cf;
+      --rule:#d4c89e; --rule-soft:#e4d9af;
+      --f-display:"Fraunces", Georgia, "Times New Roman", serif;
+      --f-body:"Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --f-mono:"JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+    }
+    body {
+      background:var(--paper) !important;
+      background-image:
+        linear-gradient(var(--rule-soft) .5px, transparent .5px),
+        linear-gradient(90deg, var(--rule-soft) .5px, transparent .5px);
+      background-size:36px 36px, 36px 36px;
+      font-family:var(--f-body);
+      color:var(--ink);
+      font-size:15px;
+    }
+
+    /* Thanh điều hướng trên đầu */
+    .app-navbar {
+      background:var(--paper-2) !important;
+      border-bottom:1px solid var(--rule);
+    }
+    .app-navbar .text-white, .app-navbar .btn-outline-light { color:var(--ink) !important; }
+    .app-navbar .btn-outline-light { border-color:var(--rule) !important; }
+    .app-navbar #lblUnit { color:var(--copper) !important; font-weight:500 !important; font-size:12.5px; }
+    .app-navbar .brand-icon {
+      background:var(--ink) !important; color:var(--paper) !important;
+      border-radius:8px; font-family:var(--f-display);
+    }
+    .app-navbar .fw-bold {
+      font-family:var(--f-display); font-weight:400 !important;
+      font-variation-settings:"opsz" 48; font-size:17px;
+      color:var(--ink);
+    }
+
+    /* Nền login */
+    .login-bg {
+      background:var(--paper) !important;
+      background-image:
+        radial-gradient(ellipse at top right, rgba(168,90,31,.09), transparent 60%),
+        linear-gradient(var(--rule-soft) .5px, transparent .5px),
+        linear-gradient(90deg, var(--rule-soft) .5px, transparent .5px) !important;
+      background-size:auto, 36px 36px, 36px 36px !important;
+    }
+
+    /* Thẻ đăng nhập */
+    #scrLogin .card {
+      background:var(--paper) !important;
+      border:1px solid var(--rule) !important;
+      border-radius:10px !important;
+      box-shadow:0 20px 40px -20px rgba(14,26,43,.25) !important;
+    }
+    #scrLogin .brand-icon {
+      background:var(--ink) !important; color:var(--paper) !important;
+      border-radius:10px;
+    }
+    #scrLogin h1 {
+      font-family:var(--f-display); font-weight:400;
+      font-variation-settings:"opsz" 48; font-size:24px;
+      letter-spacing:-.015em; color:var(--ink); margin-bottom:4px;
+    }
+    #scrLogin h1::first-line { /* tiêu đề to */ }
+    #scrLogin .card-body > .text-center .text-secondary {
+      font-family:var(--f-display); font-style:italic;
+      font-variation-settings:"opsz" 24; font-size:15px;
+      color:var(--copper) !important; font-weight:400;
+    }
+    #scrLogin #loginUnit {
+      background:var(--paper-2) !important; color:var(--ink) !important;
+      border:1px solid var(--rule); border-left:3px solid var(--sage);
+      border-radius:6px; padding:6px 10px; font-weight:500;
+      font-family:var(--f-body); letter-spacing:0;
+      display:inline-block; margin-top:10px; font-size:13px;
+    }
+    #scrLogin .form-label {
+      font-family:var(--f-mono); font-size:11px;
+      letter-spacing:.1em; text-transform:uppercase;
+      color:var(--muted) !important; font-weight:500;
+    }
+    #scrLogin .form-control {
+      font-family:var(--f-mono); font-size:19px; letter-spacing:.06em;
+      border-radius:6px; border:1px solid var(--rule);
+      background:var(--paper); color:var(--ink);
+      padding:12px 14px; height:auto;
+    }
+    #scrLogin .form-control:focus {
+      border-color:var(--ink); box-shadow:0 0 0 2px rgba(14,26,43,.12);
+      background:var(--paper);
+    }
+    #scrLogin .input-group .btn-outline-secondary {
+      border-color:var(--rule); color:var(--ink);
+      background:var(--paper-2);
+    }
+    #scrLogin #btnLogin {
+      background:var(--ink) !important; border-color:var(--ink) !important;
+      border-radius:8px; font-family:var(--f-body); font-weight:500;
+      padding:13px; letter-spacing:.01em; font-size:16px;
+    }
+    #scrLogin .alert-danger {
+      background:#f8e4e1 !important; color:#5a1818 !important;
+      border:1px solid #d9b3ae !important; border-radius:6px;
+    }
+
+    /* Thẻ phiếu */
+    .task-card {
+      background:var(--paper) !important;
+      border:1px solid var(--rule) !important;
+      border-left:4px solid var(--ink) !important;
+      border-radius:8px !important;
+      box-shadow:none !important;
+      margin-bottom:10px;
+    }
+    .task-card.st-moi { border-left-color:var(--ink) !important; }
+    .task-card.st-cho {
+      border-left-color:var(--copper) !important;
+      background:var(--paper-2) !important;
+    }
+    .task-card.st-duyet {
+      border-left-color:var(--sage) !important;
+      opacity:.9;
+    }
+    .task-card .card-body { padding:14px 16px !important; }
+    .task-card .fw-bold.text-primary {
+      font-family:var(--f-mono); color:var(--copper) !important;
+      font-size:13px; font-weight:500; letter-spacing:.03em;
+    }
+    .task-card > .card-body > .d-flex > div:first-child .small.text-secondary {
+      font-family:var(--f-mono); color:var(--muted) !important;
+      font-size:11.5px; letter-spacing:.02em;
+    }
+    .task-card .fw-semibold {
+      font-size:16.5px; color:var(--ink);
+      line-height:1.4; font-weight:400 !important;
+      margin-top:6px !important;
+    }
+    .task-card .small, .task-card .text-secondary { color:var(--ink-soft) !important; }
+    .task-card .badge.text-bg-light {
+      background:var(--paper-3) !important; color:var(--ink-soft) !important;
+      border:1px solid var(--rule) !important; font-weight:400;
+      font-family:var(--f-mono); font-size:10.5px;
+    }
+
+    /* Biện pháp an toàn — khối nổi bật nhất */
+    .safety {
+      background:var(--safety-bg) !important;
+      color:#2b1708 !important;
+      padding:10px 14px !important;
+      border-left:3px solid var(--safety) !important;
+      border-radius:0 6px 6px 0;
+      font-size:13.5px !important;
+      line-height:1.55;
+      margin:10px 0 !important;
+      font-weight:400;
+    }
+    .safety .bi { color:var(--safety); font-size:15px; margin-right:4px; }
+    .safety.clamp-2 { -webkit-line-clamp:3; }
+
+    /* Badges trạng thái */
+    .badge.text-bg-secondary {
+      background:var(--paper-2) !important; color:var(--ink) !important;
+      border:1px solid var(--ink) !important; font-family:var(--f-mono);
+      font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+      font-weight:500; padding:5px 9px;
+    }
+    .badge.text-bg-warning {
+      background:var(--copper) !important; color:var(--paper) !important;
+      font-family:var(--f-mono); font-size:10px;
+      letter-spacing:.1em; text-transform:uppercase;
+      font-weight:500; padding:5px 9px;
+    }
+    .badge.text-bg-warning.bg-opacity-50 {
+      background:rgba(168,90,31,.65) !important;
+    }
+    .badge.text-bg-success {
+      background:var(--sage) !important; color:var(--paper) !important;
+      font-family:var(--f-mono); font-size:10px;
+      letter-spacing:.1em; text-transform:uppercase;
+      font-weight:500; padding:5px 9px;
+    }
+    .badge.text-bg-info {
+      background:var(--copper-soft) !important; color:var(--ink) !important;
+      font-family:var(--f-mono); font-size:10px;
+      letter-spacing:.1em; text-transform:uppercase;
+      font-weight:500; padding:5px 9px;
+    }
+
+    /* Nút */
+    .btn-primary {
+      background:var(--ink) !important; border-color:var(--ink) !important;
+      border-radius:6px; font-weight:500;
+    }
+    .btn-primary:hover, .btn-primary:focus {
+      background:var(--ink-soft) !important; border-color:var(--ink-soft) !important;
+    }
+    .btn-outline-primary {
+      color:var(--ink) !important; border-color:var(--ink) !important;
+      border-radius:6px; font-weight:500;
+    }
+    .btn-outline-primary:hover {
+      background:var(--ink) !important; color:var(--paper) !important;
+    }
+    .btn-success { background:var(--sage) !important; border-color:var(--sage) !important; }
+    .btn-warning {
+      background:var(--copper) !important; border-color:var(--copper) !important;
+      color:var(--paper) !important;
+    }
+
+    /* Kết quả 2x2 */
+    .kq-grid .btn { border-radius:6px; font-weight:400 !important; font-size:13.5px; }
+    .kq-grid .btn-outline-secondary {
+      color:var(--ink-soft); border-color:var(--rule); background:var(--paper);
+    }
+    .kq-grid .btn-success, .kq-grid .btn.active {
+      background:var(--sage) !important; border-color:var(--sage) !important;
+      color:var(--paper) !important; font-weight:500 !important;
+    }
+
+    /* KPI tổng tháng */
+    .kpi .card {
+      background:var(--paper-2) !important;
+      border:1px solid var(--rule) !important;
+      border-left:3px solid var(--copper) !important;
+      border-radius:8px; box-shadow:none !important;
+    }
+    .kpi .label {
+      font-family:var(--f-mono); color:var(--muted) !important;
+      font-weight:500; font-size:10px; letter-spacing:.1em;
+    }
+    .kpi .value {
+      font-family:var(--f-display); font-variation-settings:"opsz" 48;
+      font-weight:400 !important; color:var(--ink) !important;
+      font-size:28px;
+    }
+
+    /* Bottom nav */
+    .bottom-nav {
+      background:var(--paper-2) !important;
+      border-top:1px solid var(--rule) !important;
+    }
+    .bottom-nav button {
+      color:var(--ink-soft);
+      font-family:var(--f-body); font-size:11px; font-weight:400;
+    }
+    .bottom-nav button.active {
+      color:var(--ink) !important; font-weight:500;
+    }
+
+    /* FAB (nút thêm nhanh) */
+    .fab {
+      background:var(--ink) !important; color:var(--paper) !important;
+      border:none !important;
+    }
+
+    /* Form-control chung (lọc, nhập phiếu) */
+    .form-control, .form-select {
+      font-family:var(--f-body);
+      border-color:var(--rule);
+      background:var(--paper);
+    }
+    .form-control:focus, .form-select:focus {
+      border-color:var(--ink); box-shadow:0 0 0 2px rgba(14,26,43,.1);
+    }
+    .form-label { color:var(--ink-soft); font-weight:500; }
+
+    /* Modal (chi tiết phiếu, báo cáo hiện trường) */
+    .modal-content {
+      background:var(--paper) !important;
+      border:1px solid var(--rule) !important;
+      border-radius:10px !important;
+    }
+    .modal-header {
+      background:var(--paper-2);
+      border-bottom:1px solid var(--rule) !important;
+      border-radius:10px 10px 0 0;
+    }
+    .modal-title {
+      font-family:var(--f-display); font-variation-settings:"opsz" 48;
+      font-weight:400; color:var(--ink); font-size:20px;
+    }
+    .modal-footer { background:var(--paper-2); border-top:1px solid var(--rule) !important; }
+
+    /* Nav pills (lọc tab) */
+    .nav-pills .nav-link.active {
+      background:var(--ink) !important; color:var(--paper) !important;
+      font-weight:500;
+    }
+    .nav-pills .nav-link {
+      color:var(--ink) !important;
+      font-family:var(--f-body); font-weight:400;
+      border:1px solid var(--rule);
+      border-radius:6px;
+      margin-right:6px;
+    }
+
+    /* Màn Home (trang chính danh sách đơn vị) */
+    #scrHome { background:var(--paper) !important; }
+    #scrHome .card { background:var(--paper) !important; border:1px solid var(--rule) !important; }
   </style>
 </head>
 <body>
@@ -684,7 +996,7 @@ const LIB_CHART = "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.mi
 const LIB_XLSX = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
 const KET_QUA = ["Chưa thực hiện", "Đang thực hiện", "Đã hoàn thành", "Tồn tại / Hoãn"];
 const AT_CHIPS = ["Cắt điện, có biện pháp chống đóng điện trở lại", "Kiểm tra không còn điện", "Đặt tiếp địa di động 2 phía", "Treo biển báo, rào chắn khu vực", "Trang bị đủ BHLĐ, dây an toàn", "Có người giám sát an toàn"];
-const APP_VER = "v9-pa1 · 07/12/2026 · đợt 5";
+const APP_VER = "v9-pa1-blueprint · 08/12/2026 · đợt 6";
 const ROLE_LABEL = { tien_luong: "Tiền lương", super: "Quản trị hệ thống", lanh_dao: "Lãnh đạo", tong_hop: "Tổng hợp", to_truong: "Tổ trưởng", chtt: "CHTT / Công nhân" };
 const ROLE_BADGE = { "Lãnh đạo": "text-bg-primary", "Tổng hợp": "text-bg-info", "Tổ trưởng": "text-bg-warning", "CHTT": "text-bg-success" };
 const KEY = SHEET_ID || "MASTER";
