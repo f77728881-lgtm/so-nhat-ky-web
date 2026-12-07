@@ -684,7 +684,7 @@ const LIB_CHART = "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.mi
 const LIB_XLSX = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
 const KET_QUA = ["Chưa thực hiện", "Đang thực hiện", "Đã hoàn thành", "Tồn tại / Hoãn"];
 const AT_CHIPS = ["Cắt điện, có biện pháp chống đóng điện trở lại", "Kiểm tra không còn điện", "Đặt tiếp địa di động 2 phía", "Treo biển báo, rào chắn khu vực", "Trang bị đủ BHLĐ, dây an toàn", "Có người giám sát an toàn"];
-const APP_VER = "v8-moquyenkm · 07/12/2026 · đợt 4";
+const APP_VER = "v9-pa1 · 07/12/2026 · đợt 5";
 const ROLE_LABEL = { tien_luong: "Tiền lương", super: "Quản trị hệ thống", lanh_dao: "Lãnh đạo", tong_hop: "Tổng hợp", to_truong: "Tổ trưởng", chtt: "CHTT / Công nhân" };
 const ROLE_BADGE = { "Lãnh đạo": "text-bg-primary", "Tổng hợp": "text-bg-info", "Tổ trưởng": "text-bg-warning", "CHTT": "text-bg-success" };
 const KEY = SHEET_ID || "MASTER";
@@ -798,7 +798,7 @@ function call(fn, args = [], { btn = null, text, retries = 2, key = null } = {})
       n++;
       rpc(fn, args).then(res => {
           // Máy chủ đang bận ghi (BUSY): chưa ghi gì nên gửi lại an toàn, giãn cách ngẫu nhiên để không dồn cục
-          if (res && res.status === "error" && res.code === "BUSY" && busyTry < 3) { busyTry++; setTimeout(run, 800 + Math.random() * 1700); return; }
+          if (res && res.status === "error" && res.code === "BUSY" && busyTry < 3) { busyTry++; setTimeout(run, 1500 * busyTry + Math.random() * 3000); return; }   // v9: giãn cách tăng dần 1,5–4,5 / 3–6 / 4,5–7,5 giây
           done();
           if (res && res.status === "error") { handleAppError(res); reject(res); }
           else resolve(res);
