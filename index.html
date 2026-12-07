@@ -612,8 +612,8 @@
 // ====================================================================
 // FRONTEND v7.0 — Sổ nhật ký công tác & Quyết toán BM01
 // ====================================================================
-// Địa chỉ máy chủ Apps Script (kết thúc bằng /exec). ĐỂ TRỐNG cho đến khi Sếp Nam duyệt địa chỉ dùng.
-const API_URL = "";
+// Địa chỉ máy chủ Apps Script (kết thúc bằng /exec).
+const API_URL = "https://script.google.com/macros/s/AKfycbzeR6PWe3fTen4nDrQAYRMFRKJf1kkEdKvVv7L5bXyreWEJRmQmYp22oFVz85qYB7QB/exec";
 // Mã đơn vị lấy từ đường link: ...?id=<mã>. Máy chủ vẫn kiểm tra mã này có nằm trong danh sách được phép hay không.
 const SHEET_ID = (new URLSearchParams(location.search).get("id") || "").trim();
 const LINK_OK = SHEET_ID === "" || /^[A-Za-z0-9_-]{20,80}$/.test(SHEET_ID);
