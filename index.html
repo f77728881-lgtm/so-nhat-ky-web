@@ -104,7 +104,7 @@
       <div class="text-center mb-3">
         <div class="brand-icon mx-auto mb-2" style="width:58px;height:58px;font-size:1.7rem"><i class="bi bi-lightning-charge-fill"></i></div>
         <h1 class="h5 fw-bold mb-0">SỔ NHẬT KÝ CÔNG TÁC</h1>
-        <div class="text-secondary small">& Quyết toán phương tiện (BM01)</div>
+        <div class="text-secondary small">& Quyết toán phương tiện</div>
         <div class="badge text-bg-primary mt-2 d-none" id="loginUnit"></div>
       </div>
       <form id="frmLogin" novalidate autocomplete="on">
@@ -176,7 +176,7 @@
     <ul class="nav nav-pills gap-1 d-none d-md-flex mb-3 align-items-center">
       <li class="nav-item"><button class="nav-link active" data-view="dashboard"><i class="bi bi-speedometer2 me-1"></i>Tổng quan</button></li>
       <li class="nav-item"><button class="nav-link" data-view="nhatky"><i class="bi bi-journal-text me-1"></i>Sổ nhật ký</button></li>
-      <li class="nav-item" data-perm="quyetToan"><button class="nav-link" data-view="quyettoan"><i class="bi bi-cash-coin me-1"></i>Quyết toán BM01</button></li>
+      <li class="nav-item" data-perm="quyetToan"><button class="nav-link" data-view="quyettoan"><i class="bi bi-cash-coin me-1"></i>Quyết toán</button></li>
       <li class="nav-item" data-perm="nhanSu"><button class="nav-link" data-view="nhansu"><i class="bi bi-people me-1"></i>Nhân sự & Cấu hình</button></li>
       <li class="nav-item ms-auto" data-perm="giaoViec"><button class="btn btn-outline-primary fw-semibold" data-act="importEcp"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import ECP</button></li>
       <li class="nav-item" data-perm="giaoViec"><button class="btn btn-success fw-bold" data-act="newTask"><i class="bi bi-plus-circle me-1"></i>Giao việc mới</button></li>
@@ -300,11 +300,11 @@
       <div class="card border-0 shadow-sm mb-2">
         <div class="card-body py-2 d-flex flex-wrap gap-2 align-items-center">
           <div class="me-auto">
-            <div class="fw-bold text-uppercase small">Bảng thanh toán tiền tự túc phương tiện cá nhân — Biểu mẫu 01</div>
+            <div class="fw-bold text-uppercase small">Bảng thanh toán tiền tự túc phương tiện cá nhân</div>
             <div class="small text-secondary">Tháng <b id="qtMonth"></b> · Hao mòn <b id="qtDG1"></b> đ/ngày · Khoán xăng <b id="qtDG2"></b> đ/km · Chỉ tính phiếu <b>Đã duyệt</b> · Số ngày = số ngày khác nhau có công tác</div>
           </div>
-          <button class="btn btn-sm btn-success" id="btnQTx" data-act="exportQT"><i class="bi bi-file-earmark-excel me-1"></i>Excel BM01</button>
-          <button class="btn btn-sm btn-primary" id="btnQTp" data-act="printQT"><i class="bi bi-printer me-1"></i>In BM01</button>
+          <button class="btn btn-sm btn-success" id="btnQTx" data-act="exportQT"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
+          <button class="btn btn-sm btn-primary" id="btnQTp" data-act="printQT"><i class="bi bi-printer me-1"></i>In</button>
         </div>
       </div>
       <div id="qtBm"></div>
@@ -387,7 +387,7 @@
     </section>
 
     <footer class="text-center small text-secondary py-4">
-      <i class="bi bi-shield-check text-primary"></i> Hệ thống Sổ Nhật Ký Công Tác & Quyết Toán Phương Tiện (CV 440 — Biểu mẫu 01) · Bản quyền: <b>Phùng Đức Nam - 09.7772.8881</b> · Phiên bản: <span class="appVer"></span>
+      <i class="bi bi-shield-check text-primary"></i> Hệ thống Sổ Nhật Ký Công Tác & Quyết Toán Phương Tiện (CV 440) · Bản quyền: <b>Phùng Đức Nam - 09.7772.8881</b> · Phiên bản: <span class="appVer"></span>
     </footer>
   </main>
 
@@ -450,13 +450,22 @@
       </div>
       <div class="modal-body">
         <div id="tkChinh" class="alert alert-warning py-2 small d-none"></div>
+        <div id="tkMoKm" class="alert alert-info py-2 small d-none"></div>
         <div id="tkTLKm" class="border rounded p-2 mb-2 d-none">
-          <div class="fw-semibold small mb-1"><i class="bi bi-pencil-square me-1"></i>Tiền lương: chỉnh số Km của phiếu này</div>
+          <div class="fw-semibold small mb-1"><i class="bi bi-unlock me-1"></i>Tiền lương: mở quyền chỉnh Km của phiếu này cho Tổng hợp</div>
           <div class="row g-2">
-            <div class="col-4"><input id="tlKm" type="number" min="0" max="1000" step="0.1" class="form-control" placeholder="Km mới"></div>
-            <div class="col-8"><input id="tlLyDo" type="text" maxlength="300" class="form-control" placeholder="Lý do chỉnh (bắt buộc, 5–300 ký tự)"></div>
-            <div class="col-12"><button class="btn btn-warning fw-bold" data-act="tlKm"><i class="bi bi-check2 me-1"></i>Lưu Km và gửi xác nhận lại</button>
-              <div class="form-text">Phiếu giữ nguyên trạng thái duyệt; thay đổi được ghi nhật ký và Biểu mẫu 01 tự chuyển về "Chờ xác nhận".</div></div>
+            <div class="col-12"><input id="tlMoLyDo" type="text" maxlength="300" class="form-control" placeholder="Lý do mở quyền (bắt buộc, 5–300 ký tự), ví dụ: Km lệch so với thực tế"></div>
+            <div class="col-12"><button class="btn btn-warning fw-bold" data-act="tlMo"><i class="bi bi-unlock me-1"></i>Mở quyền chỉnh Km</button>
+              <div class="form-text">Tiền lương không tự sửa số liệu. Bảng quyết toán của tháng này chuyển về "Trả lại" để Tổng hợp chỉnh Km đúng phiếu này, rồi Tổng hợp bấm Trình lại để Tiền lương xác nhận.</div></div>
+          </div>
+        </div>
+        <div id="tkTHKm" class="border rounded p-2 mb-2 d-none">
+          <div class="fw-semibold small mb-1"><i class="bi bi-pencil-square me-1"></i>Tổng hợp: chỉnh số Km của phiếu này (Tiền lương đã mở quyền)</div>
+          <div class="row g-2">
+            <div class="col-4"><input id="thKm" type="number" min="0" max="1000" step="0.1" class="form-control" placeholder="Km mới"></div>
+            <div class="col-8"><input id="thLyDo" type="text" maxlength="300" class="form-control" placeholder="Lý do chỉnh (bắt buộc, 5–300 ký tự)"></div>
+            <div class="col-12"><button class="btn btn-warning fw-bold" data-act="thKm"><i class="bi bi-check2 me-1"></i>Lưu Km</button>
+              <div class="form-text">Sau khi chỉnh xong, vào tab Quyết toán bấm "Trình lại" để Tiền lương xác nhận.</div></div>
           </div>
         </div>
         <div id="tkLock" class="alert alert-success py-2 small d-none"><i class="bi bi-lock-fill me-1"></i>Phiếu đã được phê duyệt và khóa. Muốn sửa, Lãnh đạo cần <b>Bỏ duyệt</b> trước.</div>
@@ -592,7 +601,7 @@
 <!-- ============ MODAL: TRẢ LẠI BM01 ============ -->
 <div class="modal fade" id="mdBmBack" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-    <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold"><i class="bi bi-arrow-return-left me-1"></i>Trả lại Biểu mẫu 01</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold"><i class="bi bi-arrow-return-left me-1"></i>Trả lại bảng quyết toán</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
     <div class="modal-body"><label class="form-label small fw-semibold" for="bmLyDo">Lý do trả lại (bắt buộc)</label><textarea id="bmLyDo" class="form-control" rows="3" maxlength="300"></textarea></div>
     <div class="modal-footer py-2"><button class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button class="btn btn-danger fw-bold" data-act="bmBackDo">Trả lại</button></div>
   </div></div>
@@ -601,7 +610,7 @@
 <!-- ============ MODAL: DANH SÁCH CHỜ XÁC NHẬN (Tiền lương) ============ -->
 <div class="modal fade" id="mdPending" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
-    <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold"><i class="bi bi-inbox me-1"></i>Biểu mẫu 01 chờ xác nhận</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold"><i class="bi bi-inbox me-1"></i>Bảng quyết toán chờ xác nhận</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
     <div class="modal-body"><div id="pdList" class="list-group"></div></div>
   </div></div>
 </div>
@@ -675,7 +684,7 @@ const LIB_CHART = "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.mi
 const LIB_XLSX = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
 const KET_QUA = ["Chưa thực hiện", "Đang thực hiện", "Đã hoàn thành", "Tồn tại / Hoãn"];
 const AT_CHIPS = ["Cắt điện, có biện pháp chống đóng điện trở lại", "Kiểm tra không còn điện", "Đặt tiếp địa di động 2 phía", "Treo biển báo, rào chắn khu vực", "Trang bị đủ BHLĐ, dây an toàn", "Có người giám sát an toàn"];
-const APP_VER = "v7-linkngan · 07/12/2026 · đợt 3";
+const APP_VER = "v8-moquyenkm · 07/12/2026 · đợt 4";
 const ROLE_LABEL = { tien_luong: "Tiền lương", super: "Quản trị hệ thống", lanh_dao: "Lãnh đạo", tong_hop: "Tổng hợp", to_truong: "Tổ trưởng", chtt: "CHTT / Công nhân" };
 const ROLE_BADGE = { "Lãnh đạo": "text-bg-primary", "Tổng hợp": "text-bg-info", "Tổ trưởng": "text-bg-warning", "CHTT": "text-bg-success" };
 const KEY = SHEET_ID || "MASTER";
@@ -687,7 +696,7 @@ const S = {
   curTask: null, editingId: null, tfMembers: new Set(), editingUser: null, ecp: [], cfgDirty: false, dashInit: false,
   real: null, viewAs: null
 };
-const PERMS_C = { giaoViec: ["lanh_dao", "to_truong"], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"], guiXacNhan: ["lanh_dao", "tong_hop"], xacNhan: [], suaKm: [] };
+const PERMS_C = { giaoViec: ["lanh_dao", "to_truong"], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"], guiXacNhan: ["lanh_dao", "tong_hop"], xacNhan: [], moQuyenKm: [], suaKm: [] };
 function roleKey(vt) {
   const v = String(vt || "").normalize("NFC").toLowerCase();
   if (v.includes("lãnh đạo") || v.includes("giám đốc")) return "lanh_dao";
@@ -980,7 +989,7 @@ function populateLists() {
 
 // ---------------------------------------------------------------- hiển thị phiếu
 function statusBadge(t) {
-  if (isDuyet(t)) return '<span class="badge text-bg-success"><i class="bi bi-lock-fill me-1"></i>Đã duyệt</span>' + (t.chinh ? ' <span class="badge text-bg-warning" title="Tiền lương đã chỉnh Km: ' + nf(t.chinh.kmCu) + " → " + nf(t.chinh.kmMoi) + ' (' + esc(t.chinh.nguoi) + ', ' + esc(t.chinh.thoi) + ')"><i class="bi bi-pencil-fill me-1"></i>Đã chỉnh Km</span>' : "");
+  if (isDuyet(t)) return '<span class="badge text-bg-success"><i class="bi bi-lock-fill me-1"></i>Đã duyệt</span>' + (t.chinh ? ' <span class="badge text-bg-warning" title="Tổng hợp đã chỉnh Km: ' + nf(t.chinh.kmCu) + " → " + nf(t.chinh.kmMoi) + ' (' + esc(t.chinh.nguoi) + ', ' + esc(t.chinh.thoi) + ')"><i class="bi bi-pencil-fill me-1"></i>Đã chỉnh Km</span>' : "") + (t.moKm ? ' <span class="badge text-bg-info" title="Tiền lương mở quyền chỉnh Km (' + esc(t.moKm.nguoi) + ', ' + esc(t.moKm.thoi) + '): ' + esc(t.moKm.lyDo) + '"><i class="bi bi-unlock-fill me-1"></i>Đang mở quyền chỉnh Km</span>' : "");
   if (isCho(t)) return isReady(t) ? '<span class="badge text-bg-warning">Chờ duyệt</span>' : '<span class="badge text-bg-warning bg-opacity-50">Chờ duyệt · thiếu Km</span>';
   return '<span class="badge text-bg-secondary">Mới giao</span>';
 }
@@ -1104,7 +1113,7 @@ function renderDashboard() {
   }
   if (S.perms.quyetToan) {
     const n = S.tasks.filter(t => !isDuyet(t)).length;
-    if (n && S.month < curMonth()) todo.push(alertBox("info", "bi-info-circle", `Kỳ ${my(S.month)} còn <b>${n}</b> phiếu chưa duyệt — chưa được tính vào BM01.`, "gotoNotApproved", "Xem"));
+    if (n && S.month < curMonth()) todo.push(alertBox("info", "bi-info-circle", `Kỳ ${my(S.month)} còn <b>${n}</b> phiếu chưa duyệt — chưa được tính vào quyết toán.`, "gotoNotApproved", "Xem"));
   }
   $("dashTodo").innerHTML = todo.join("");
 
@@ -1207,7 +1216,7 @@ function upsertTask(task) {
 function bulkApprove(btn) {
   const ids = [...S.selected];
   if (!ids.length) return;
-  confirmBox(`Phê duyệt ${ids.length} phiếu đã chọn?\nPhiếu sau khi duyệt sẽ bị khóa và được tính vào quyết toán BM01.`, { title: "Phê duyệt hàng loạt", ok: "Phê duyệt" }).then(ok => {
+  confirmBox(`Phê duyệt ${ids.length} phiếu đã chọn?\nPhiếu sau khi duyệt sẽ bị khóa và được tính vào quyết toán.`, { title: "Phê duyệt hàng loạt", ok: "Phê duyệt" }).then(ok => {
     if (!ok) return;
     call("apiApproveTasks", [S.token, ids, "approve", ""], { btn, text: "Đang duyệt...", key: "APPROVE" }).then(res => {
       applyPatches(res.updated); S.selected.clear(); persist(); renderView();
@@ -1249,10 +1258,15 @@ function openTask(id) {
   </div>`;
   $("tkLock").classList.toggle("d-none", !isDuyet(t));
   const ch = $("tkChinh"); ch.classList.toggle("d-none", !t.chinh);
-  if (t.chinh) ch.innerHTML = `<i class="bi bi-pencil-fill me-1"></i><b>Tiền lương đã chỉnh Km:</b> ${nf(t.chinh.kmCu)} → ${nf(t.chinh.kmMoi)} km · ${esc(t.chinh.nguoi)} · ${esc(t.chinh.thoi)}<br><b>Lý do:</b> ${esc(t.chinh.lyDo)}`;
-  const tl = !!S.perms.suaKm && isDuyet(t);
+  if (t.chinh) ch.innerHTML = `<i class="bi bi-pencil-fill me-1"></i><b>Tổng hợp đã chỉnh Km (theo quyền Tiền lương mở):</b> ${nf(t.chinh.kmCu)} → ${nf(t.chinh.kmMoi)} km · ${esc(t.chinh.nguoi)} · ${esc(t.chinh.thoi)}<br><b>Lý do:</b> ${esc(t.chinh.lyDo)}`;
+  const mk = $("tkMoKm"); mk.classList.toggle("d-none", !t.moKm);
+  if (t.moKm) mk.innerHTML = `<i class="bi bi-unlock-fill me-1"></i><b>Tiền lương đã mở quyền chỉnh Km phiếu này</b> (hiện ${nf(t.moKm.kmLuc)} km) · ${esc(t.moKm.nguoi)} · ${esc(t.moKm.thoi)}<br><b>Lý do:</b> ${esc(t.moKm.lyDo)}`;
+  const tl = !!S.perms.moQuyenKm && isDuyet(t) && !t.moKm;
   $("tkTLKm").classList.toggle("d-none", !tl);
-  if (tl) { $("tlKm").value = t.km || ""; $("tlLyDo").value = ""; }
+  if (tl) $("tlMoLyDo").value = "";
+  const th = !!S.perms.suaKm && isDuyet(t) && !!t.moKm;
+  $("tkTHKm").classList.toggle("d-none", !th);
+  if (th) { $("thKm").value = t.km || ""; $("thLyDo").value = ""; }
 
   const rep = canReport(t);
   $("tkReport").classList.toggle("d-none", !rep);
@@ -1567,9 +1581,11 @@ function renderBm() {
   if (b.xl && b.thoiXl && (b.st === "DA_XAC_NHAN" || b.st === "TRA_LAI")) extra.push(`${b.st === "DA_XAC_NHAN" ? "Xác nhận" : "Trả lại"}: ${esc(b.xl)} lúc ${esc(b.thoiXl)}`);
   if (b.st === "TRA_LAI" && b.lyDo) extra.push(`<b>Lý do:</b> ${esc(b.lyDo)}`);
   const nChinh = S.tasks.filter(t => t.chinh && isDuyet(t) && t.ngay.startsWith(S.month)).length;
-  if (nChinh) extra.push(`<span class="text-warning-emphasis fw-semibold"><i class="bi bi-pencil-fill"></i> Tiền lương đã chỉnh Km ${nChinh} phiếu trong kỳ (xem dấu "Đã chỉnh Km" ở nhật ký)</span>`);
+  if (nChinh) extra.push(`<span class="text-warning-emphasis fw-semibold"><i class="bi bi-pencil-fill"></i> Tổng hợp đã chỉnh Km ${nChinh} phiếu trong kỳ (xem dấu "Đã chỉnh Km" ở nhật ký)</span>`);
+  const nMo = S.tasks.filter(t => t.moKm && isDuyet(t) && t.ngay.startsWith(S.month)).length;
+  if (nMo) extra.push(`<span class="text-info-emphasis fw-semibold"><i class="bi bi-unlock-fill"></i> ${nMo} phiếu đang được Tiền lương mở quyền chỉnh Km (xem dấu "Đang mở quyền chỉnh Km" ở nhật ký)</span>`);
   const btns = [];
-  if (S.perms.guiXacNhan && b.st !== "DA_XAC_NHAN" && b.soPhieu > 0) btns.push(`<button class="btn btn-sm btn-warning fw-semibold" data-act="bmGui"><i class="bi bi-send me-1"></i>${b.st === "CHO_XAC_NHAN" ? "Gửi lại" : "Gửi Tiền lương xác nhận"}</button>`);
+  if (S.perms.guiXacNhan && b.st !== "DA_XAC_NHAN" && b.soPhieu > 0) btns.push(`<button class="btn btn-sm btn-warning fw-semibold" data-act="bmGui"><i class="bi bi-send me-1"></i>${b.st === "CHO_XAC_NHAN" ? "Gửi lại" : b.st === "TRA_LAI" ? "Trình lại" : "Gửi Tiền lương xác nhận"}</button>`);
   if (S.perms.xacNhan && (b.st === "CHO_XAC_NHAN" || b.st === "CAN_XAC_NHAN_LAI")) btns.push(`<button class="btn btn-sm btn-success fw-semibold" data-act="bmOk"><i class="bi bi-check2-circle me-1"></i>Xác nhận</button>`);
   if (S.perms.xacNhan && (b.st === "CHO_XAC_NHAN" || b.st === "CAN_XAC_NHAN_LAI" || b.st === "DA_XAC_NHAN")) btns.push(`<button class="btn btn-sm btn-outline-danger fw-semibold" data-act="bmBack"><i class="bi bi-arrow-return-left me-1"></i>Trả lại</button>`);
   box.innerHTML = `<div class="alert alert-${c} py-2 mb-2 d-flex flex-wrap gap-2 align-items-center">
@@ -1577,28 +1593,43 @@ function renderBm() {
 }
 function setBm(res) { if (res && res.bm01) { S.bm01 = res.bm01; if (S.view === "quyettoan") renderQT(); } }
 function bmGui(btn) {
-  confirmBox(`Gửi Biểu mẫu 01 tháng ${my(S.month)} sang Tiền lương xác nhận? Sau khi gửi, nếu số liệu thay đổi thì Tiền lương phải xác nhận lại.`, { ok: "Gửi" }).then(ok => {
+  confirmBox(`Gửi bảng quyết toán tháng ${my(S.month)} sang Tiền lương xác nhận? Sau khi gửi, nếu số liệu thay đổi thì Tiền lương phải xác nhận lại.`, { ok: "Gửi" }).then(ok => {
     if (!ok) return;
-    call("apiGuiBM01", [S.token, S.month], { btn, text: "Đang gửi...", key: "BM" }).then(res => { setBm(res); toast("Đã gửi Tiền lương xác nhận"); }).catch(showErr);
+    const lai = S.bm01 && S.bm01.st === "TRA_LAI";
+    call("apiGuiBM01", [S.token, S.month], { btn, text: "Đang gửi...", key: "BM" }).then(res => {
+      (res.moKmDong || []).forEach(id => S.tasks.filter(x => x.id === id).forEach(t => { t.moKm = null; }));
+      setBm(res); persist(); renderView(); toast(lai ? "Đã trình lại Tiền lương xác nhận" : "Đã gửi Tiền lương xác nhận");
+    }).catch(showErr);
   });
 }
 function bmXacNhan(btn) {
   const b = S.bm01, { sum } = calcQT();
-  confirmBox(`Xác nhận Biểu mẫu 01 tháng ${my(S.month)} của ${S.donVi.tenDonVi}: ${b.soPhieu} phiếu đã duyệt, tổng cộng ${nf(sum.tong)} đồng?`, { ok: "Xác nhận" }).then(ok => {
+  confirmBox(`Xác nhận bảng quyết toán tháng ${my(S.month)} của ${S.donVi.tenDonVi}: ${b.soPhieu} phiếu đã duyệt, tổng cộng ${nf(sum.tong)} đồng?`, { ok: "Xác nhận" }).then(ok => {
     if (!ok) return;
-    call("apiXacNhanBM01", [S.token, S.month, b.fp], { btn, text: "Đang xác nhận...", key: "BM" }).then(res => { setBm(res); toast("Đã xác nhận Biểu mẫu 01"); }).catch(e => { showErr(e); refresh(false); });
+    call("apiXacNhanBM01", [S.token, S.month, b.fp], { btn, text: "Đang xác nhận...", key: "BM" }).then(res => { setBm(res); toast("Đã xác nhận bảng quyết toán"); }).catch(e => { showErr(e); refresh(false); });
   });
 }
-function tlSuaKm(btn) {
+function tlMoKm(btn) {
   const t = curTask(); if (!t) return;
-  const km = Number($("tlKm").value), ly = $("tlLyDo").value.trim();
-  if (!($("tlKm").value !== "" && km >= 0 && km <= 1000)) return toast("Số Km không hợp lệ (0–1000)", "warning");
+  const ly = $("tlMoLyDo").value.trim();
+  if (ly.length < 5) return toast("Vui lòng nhập lý do mở quyền (tối thiểu 5 ký tự)", "warning");
+  confirmBox(`Mở quyền chỉnh Km phiếu ${t.id} cho Tổng hợp? Bảng quyết toán tháng ${my(t.ngay.slice(0, 7))} sẽ chuyển về "Trả lại" để Tổng hợp chỉnh rồi trình lại.`, { ok: "Mở quyền" }).then(ok => {
+    if (!ok) return;
+    call("apiTLMoQuyenKm", [S.token, t.id, ly], { btn, text: "Đang lưu...", key: "TLMO_" + t.id }).then(res => {
+      applyPatches([res.patch]); setBm(res); persist(); hideModal("mdTask"); renderView(); toast("Đã mở quyền chỉnh Km cho Tổng hợp; bảng quyết toán về Trả lại");
+    }).catch(showErr);
+  });
+}
+function thSuaKm(btn) {
+  const t = curTask(); if (!t) return;
+  const km = Number($("thKm").value), ly = $("thLyDo").value.trim();
+  if (!($("thKm").value !== "" && km >= 0 && km <= 1000)) return toast("Số Km không hợp lệ (0–1000)", "warning");
   if (km === Number(t.km)) return toast("Số Km mới trùng số Km hiện tại", "warning");
   if (ly.length < 5) return toast("Vui lòng nhập lý do chỉnh (tối thiểu 5 ký tự)", "warning");
-  confirmBox(`Chỉnh Km phiếu ${t.id}: ${nf(t.km)} → ${nf(km)} km? Biểu mẫu 01 tháng ${my(t.ngay.slice(0, 7))} sẽ chuyển về "Chờ xác nhận" để Tiền lương xác nhận lại.`, { ok: "Chỉnh Km" }).then(ok => {
+  confirmBox(`Chỉnh Km phiếu ${t.id}: ${nf(t.km)} → ${nf(km)} km? Sau khi chỉnh, bấm "Trình lại" ở tab Quyết toán để Tiền lương xác nhận.`, { ok: "Chỉnh Km" }).then(ok => {
     if (!ok) return;
-    call("apiTLSuaKm", [S.token, t.id, km, ly], { btn, text: "Đang lưu...", key: "TLKM_" + t.id }).then(res => {
-      applyPatches([res.patch]); setBm(res); persist(); hideModal("mdTask"); renderView(); toast("Đã chỉnh Km và chuyển Biểu mẫu 01 về Chờ xác nhận");
+    call("apiTHSuaKm", [S.token, t.id, km, ly], { btn, text: "Đang lưu...", key: "THKM_" + t.id }).then(res => {
+      applyPatches([res.patch]); setBm(res); persist(); hideModal("mdTask"); renderView(); toast("Đã chỉnh Km. Nhớ bấm Trình lại ở tab Quyết toán");
     }).catch(showErr);
   });
 }
@@ -1876,7 +1907,7 @@ const ACTIONS = {
   fClear: () => { $("fDate").value = ""; $("fStatus").value = "ALL"; $("fQ").value = ""; $("fToDoi").value = "ALL"; renderNK(); },
   nkMore: () => { S.nkLimit += 150; renderNK(); },
   exportNK: () => exportNK(), printNK: () => printNK(), exportQT: (id, btn) => gateBm("excel", btn, exportQT), printQT: (id, btn) => gateBm("in", btn, printQT),
-  tlKm: (id, btn) => tlSuaKm(btn), bmGui: (id, btn) => bmGui(btn), bmOk: (id, btn) => bmXacNhan(btn), bmBack: () => bmBackOpen(), bmBackDo: (id, btn) => bmBackDo(btn), bmPending: () => bmPendingOpen(), bmGo: (id, btn) => bmGo(id, btn.dataset.m), doPrint: () => doPrint(),
+  tlMo: (id, btn) => tlMoKm(btn), thKm: (id, btn) => thSuaKm(btn), bmGui: (id, btn) => bmGui(btn), bmOk: (id, btn) => bmXacNhan(btn), bmBack: () => bmBackOpen(), bmBackDo: (id, btn) => bmBackDo(btn), bmPending: () => bmPendingOpen(), bmGo: (id, btn) => bmGo(id, btn.dataset.m), doPrint: () => doPrint(),
   addUser: () => openUser(null), editUser: id => openUser(id), resetPin: (id, btn) => resetPin(id, btn), toggleUser: (id, btn) => toggleUser(id, btn),
   archive: (id, btn) => archiveYear(btn),
   cfgGPS: (id, btn) => getGPS(btn, c => { $("cfgToaDo").value = `${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)}`; S.cfgDirty = true; toast(`Đã lấy tọa độ (sai số ±${Math.round(c.accuracy)} m). Bấm Lưu cấu hình để áp dụng.`, "info"); }),
