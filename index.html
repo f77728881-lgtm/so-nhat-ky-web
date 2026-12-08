@@ -145,9 +145,19 @@
     #scrLogin #loginUnit {
       background:var(--paper-2) !important; color:var(--ink) !important;
       border:1px solid var(--rule); border-left:3px solid var(--sage);
-      border-radius:6px; padding:6px 10px; font-weight:500;
+      border-radius:6px; padding:8px 14px; font-weight:500;
       font-family:var(--f-body); letter-spacing:0;
-      display:inline-block; margin-top:10px; font-size:13px;
+      display:inline-flex; flex-direction:column; align-items:center;
+      margin-top:10px; font-size:13px; line-height:1.35;
+      max-width:92%;
+    }
+    #scrLogin #loginUnit .crest-line1 {
+      font-weight:600; color:var(--ink); white-space:nowrap;
+      overflow:hidden; text-overflow:ellipsis; max-width:100%;
+    }
+    #scrLogin #loginUnit .crest-line2 {
+      font-size:11.5px; color:var(--muted); font-weight:400;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;
     }
     #scrLogin .form-label {
       font-family:var(--f-mono); font-size:11px;
@@ -416,8 +426,11 @@
       <div class="text-center mb-3">
         <div class="brand-icon mx-auto mb-2" style="width:58px;height:58px;font-size:1.7rem"><i class="bi bi-lightning-charge-fill"></i></div>
         <h1 class="h5 fw-bold mb-0">SỔ NHẬT KÝ CÔNG TÁC</h1>
-        <div class="text-secondary small">& Quyết toán phương tiện</div>
-        <div class="badge text-bg-primary mt-2 d-none" id="loginUnit"></div>
+        <div class="text-secondary small">và Quyết toán phương tiện</div>
+        <div class="crest d-none" id="loginUnit">
+          <div class="crest-line1" id="loginUnitLine1"></div>
+          <div class="crest-line2">Công ty Điện lực Phú Thọ</div>
+        </div>
       </div>
       <form id="frmLogin" novalidate autocomplete="on">
         <label class="form-label small fw-semibold mb-1" for="inpPhone">Số điện thoại</label>
@@ -431,7 +444,7 @@
         <button class="btn btn-primary btn-lg w-100 mt-3 fw-bold" id="btnLogin" type="submit">Đăng nhập</button>
       </form>
       <div class="small text-secondary mt-3 text-center">Quên PIN? Liên hệ Tổ Tổng hợp của đơn vị để đặt lại.</div>
-      <div class="text-center small text-secondary mt-2 border-top pt-2">Bản quyền: <b>Phùng Đức Nam - 09.7772.8881</b><div class="mt-1">Phiên bản: <span class="appVer"></span></div></div>
+      <div class="text-center small text-secondary mt-2 border-top pt-2">Bản quyền: <b>Phùng Đức Nam - 09.7772.8881</b><div class="mt-1 appVerLine d-none">Phiên bản: <span class="appVer"></span></div></div>
     </div>
   </div>
 </div>
@@ -996,7 +1009,7 @@ const LIB_CHART = "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.mi
 const LIB_XLSX = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
 const KET_QUA = ["Chưa thực hiện", "Đang thực hiện", "Đã hoàn thành", "Tồn tại / Hoãn"];
 const AT_CHIPS = ["Cắt điện, có biện pháp chống đóng điện trở lại", "Kiểm tra không còn điện", "Đặt tiếp địa di động 2 phía", "Treo biển báo, rào chắn khu vực", "Trang bị đủ BHLĐ, dây an toàn", "Có người giám sát an toàn"];
-const APP_VER = "v9-pa1-blueprint · 08/12/2026 · đợt 6";
+const APP_VER = "v9-pa1-blueprint · 08/12/2026 · đợt 7";
 const ROLE_LABEL = { tien_luong: "Tiền lương", super: "Quản trị hệ thống", lanh_dao: "Lãnh đạo", tong_hop: "Tổng hợp", to_truong: "Tổ trưởng", chtt: "CHTT / Công nhân" };
 const ROLE_BADGE = { "Lãnh đạo": "text-bg-primary", "Tổng hợp": "text-bg-info", "Tổ trưởng": "text-bg-warning", "CHTT": "text-bg-success" };
 const KEY = SHEET_ID || "MASTER";
@@ -1153,7 +1166,7 @@ function readCache() {
 function loadUnitName() {
   if (ADMIN) return;
   rpc("apiUnitInfo", [SHEET_ID]).then(r => {
-    if (r && r.status === "success") { const b = $("loginUnit"); b.textContent = r.tenDonVi + " (" + r.maDonVi + ")"; b.classList.remove("d-none"); }
+    if (r && r.status === "success") { const b = $("loginUnit"); const l1 = $("loginUnitLine1"); if (l1) { l1.textContent = r.tenDonVi; } else { b.textContent = r.tenDonVi; } b.classList.remove("d-none"); }
   }, () => {});
 }
 function setSync(st) {
@@ -2323,7 +2336,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!API_URL) { showFatal("Chưa cấu hình máy chủ", "Trang chưa được gắn địa chỉ máy chủ. Vui lòng liên hệ Tổ Tổng hợp."); $("btnFatalRetry").classList.add("d-none"); return; }
   if (!LINK_OK) { showFatal("Đường link không hợp lệ", "Link đơn vị không đúng hoặc chưa được đăng ký trong hệ thống. Vui lòng dùng đúng link do Tổ Tổng hợp gửi."); $("btnFatalRetry").classList.add("d-none"); return; }
   S.month = curMonth(); $("inpMonth").value = S.month;
-  if (ADMIN) { const b = $("loginUnit"); b.textContent = ADMIN_LABEL; b.classList.remove("d-none"); }
+  if (ADMIN) { const b = $("loginUnit"); const l1 = $("loginUnitLine1"); if (l1) { l1.textContent = ADMIN_LABEL; } else { b.textContent = ADMIN_LABEL; } b.classList.remove("d-none"); }
   try { S.token = localStorage.getItem(LS.token); } catch (_) { S.token = null; }
   if (!S.token) { showLogin(); return; }
   const cached = readCache();
