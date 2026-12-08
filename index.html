@@ -382,6 +382,80 @@
     /* Màn Home (trang chính danh sách đơn vị) */
     #scrHome { background:var(--paper) !important; }
     #scrHome .card { background:var(--paper) !important; border:1px solid var(--rule) !important; }
+
+    /* ======================================================== */
+    /*  Bảng Sổ nhật ký trên máy tính  (table.table-nk)         */
+    /* ======================================================== */
+    .table-nk { background:var(--paper) !important; font-family:var(--f-body); color:var(--ink); }
+    .table-nk thead th {
+      background:var(--paper-2) !important; color:var(--muted) !important;
+      font-family:var(--f-mono); font-size:11.5px; letter-spacing:.09em;
+      text-transform:uppercase; font-weight:500;
+      border-bottom:2px solid var(--rule); border-top:none;
+      padding:10px 12px; vertical-align:middle;
+    }
+    .table-nk tbody tr {
+      border-left:3px solid transparent;
+      transition:background .15s ease;
+    }
+    .table-nk tbody tr:hover { background:var(--paper-2) !important; }
+    .table-nk tbody td {
+      font-size:14px; vertical-align:top; padding:12px 12px;
+      border-top:1px solid var(--rule); border-bottom:none;
+      background:transparent !important;
+    }
+    .table-nk tbody tr.st-moi { border-left-color:var(--ink); }
+    .table-nk tbody tr.st-cho { border-left-color:var(--copper); }
+    .table-nk tbody tr.st-duyet { border-left-color:var(--sage); }
+    .table-nk .col-nd { min-width:280px; }
+    .table-nk .col-at { min-width:240px; max-width:360px; }
+    /* Mã phiếu in mono đồng, nổi bật */
+    .table-nk .ma-phieu, .table-nk td:nth-child(2) > div:first-child,
+    .table-nk .mono-copper {
+      font-family:var(--f-mono); color:var(--copper); font-weight:500;
+      font-size:13.5px; letter-spacing:.02em;
+    }
+    /* Km: in mono to đậm */
+    .table-nk td:nth-child(6) { font-family:var(--f-mono); font-weight:500; font-size:14px; }
+    /* Biện pháp an toàn: nền cát */
+    .table-nk .cell-at {
+      background:var(--safety-bg) !important; color:var(--safety);
+      border-left:2px solid var(--copper); padding:8px 10px; border-radius:4px;
+      font-size:13.5px; line-height:1.5;
+    }
+    /* Badge trạng thái mono */
+    .table-nk .badge {
+      font-family:var(--f-mono); font-weight:500; font-size:11px;
+      letter-spacing:.08em; text-transform:uppercase;
+      padding:4px 8px; border-radius:4px;
+    }
+    .table-nk .badge.bg-dark, .table-nk .badge.text-bg-dark { background:var(--ink) !important; color:var(--paper) !important; }
+    .table-nk .badge.bg-warning, .table-nk .badge.text-bg-warning { background:#f3e5cf !important; color:var(--safety) !important; }
+    .table-nk .badge.bg-success, .table-nk .badge.text-bg-success { background:#e7efe3 !important; color:var(--sage) !important; border:1px solid var(--sage); }
+    .table-nk .btn-sm { font-family:var(--f-body); font-size:12.5px; }
+
+    /* Dải "Quản trị tối cao đang thao tác tại:" */
+    #adminBanner, .alert-admin, .admin-bar {
+      background:var(--safety-bg) !important; color:var(--safety) !important;
+      border:1px solid var(--rule) !important; border-left:3px solid var(--copper) !important;
+      border-radius:6px; font-family:var(--f-body); font-weight:500;
+    }
+    #adminUnit, #lblUnit { font-weight:600; color:var(--ink); }
+
+    /* Navbar sau login — crest app */
+    .app-navbar .navbar-brand, .navbar-brand {
+      font-family:var(--f-display); font-weight:500;
+      color:var(--ink) !important; letter-spacing:.01em;
+    }
+    .app-navbar .brand-icon {
+      background:var(--ink); color:var(--paper); border-radius:6px;
+    }
+
+    /* Tổng số phiếu/km header "1 phiếu · 1 đã duyệt · 33 km" */
+    #nkSummary {
+      font-family:var(--f-mono); font-size:12px; letter-spacing:.06em;
+      text-transform:uppercase; color:var(--muted); margin-bottom:8px !important;
+    }
   </style>
 </head>
 <body>
@@ -712,7 +786,7 @@
     </section>
 
     <footer class="text-center small text-secondary py-4">
-      <i class="bi bi-shield-check text-primary"></i> Hệ thống Sổ Nhật Ký Công Tác & Quyết Toán Phương Tiện (CV 440) · Bản quyền: <b>Phùng Đức Nam - 09.7772.8881</b> · Phiên bản: <span class="appVer"></span>
+      <i class="bi bi-shield-check text-primary"></i> Hệ thống Sổ Nhật Ký Công Tác & Quyết Toán Phương Tiện (CV 440) · Bản quyền: <b>Phùng Đức Nam - 09.7772.8881</b><span class="appVerLine d-none"> · Phiên bản: <span class="appVer"></span></span>
     </footer>
   </main>
 
@@ -1009,7 +1083,7 @@ const LIB_CHART = "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.mi
 const LIB_XLSX = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
 const KET_QUA = ["Chưa thực hiện", "Đang thực hiện", "Đã hoàn thành", "Tồn tại / Hoãn"];
 const AT_CHIPS = ["Cắt điện, có biện pháp chống đóng điện trở lại", "Kiểm tra không còn điện", "Đặt tiếp địa di động 2 phía", "Treo biển báo, rào chắn khu vực", "Trang bị đủ BHLĐ, dây an toàn", "Có người giám sát an toàn"];
-const APP_VER = "v9-pa1-blueprint · 08/12/2026 · đợt 7";
+const APP_VER = "v9-pa1-blueprint · 08/12/2026 · đợt 8";
 const ROLE_LABEL = { tien_luong: "Tiền lương", super: "Quản trị hệ thống", lanh_dao: "Lãnh đạo", tong_hop: "Tổng hợp", to_truong: "Tổ trưởng", chtt: "CHTT / Công nhân" };
 const ROLE_BADGE = { "Lãnh đạo": "text-bg-primary", "Tổng hợp": "text-bg-info", "Tổ trưởng": "text-bg-warning", "CHTT": "text-bg-success" };
 const KEY = SHEET_ID || "MASTER";
@@ -1243,7 +1317,7 @@ function applyViewAs() {
   $("adminBar").classList.toggle("d-none", !(isSuperUser || isTL));
   $("btnPending").classList.toggle("d-none", !isTL);
   $("adminLbl").textContent = isTL ? "Tiền lương đang xem đơn vị:" : "Quản trị tối cao đang thao tác tại:";
-  if (isSuperUser || isTL) $("adminUnit").textContent = `${S.donVi.tenDonVi || ""} (${S.donVi.maDonVi || ""})`;
+  if (isSuperUser || isTL) $("adminUnit").textContent = `${S.donVi.tenDonVi || ""}`;
   $("viewAsBar").classList.toggle("d-none", !S.viewAs);
   if (!S.viewAs) return;
   const u = S.viewAs, role = roleKey(u.vaiTro);
@@ -1272,7 +1346,7 @@ function setViewAs(u) {
 // ---------------------------------------------------------------- vai trò & điều hướng
 function applyRoleUI() {
   const me = S.me, d = S.donVi;
-  $("lblUnit").textContent = `${d.tenDonVi || ""} (${d.maDonVi || ""})`;
+  $("lblUnit").textContent = `${d.tenDonVi || ""}`;
   $("lblUser").textContent = me.hoTen;
   $("ddName").textContent = me.hoTen;
   $("ddRole").textContent = `${ROLE_LABEL[me.role] || ""} · ${me.toDoi || ""}`;
@@ -1496,10 +1570,11 @@ function rowNK(t) {
   const ot = others(t);
   const gps = t.toadoGPS ? `<div><a class="small" href="https://maps.google.com/?q=${encodeURIComponent(t.toadoGPS)}" target="_blank" rel="noopener"><i class="bi bi-geo-alt"></i> Bản đồ</a></div>` : "";
   const chk = S.perms.duyet ? `<td>${isReady(t) ? `<input type="checkbox" class="form-check-input chk-sel" value="${esc(t.id)}" ${S.selected.has(t.id) ? "checked" : ""}>` : ""}</td>` : "";
-  return `<tr data-row="${esc(t.id)}">${chk}
-    <td class="text-nowrap"><div class="fw-bold text-primary">${esc(t.id)}</div><div class="small text-success fw-semibold">${dmy(t.ngay)}</div><div class="small text-secondary">${esc(t.gioBatDau)}–${esc(t.gioKetThuc)}</div><span class="badge text-bg-light border">${esc(t.toDoi)}</span></td>
+  const rowCls = isDuyet(t) ? "st-duyet" : isCho(t) ? "st-cho" : "st-moi";
+  return `<tr data-row="${esc(t.id)}" class="${rowCls}">${chk}
+    <td class="text-nowrap"><div class="mono-copper fw-bold">${esc(t.id)}</div><div class="small text-success fw-semibold">${dmy(t.ngay)}</div><div class="small text-secondary">${esc(t.gioBatDau)}–${esc(t.gioKetThuc)}</div><span class="badge text-bg-light border">${esc(t.toDoi)}</span></td>
     <td class="col-nd"><div class="fw-semibold">${esc(t.noiDung)}</div><div class="small text-secondary"><i class="bi bi-geo-alt"></i> ${esc(t.diaDiem)}</div></td>
-    <td class="col-at safety"><div class="clamp-2" title="${esc(t.anToan)}">${esc(t.anToan)}</div></td>
+    <td class="col-at"><div class="cell-at clamp-2" title="${esc(t.anToan)}">${esc(t.anToan)}</div></td>
     <td><div class="fw-semibold">${esc(t.nguoiChiHuy)}</div><div class="small text-secondary">${esc(ot.join(", "))}</div></td>
     <td class="text-center text-nowrap"><b>${nf(t.km)} km</b>${kmWarn(t)}${gps}</td>
     <td class="text-center">${kqBadge(t)}</td>
