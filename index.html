@@ -664,6 +664,7 @@
     <button class="bp-nav-item active" data-view="dashboard"><i class="bi bi-speedometer2"></i>Tổng quan</button>
     <button class="bp-nav-item" data-view="nhatky"><i class="bi bi-journal-text"></i>Sổ nhật ký<span class="count" id="cntNK"></span></button>
     <button class="bp-nav-item" data-view="quyettoan" data-perm="quyetToan"><i class="bi bi-cash-coin"></i>Quyết toán</button>
+    <button class="bp-nav-item" data-view="phucap" data-perm="pcXem"><i class="bi bi-award"></i>Phụ cấp TNNB</button>
     <button class="bp-nav-item" data-view="nhansu" data-perm="nhanSu"><i class="bi bi-people"></i>Nhân sự &amp; Cấu hình<span class="count" id="cntNS"></span></button>
     <div class="bp-side-foot">
       <div class="bp-side-sync"><span id="syncStatus" class="badge"></span></div>
@@ -733,6 +734,7 @@
       <li class="nav-item"><button class="nav-link active" data-view="dashboard"><i class="bi bi-speedometer2 me-1"></i>Tổng quan</button></li>
       <li class="nav-item"><button class="nav-link" data-view="nhatky"><i class="bi bi-journal-text me-1"></i>Sổ nhật ký</button></li>
       <li class="nav-item" data-perm="quyetToan"><button class="nav-link" data-view="quyettoan"><i class="bi bi-cash-coin me-1"></i>Quyết toán</button></li>
+      <li class="nav-item" data-perm="pcXem"><button class="nav-link" data-view="phucap"><i class="bi bi-award me-1"></i>Phụ cấp TNNB</button></li>
       <li class="nav-item" data-perm="nhanSu"><button class="nav-link" data-view="nhansu"><i class="bi bi-people me-1"></i>Nhân sự & Cấu hình</button></li>
       <li class="nav-item ms-auto" data-perm="importEcp"><button class="btn btn-outline-primary fw-semibold" data-act="importEcp"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import ECP</button></li>
       <li class="nav-item" data-perm="giaoViec"><button class="btn btn-success fw-bold" data-act="newTask"><i class="bi bi-plus-circle me-1"></i>Giao việc mới</button></li>
@@ -872,6 +874,68 @@
       </div>
     </section>
 
+    <!-- ===== v12: PHỤ CẤP TRÁCH NHIỆM NỘI BỘ ===== -->
+    <section id="view-phucap" class="view d-none">
+      <div class="card border-0 shadow-sm mb-2">
+        <div class="card-body py-2 d-flex flex-wrap gap-2 align-items-center">
+          <div class="me-auto">
+            <div class="fw-bold text-uppercase small">Phụ cấp trách nhiệm nội bộ</div>
+            <div class="small text-secondary">Tháng <b id="pcMonth"></b> · Chỉ tính phiếu <b>Đã duyệt</b> · Ngày có 1 lượt: <b id="pcM1"></b> đ · Ngày từ 2 lượt: <b id="pcM2"></b> đ · <span id="pcCV"></span></div>
+          </div>
+          <button class="btn btn-sm btn-success" id="btnPCx" data-act="exportPC"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
+          <button class="btn btn-sm btn-primary" id="btnPCp1" data-act="printPC01"><i class="bi bi-printer me-1"></i>In Biểu 01</button>
+          <button class="btn btn-sm btn-outline-primary" id="btnPCp2" data-act="printPC02"><i class="bi bi-printer me-1"></i>In Biểu 02</button>
+        </div>
+      </div>
+      <div class="card border-0 shadow-sm mb-2 d-none" data-perm="pcMuc">
+        <div class="card-body py-2 d-flex flex-wrap gap-2 align-items-end">
+          <div class="small fw-semibold me-2"><i class="bi bi-sliders me-1"></i>Mức phụ cấp chung toàn công ty (Quản trị tối cao)</div>
+          <div><label class="form-label small mb-0" for="pcMuc1">Ngày có 1 lượt (đ)</label><input type="number" min="0" step="1000" id="pcMuc1" class="form-control form-control-sm" style="width:130px"></div>
+          <div><label class="form-label small mb-0" for="pcMuc2">Ngày từ 2 lượt (đ)</label><input type="number" min="0" step="1000" id="pcMuc2" class="form-control form-control-sm" style="width:130px"></div>
+          <button class="btn btn-sm btn-warning fw-semibold" data-act="savePcMuc"><i class="bi bi-save me-1"></i>Lưu mức</button>
+        </div>
+      </div>
+      <div id="pcStats" class="bp-stats"></div>
+      <div id="pcWarn"></div>
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white d-flex flex-wrap gap-2 align-items-center">
+          <span class="fw-bold small text-uppercase me-auto">Danh sách phiếu đã duyệt trong tháng</span>
+          <input type="search" id="pcQ" class="form-control form-control-sm" style="max-width:240px" placeholder="Tìm số phiếu, họ tên...">
+        </div>
+        <div id="pcSaveBar" class="alert alert-warning m-2 py-2 d-none d-flex flex-wrap align-items-center gap-2">
+          <span class="small fw-semibold me-auto"><i class="bi bi-pencil-square me-1"></i>Đang sửa <b id="pcEditCount">0</b> phiếu (chưa lưu). Bảng thống kê và Biểu 01 cập nhật sau khi lưu.</span>
+          <button class="btn btn-sm btn-light" data-act="cancelPc">Hủy thay đổi</button>
+          <button class="btn btn-sm btn-primary fw-bold" data-act="savePc" id="btnPcSave"><i class="bi bi-save me-1"></i>Lưu thay đổi</button>
+        </div>
+        <div class="table-responsive" style="max-height:60vh">
+          <table class="table table-bordered table-sm mb-0 align-middle small">
+            <thead class="table-light" style="position:sticky;top:0;z-index:1"><tr>
+              <th class="text-center" style="width:44px">STT</th><th>Số phiếu</th><th>Ngày</th><th>Người chỉ huy trực tiếp</th>
+              <th style="min-width:190px">Người giám sát an toàn</th><th style="min-width:190px">Người lãnh đạo công việc</th><th>Ghi chú</th></tr></thead>
+            <tbody id="tbPC"></tbody>
+          </table>
+        </div>
+        <datalist id="dlPcNames"></datalist>
+      </div>
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white fw-bold small text-uppercase">Bảng thống kê tham gia theo ngày</div>
+        <div class="table-responsive"><table class="table table-bordered table-sm mb-0 text-center align-middle small" id="pcMatrix"></table></div>
+      </div>
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white fw-bold small text-uppercase">Biểu mẫu 01 — Bảng thanh toán phụ cấp trách nhiệm nội bộ</div>
+        <div class="table-responsive"><table class="table table-bordered table-sm mb-0 text-center align-middle small">
+          <thead class="table-light"><tr><th>STT</th><th class="text-start">Họ và tên</th><th>Ngày công mức <span class="pcM1t"></span> đ</th><th>Ngày công mức <span class="pcM2t"></span> đ</th><th>Thành tiền (đ)</th></tr></thead>
+          <tbody id="tbPC01"></tbody></table></div>
+        <div class="card-body border-top">
+          <div class="row g-2 align-items-end">
+            <div class="col-sm-5"><label class="form-label small fw-semibold mb-1" for="pcKyLap">Người lập biểu (họ tên in trên biểu)</label><input id="pcKyLap" class="form-control form-control-sm" maxlength="100" placeholder="Để trống nếu ký tay"></div>
+            <div class="col-sm-5"><label class="form-label small fw-semibold mb-1" for="pcKyTruong">Trưởng đơn vị (họ tên in trên biểu)</label><input id="pcKyTruong" class="form-control form-control-sm" maxlength="100" placeholder="Để trống nếu ký tay"></div>
+            <div class="col-sm-2" data-perm="pcSua"><button class="btn btn-sm btn-outline-primary w-100" data-act="savePcKy"><i class="bi bi-save me-1"></i>Lưu tên ký</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== NHÂN SỰ & CẤU HÌNH ===== -->
     <section id="view-nhansu" class="view d-none">
       <div class="row g-3 mb-3">
@@ -946,6 +1010,7 @@
     <button data-view="dashboard" class="active"><i class="bi bi-speedometer2"></i>Tổng quan</button>
     <button data-view="nhatky"><i class="bi bi-journal-text"></i>Nhật ký</button>
     <button data-view="quyettoan" data-perm="quyetToan"><i class="bi bi-cash-coin"></i>Quyết toán</button>
+    <button data-view="phucap" data-perm="pcXem"><i class="bi bi-award"></i>Phụ cấp</button>
     <button data-view="nhansu" data-perm="nhanSu"><i class="bi bi-people"></i>Nhân sự</button>
   </nav>
   <button class="btn btn-success fab d-md-none" data-act="newTask" data-perm="giaoViec" aria-label="Giao việc mới"><i class="bi bi-plus-lg"></i></button>
@@ -974,7 +1039,9 @@
             <textarea id="tfAnToan" rows="3" class="form-control" required maxlength="1500" placeholder="Cắt điện, kiểm tra không còn điện, tiếp địa..."></textarea>
             <div class="d-flex flex-wrap gap-1 mt-1" id="atChips"></div><div class="invalid-feedback">Nhập biện pháp an toàn</div></div>
           <div class="col-12 mt-2"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="tfBorrow"><label class="form-check-label small" for="tfBorrow">Mượn người tổ khác</label></div></div>
-          <div class="col-12 col-md-5"><label class="form-label small fw-semibold mb-1" for="tfCHTT">Chỉ huy trực tiếp (CHTT)</label><select id="tfCHTT" class="form-select fw-semibold" required></select></div>
+          <div class="col-12 col-md-5"><label class="form-label small fw-semibold mb-1" for="tfCHTT">Chỉ huy trực tiếp (CHTT)</label><select id="tfCHTT" class="form-select fw-semibold" required></select>
+            <label class="form-label small fw-semibold mb-1 mt-2" for="tfGSAT">Người giám sát an toàn <span class="text-secondary fw-normal">(nếu có)</span></label><select id="tfGSAT" class="form-select form-select-sm"></select>
+            <label class="form-label small fw-semibold mb-1 mt-2" for="tfLDCV">Người lãnh đạo công việc <span class="text-secondary fw-normal">(nếu có)</span></label><select id="tfLDCV" class="form-select form-select-sm"></select></div>
           <div class="col-12 col-md-7">
             <label class="form-label small fw-semibold mb-1 d-flex justify-content-between"><span>Thành viên tham gia (<span id="tfMemCount">0</span>)</span><a href="#" class="small" data-act="tfClearMem">Bỏ chọn hết</a></label>
             <input type="search" id="tfMemQ" class="form-control form-control-sm mb-1" placeholder="Tìm tên...">
@@ -1226,7 +1293,7 @@ const LIB_CHART = "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.mi
 const LIB_XLSX = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
 const KET_QUA = ["Chưa thực hiện", "Đang thực hiện", "Đã hoàn thành", "Tồn tại / Hoãn"];
 const AT_CHIPS = ["Cắt điện, có biện pháp chống đóng điện trở lại", "Kiểm tra không còn điện", "Đặt tiếp địa di động 2 phía", "Treo biển báo, rào chắn khu vực", "Trang bị đủ BHLĐ, dây an toàn", "Có người giám sát an toàn"];
-const APP_VER = "v11-blueprint2 · 21/12/2026 · đợt 11";
+const APP_VER = "v12-blueprint2 · 21/12/2026 · đợt 12";
 const ROLE_LABEL = { tien_luong: "Tiền lương", super: "Quản trị hệ thống", lanh_dao: "Lãnh đạo", tong_hop: "Tổng hợp", to_truong: "Tổ trưởng", chtt: "CHTT / Công nhân" };
 const ROLE_BADGE = { "Lãnh đạo": "text-bg-primary", "Tổng hợp": "text-bg-info", "Tổ trưởng": "text-bg-warning", "CHTT": "text-bg-success" };
 const KEY = SHEET_ID || "MASTER";
@@ -1234,11 +1301,11 @@ const LS = { token: "NK7_TK_" + KEY, phone: "NK7_PHONE_" + KEY, data: "NK7_DATA_
 
 const S = {
   token: null, me: null, perms: {}, donVi: {}, nhanSu: [], tasks: [], month: "", archivedYears: [],
-  view: "dashboard", dashPreset: "month", loadedAt: 0, selected: new Set(), selTo: new Set(), nkLimit: 150,
+  view: "dashboard", dashPreset: "month", loadedAt: 0, selected: new Set(), selTo: new Set(), pcEdits: new Map(), nkLimit: 150,
   curTask: null, editingId: null, tfMembers: new Set(), editingUser: null, ecp: [], cfgDirty: false, dashInit: false,
   real: null, viewAs: null
 };
-const PERMS_C = { giaoViec: ["lanh_dao", "to_truong"], importEcp: ["lanh_dao", "to_truong", "tong_hop"], doiTo: [], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"], moQuyenKm: [], suaKm: [] };
+const PERMS_C = { giaoViec: ["lanh_dao", "to_truong"], importEcp: ["lanh_dao", "to_truong", "tong_hop"], doiTo: [], pcXem: ["lanh_dao", "tong_hop", "tien_luong"], pcSua: ["tong_hop"], pcMuc: [], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"], moQuyenKm: [], suaKm: [] };
 function roleKey(vt) {
   const v = String(vt || "").normalize("NFC").toLowerCase();
   if (v.includes("lãnh đạo") || v.includes("giám đốc")) return "lanh_dao";
@@ -1435,7 +1502,7 @@ function refresh(silent = true, btn = null) {
 }
 
 function applyData(res, fromCache) {
-  S.me = res.me; S.perms = res.perms || {}; S.donVi = res.donVi || {}; S.nhanSu = res.nhanSu || [];
+  S.me = res.me; S.perms = res.perms || {}; S.donVi = res.donVi || {}; S.nhanSu = res.nhanSu || []; S.pc = res.pc || null;
   S.tasks = (res.tasks || []).map(t => Object.assign(t, { thanhVien: Array.isArray(t.thanhVien) ? t.thanhVien : [], km: Number(t.km) || 0 }));
   S.month = res.month || S.month; S.archivedYears = res.archivedYears || [];
   S.loadedAt = fromCache ? 0 : Date.now();
@@ -1482,7 +1549,7 @@ function openViewAs() {
   showModal("mdViewAs");
 }
 function setViewAs(u) {
-  S.viewAs = u; S.selected.clear(); S.selTo.clear(); S.dashInit = false; S.dashToDoiDefault = u && roleKey(u.vaiTro) === "to_truong" ? u.toDoi : null;
+  S.viewAs = u; S.selected.clear(); S.selTo.clear(); S.pcEdits.clear(); S.dashInit = false; S.dashToDoiDefault = u && roleKey(u.vaiTro) === "to_truong" ? u.toDoi : null;
   hideModal("mdViewAs"); setSync("loading");
   refresh(false);
 }
@@ -1505,7 +1572,7 @@ function updMonthLabel() {
   const p = String(S.month || "").split("-"); if (p.length !== 2) return;
   $("lblMonth").innerHTML = `Tháng <em>${VI_MONTH[+p[1] - 1] || p[1]}</em> ${p[0]}`;
 }
-const PAGE_HEAD = { dashboard: ["Tổng quan", "Tổng quan <em>tháng {m}</em>"], nhatky: ["Sổ nhật ký", "Nhật ký <em>công tác</em> tháng {m}"], quyettoan: ["Quyết toán", "Quyết toán <em>phương tiện</em> tháng {m}"], nhansu: ["Nhân sự & Cấu hình", "Nhân sự <em>&amp; cấu hình</em>"] };
+const PAGE_HEAD = { phucap: ["Phụ cấp TNNB", "Phụ cấp <em>trách nhiệm nội bộ</em> tháng {m}"], dashboard: ["Tổng quan", "Tổng quan <em>tháng {m}</em>"], nhatky: ["Sổ nhật ký", "Nhật ký <em>công tác</em> tháng {m}"], quyettoan: ["Quyết toán", "Quyết toán <em>phương tiện</em> tháng {m}"], nhansu: ["Nhân sự & Cấu hình", "Nhân sự <em>&amp; cấu hình</em>"] };
 function updPageHead() {
   const h = PAGE_HEAD[S.view] || PAGE_HEAD.dashboard, p = String(S.month || "").split("-");
   $("phCrumb").textContent = `${h[0]} · Tháng ${my(S.month)}`;
@@ -1548,7 +1615,7 @@ function applyRoleUI() {
   $("badgeArchive").classList.toggle("d-none", !S.tasks.some(t => t.luuTru));
   if (!S.dashInit) { S.dashInit = true; if (me.role === "to_truong") S.dashToDoiDefault = me.toDoi; else if (S.viewAs) S.dashToDoiDefault = "ALL"; }
 }
-const viewAllowed = v => v === "dashboard" || v === "nhatky" || (v === "quyettoan" && S.perms.quyetToan) || (v === "nhansu" && S.perms.nhanSu);
+const viewAllowed = v => v === "dashboard" || v === "nhatky" || (v === "quyettoan" && S.perms.quyetToan) || (v === "phucap" && S.perms.pcXem) || (v === "nhansu" && S.perms.nhanSu);
 function switchView(v) {
   if (!viewAllowed(v)) v = "dashboard";
   const changed = S.view !== v;
@@ -1559,7 +1626,7 @@ function switchView(v) {
   renderView();
   if (changed) window.scrollTo({ top: 0 });
 }
-function renderView() { updCounts(); ({ dashboard: renderDashboard, nhatky: renderNK, quyettoan: renderQT, nhansu: renderNS })[S.view](); }
+function renderView() { updCounts(); ({ dashboard: renderDashboard, nhatky: renderNK, quyettoan: renderQT, phucap: renderPC, nhansu: renderNS })[S.view](); }
 
 function populateLists() {
   const set = new Set();
@@ -1648,7 +1715,7 @@ function switchUnit(id, btn) {
   if (!id) return;
   call("apiSwitchUnit", [S.token, id === "MASTER" ? "" : id], { btn, text: "Đang vào...", key: "SWITCH" }).then(res => {
     S.token = res.token; saveSession();
-    S.viewAs = null; S.selected.clear(); S.selTo.clear(); S.dashInit = false; S.cfgDirty = false; S.nkLimit = 150; S.units = null;
+    S.viewAs = null; S.selected.clear(); S.selTo.clear(); S.pcEdits.clear(); S.dashInit = false; S.cfgDirty = false; S.nkLimit = 150; S.units = null;
     hideModal("mdUnits");
     applyData(res, false); persist();
     toast("Đang thao tác tại: " + (res.donVi.tenDonVi || ""), "info");
@@ -1855,7 +1922,7 @@ function bulkApprove(btn) {
   confirmBox(`Phê duyệt ${ids.length} phiếu đã chọn?\nPhiếu sau khi duyệt sẽ bị khóa và được tính vào quyết toán.`, { title: "Phê duyệt hàng loạt", ok: "Phê duyệt" }).then(ok => {
     if (!ok) return;
     call("apiApproveTasks", [S.token, ids, "approve", ""], { btn, text: "Đang duyệt...", key: "APPROVE" }).then(res => {
-      applyPatches(res.updated); S.selected.clear(); S.selTo.clear(); persist(); renderView();
+      applyPatches(res.updated); S.selected.clear(); S.selTo.clear(); S.pcEdits.clear(); persist(); renderView();
       toast(`Đã duyệt ${res.updated.length} phiếu` + (res.failed.length ? ` · ${res.failed.length} phiếu không đủ điều kiện` : ""), res.failed.length ? "warning" : "success");
     }).catch(showErr);
   });
@@ -1896,6 +1963,7 @@ function openTask(id) {
         ${mc("Ngày", `${dowDm(t.ngay)}/${String(t.ngay || "").slice(0, 4)}`)}${mc("Giờ công tác", `${esc(t.gioBatDau)} – ${esc(t.gioKetThuc)}`)}
         ${mc("Chỉ huy trực tiếp", esc(t.nguoiChiHuy))}${mc("Thành viên", `${n} người`)}
         ${mc("Tổ phụ trách", esc(t.toDoi) || "—")}${mc("Người giao", esc(t.nguoiPhanCong) || "—")}
+        ${t.gsat || t.ldcv ? mc("Giám sát an toàn", esc(t.gsat) || "—") + mc("Lãnh đạo công việc", esc(t.ldcv) || "—") : ""}
         ${ot.length ? mc("Cùng làm việc", esc(ot.join(", ")), true) : ""}
       </div>
     </div>
@@ -2024,6 +2092,13 @@ function openTaskForm(id) {
   const toDoiCur = $("tfToDoi").value;
   $("tfBorrow").checked = !!t && [t.nguoiChiHuy, ...t.thanhVien].some(n => { const ns = S.nhanSu.find(x => normName(x.hoTen) === normName(n)); return ns && ns.toDoi !== toDoiCur; });
   renderMemberPicker();
+  // v12: người giám sát an toàn / lãnh đạo công việc — chọn trong danh sách nhân sự đang làm việc (giữ tên cũ nếu là dữ liệu import ngoài danh sách)
+  [["tfGSAT", t ? t.gsat : ""], ["tfLDCV", t ? t.ldcv : ""]].forEach(([id, cur]) => {
+    const names = pcStaff().map(n => n.hoTen).sort((a, b) => a.localeCompare(b, "vi"));
+    const extra = cur && !names.some(n => normName(n) === normName(cur)) ? [cur] : [];
+    $(id).innerHTML = '<option value="">— Không có —</option>' + extra.map(n => `<option value="${esc(n)}">${esc(n)} (ngoài danh sách)</option>`).join("") + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    $(id).value = cur ? (names.find(n => normName(n) === normName(cur)) || cur) : "";
+  });
   showModal("mdTaskForm");
 }
 /** Tổ mặc định khi giao việc: tổ dùng lần trước → tổ của mình (nếu có ≥2 người) → tổ đông người nhất. */
@@ -2064,7 +2139,8 @@ function submitTaskForm(e) {
   const payload = {
     id: S.editingId || "", toDoi: $("tfToDoi").value, ngay: $("tfNgay").value, gioBatDau: $("tfGioBD").value, gioKetThuc: $("tfGioKT").value,
     noiDung: $("tfNoiDung").value.trim(), diaDiem: $("tfDiaDiem").value.trim(), anToan: $("tfAnToan").value.trim(),
-    nguoiChiHuy: chtt, thanhVien: [chtt, ...S.tfMembers]
+    nguoiChiHuy: chtt, thanhVien: [chtt, ...S.tfMembers],
+    gsat: $("tfGSAT").value, ldcv: $("tfLDCV").value
   };
   const editing = !!S.editingId, btn = $("btnTaskSave");
   try { localStorage.setItem("NK7_LASTTO_" + KEY, payload.toDoi); } catch (_) {}
@@ -2104,6 +2180,13 @@ function ecpSuggestTo(chtt, sdt) {
   const to = new Set(act.filter(n => normName(n.hoTen) === nm).map(n => String(n.toDoi).trim()));
   return to.size === 1 ? [...to][0] : "";
 }
+/** v12: tên người giám sát / lãnh đạo công việc từ ECP: bỏ "không", bỏ phần " - SĐT". */
+function ecpPcName(v) {
+  let x = String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+  if (/^(không|khong|ko|k|-|0|x)$/i.test(x)) return "";
+  if (x.includes("-") && /\d{9,11}/.test(x)) x = x.split("-")[0].trim();
+  return x;
+}
 function parseEcpRows(rows) {
   const out = [];
   let curDate = todayStr();
@@ -2133,7 +2216,8 @@ function parseEcpRows(rows) {
       toDoi: ecpCanPickTo() ? ecpSuggestTo(chtt, chttSdt) : S.me.toDoi, ngay: curDate, gioBatDau: gioBD, gioKetThuc: gioKT,
       noiDung: c1, diaDiem: String(row[3] || "Hiện trường").trim(), anToan,
       nguoiPhanCong: ld ? ld.split("-")[0].trim() : S.me.hoTen,
-      nguoiChiHuy: chtt || S.me.hoTen, thanhVien: chtt ? [chtt] : []
+      nguoiChiHuy: chtt || S.me.hoTen, thanhVien: chtt ? [chtt] : [],
+      gsat: ecpPcName(row[7]), ldcv: ecpPcName(row[22])   // v12: cột H (giám sát an toàn), cột W (lãnh đạo công việc)
     });
   }
   return out;
@@ -2357,10 +2441,11 @@ function exportNK() {
     const data = list.map(t => ({
       "Mã phiếu": t.id, "Ngày": dmy(t.ngay), "Tổ/Đội": t.toDoi, "Nội dung": t.noiDung, "Địa điểm": t.diaDiem, "Biện pháp an toàn": t.anToan,
       "Người giao": t.nguoiPhanCong, "CHTT": t.nguoiChiHuy, "Thành viên": others(t).join(", "), "Giờ BĐ": t.gioBatDau, "Giờ KT": t.gioKetThuc,
-      "Km": t.km, "GPS": t.toadoGPS, "Kết quả": t.ketQua, "Trạng thái": t.trangThai, "Người duyệt": t.nguoiDuyet, "Ý kiến lãnh đạo": t.nhanXetLanhDao
+      "Km": t.km, "GPS": t.toadoGPS, "Kết quả": t.ketQua, "Trạng thái": t.trangThai, "Người duyệt": t.nguoiDuyet, "Ý kiến lãnh đạo": t.nhanXetLanhDao,
+      "Giám sát an toàn": t.gsat || "", "Lãnh đạo công việc": t.ldcv || ""
     }));
     const ws = XLSX.utils.json_to_sheet(data);
-    ws["!cols"] = [14, 11, 14, 40, 26, 40, 18, 18, 26, 8, 8, 7, 22, 15, 13, 18, 30].map(w => ({ wch: w }));
+    ws["!cols"] = [14, 11, 14, 40, 26, 40, 18, 18, 26, 8, 8, 7, 22, 15, 13, 18, 30, 20, 20].map(w => ({ wch: w }));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Nhat_Ky");
     XLSX.writeFile(wb, `So_Nhat_Ky_${S.donVi.maDonVi}_${$("fDate").value || S.month}.xlsx`);
   }).catch(showErr);
@@ -2390,6 +2475,221 @@ function exportQT() {
     numFmt(ws);
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Mau 01");
     XLSX.writeFile(wb, `BM01_${S.donVi.maDonVi}_T${thang}.${nam}.xlsx`);
+  }).catch(showErr);
+}
+
+// ---------------------------------------------------------------- v12: PHỤ CẤP TRÁCH NHIỆM NỘI BỘ (CV 440/PCPT-TCNS+KHVT+TCKT)
+// Bảng lấy trực tiếp từ phiếu ĐÃ DUYỆT của tháng: Chỉ huy trực tiếp + Người giám sát an toàn + Người lãnh đạo công việc.
+// Mỗi người, mỗi ngày: đếm số lượt (1 phiếu giữ 2 vai trò = 2 lượt). Ngày có 1 lượt hưởng mức 1, từ 2 lượt hưởng mức 2.
+const PC_DEF = { muc1: 10000, muc2: 20000, ky: {}, cv: "(Theo công văn số 440/PCPT-TCNS+KHVT+TCKT ngày 21 tháng 07 năm 2025)" };
+const pcCfg = () => Object.assign({}, PC_DEF, S.pc || {}, { ky: Object.assign({}, (S.pc && S.pc.ky) || {}) });
+const pcStaff = () => S.nhanSu.filter(n => n.trangThai !== "Nghi_Viec");
+function pcCanon(n) { const k = normName(n); if (!k) return ""; const h = S.nhanSu.find(x => normName(x.hoTen) === k); return h ? h.hoTen : String(n).replace(/\s+/g, " ").trim(); }
+const pcInStaff = n => { const k = normName(n); return !k || pcStaff().some(x => normName(x.hoTen) === k); };
+function pcTasks() {
+  return S.tasks.filter(t => isDuyet(t) && String(t.ngay).startsWith(S.month))
+    .sort((a, b) => (a.ngay + a.gioBatDau + a.id).localeCompare(b.ngay + b.gioBatDau + b.id));
+}
+const pcVal = (t, f) => { const e = S.pcEdits.get(t.id); return e && f in e ? e[f] : (t[f] || ""); };
+function calcPC() {
+  const c = pcCfg(), list = pcTasks(), [y, m] = S.month.split("-").map(Number), nd = new Date(y, m, 0).getDate();
+  const P = new Map();
+  list.forEach(t => {
+    const day = Number(String(t.ngay).slice(8, 10));
+    [t.nguoiChiHuy, t.gsat, t.ldcv].forEach(n => {
+      n = pcCanon(n); if (!n) return;
+      if (!P.has(n)) P.set(n, { name: n, d: Array(nd + 1).fill(0) });
+      P.get(n).d[day]++;
+    });
+  });
+  const order = new Map(S.nhanSu.map((x, i) => [x.hoTen, i]));
+  const rows = [...P.values()].map(p => {
+    let tong = 0, n1 = 0, n2 = 0;
+    for (let i = 1; i <= nd; i++) { tong += p.d[i]; if (p.d[i] === 1) n1++; else if (p.d[i] > 1) n2++; }
+    const ns = S.nhanSu.find(x => x.hoTen === p.name);
+    return Object.assign(p, { tong, n1, n2, tien: n1 * c.muc1 + n2 * c.muc2, chucDanh: ns ? ns.chucDanh || "" : "", ngoai: !ns });
+  }).sort((a, b) => ((order.has(a.name) ? order.get(a.name) : 1e6) - (order.has(b.name) ? order.get(b.name) : 1e6)) || a.name.localeCompare(b.name, "vi"));
+  rows.forEach((r, i) => r.tt = i + 1);
+  const sum = rows.reduce((s, r) => ({ tong: s.tong + r.tong, n1: s.n1 + r.n1, n2: s.n2 + r.n2, tien: s.tien + r.tien }), { tong: 0, n1: 0, n2: 0, tien: 0 });
+  return { list, rows, sum, nd, c };
+}
+function renderPC() {
+  const { list, rows, sum, nd, c } = calcPC();
+  $("pcMonth").textContent = my(S.month); $("pcM1").textContent = nf(c.muc1); $("pcM2").textContent = nf(c.muc2); $("pcCV").textContent = c.cv;
+  document.querySelectorAll(".pcM1t").forEach(x => x.textContent = nf(c.muc1)); document.querySelectorAll(".pcM2t").forEach(x => x.textContent = nf(c.muc2));
+  ["btnPCx", "btnPCp1", "btnPCp2"].forEach(id => { $(id).disabled = !list.length; $(id).title = list.length ? "" : "Tháng này chưa có phiếu đã duyệt"; });
+  if (S.perms.pcMuc && ![$("pcMuc1"), $("pcMuc2")].includes(document.activeElement)) { $("pcMuc1").value = c.muc1; $("pcMuc2").value = c.muc2; }
+  const canEdit = !!S.perms.pcSua;
+  [$("pcKyLap"), $("pcKyTruong")].forEach(x => { x.readOnly = !canEdit; });
+  if (document.activeElement !== $("pcKyLap")) $("pcKyLap").value = c.ky.lap || "";
+  if (document.activeElement !== $("pcKyTruong")) $("pcKyTruong").value = c.ky.truong || "";
+  const pending = S.tasks.filter(t => !isDuyet(t) && String(t.ngay).startsWith(S.month)).length;
+  const thieu = list.filter(t => !t.gsat && !t.ldcv).length, ngoai = rows.filter(r => r.ngoai).length;
+  const w = [];
+  if (pending) w.push(`Còn <b>${pending}</b> phiếu trong tháng chưa duyệt nên <b>chưa tính</b> vào bảng.`);
+  if (thieu) w.push(`<b>${thieu}</b> phiếu đã duyệt chưa có cả người giám sát an toàn lẫn người lãnh đạo công việc.`);
+  if (ngoai) w.push(`<b>${ngoai}</b> người được tính không có trong danh sách nhân sự của đơn vị (đánh dấu "ngoài danh sách").`);
+  $("pcWarn").innerHTML = w.length ? `<div class="alert alert-warning py-2 small mb-2">${w.join("<br>")}</div>` : "";
+  $("pcStats").innerHTML = `
+    <div class="bp-stat ink"><div class="lbl">Phiếu đã duyệt</div><div class="val">${nf(list.length)}</div><div class="note">trong tháng ${my(S.month)}</div></div>
+    <div class="bp-stat"><div class="lbl">Người được hưởng</div><div class="val">${nf(rows.length)}</div><div class="note">${nf(sum.tong)} lượt tham gia</div></div>
+    <div class="bp-stat sage"><div class="lbl">Ngày công</div><div class="val">${nf(sum.n1 + sum.n2)}</div><div class="note">${nf(sum.n1)} ngày mức 1 · ${nf(sum.n2)} ngày mức 2</div></div>
+    <div class="bp-stat sage"><div class="lbl">Tổng tiền</div><div class="val">${nf(sum.tien)}<span class="u">đ</span></div><div class="note">theo Biểu mẫu 01</div></div>`;
+  $("dlPcNames").innerHTML = pcStaff().map(n => `<option value="${esc(n.hoTen)}">${esc(n.chucDanh || n.toDoi || "")}</option>`).join("");
+  renderPCList();
+  // Bảng thống kê theo ngày
+  const days = Array.from({ length: nd }, (_, i) => i + 1);
+  $("pcMatrix").innerHTML = rows.length ? `<thead class="table-light"><tr><th>STT</th><th class="text-start" style="min-width:160px">Họ và tên</th>${days.map(d => `<th>${d}</th>`).join("")}<th>Tổng lượt</th><th>Ngày 1 lượt</th><th>Ngày ≥2 lượt</th><th>Thành tiền</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td>${r.tt}</td><td class="text-start fw-semibold text-nowrap">${esc(r.name)}${r.ngoai ? ' <span class="badge text-bg-secondary">ngoài danh sách</span>' : ""}</td>${days.map(d => `<td class="${r.d[d] > 1 ? "table-warning fw-bold" : ""}">${r.d[d] || ""}</td>`).join("")}<td class="fw-semibold">${r.tong}</td><td>${r.n1}</td><td>${r.n2}</td><td class="text-end fw-semibold">${nf(r.tien)}</td></tr>`).join("")}
+    <tr class="table-secondary fw-bold"><td colspan="${nd + 2}">TỔNG CỘNG</td><td>${nf(sum.tong)}</td><td>${nf(sum.n1)}</td><td>${nf(sum.n2)}</td><td class="text-end">${nf(sum.tien)}</td></tr></tbody>`
+    : `<tbody><tr><td class="text-secondary py-4">Chưa có phiếu nào được duyệt trong tháng ${my(S.month)}.</td></tr></tbody>`;
+  // Biểu mẫu 01
+  $("tbPC01").innerHTML = rows.length ? rows.map(r => `<tr><td>${r.tt}</td><td class="text-start fw-semibold">${esc(r.name)}</td><td>${r.n1}</td><td>${r.n2}</td><td class="text-end fw-semibold">${nf(r.tien)}</td></tr>`).join("") +
+    `<tr class="table-secondary fw-bold"><td colspan="2">TỔNG CỘNG</td><td>${nf(sum.n1)}</td><td>${nf(sum.n2)}</td><td class="text-end">${nf(sum.tien)}</td></tr><tr><td colspan="5" class="text-start fst-italic">Bằng chữ: ${esc(docSo(sum.tien))}</td></tr>`
+    : `<tr><td colspan="5" class="text-secondary py-4">Chưa có dữ liệu.</td></tr>`;
+}
+function renderPCList() {
+  const canEdit = !!S.perms.pcSua, q = normName($("pcQ").value);
+  const all = pcTasks();
+  const list = q ? all.filter(t => [t.id, t.nguoiChiHuy, pcVal(t, "gsat"), pcVal(t, "ldcv")].some(x => normName(x).includes(q))) : all;
+  const cell = (t, f) => {
+    const v = pcVal(t, f), ed = S.pcEdits.has(t.id) && f in S.pcEdits.get(t.id) && S.pcEdits.get(t.id)[f] !== (t[f] || "");
+    if (!canEdit) return esc(v) || '<span class="text-secondary">—</span>';
+    return `<input class="form-control form-control-sm pc-in ${ed ? "border-warning bg-warning-subtle" : ""} ${pcInStaff(v) ? "" : "is-invalid"}" list="dlPcNames" data-id="${esc(t.id)}" data-f="${f}" value="${esc(v)}" placeholder="— trống —" aria-label="${f === "gsat" ? "Người giám sát an toàn" : "Người lãnh đạo công việc"} phiếu ${esc(t.id)}">`;
+  };
+  $("tbPC").innerHTML = list.length ? list.map((t, i) => `<tr><td class="text-center">${i + 1}</td>
+      <td class="text-nowrap"><a href="#" class="fw-bold" data-act="openTask" data-id="${esc(t.id)}" title="Mở phiếu gốc">${esc(t.id)}</a></td>
+      <td class="text-nowrap">${dmy(t.ngay)}</td><td class="fw-semibold">${esc(t.nguoiChiHuy)}</td>
+      <td>${cell(t, "gsat")}</td><td>${cell(t, "ldcv")}</td>
+      <td class="small">${t.pcChinh ? `<span class="badge text-bg-warning text-wrap" title="Tổng hợp đã chỉnh trên bảng phụ cấp">Đã chỉnh: ${esc(t.pcChinh)}</span>` : ""}</td></tr>`).join("")
+    : `<tr><td colspan="7" class="text-center text-secondary py-4">${q ? "Không có phiếu phù hợp." : "Chưa có phiếu nào được duyệt trong tháng " + my(S.month) + "."}</td></tr>`;
+  updPcSaveBar();
+}
+const pcSearch = debounce(() => renderPCList(), 250);
+function pcOnInput(el) {
+  const t = S.tasks.find(x => x.id === el.dataset.id); if (!t) return;
+  const f = el.dataset.f, e = Object.assign({}, S.pcEdits.get(t.id) || {});
+  e[f] = el.value.replace(/\s+/g, " ").trim();
+  const same = ["gsat", "ldcv"].every(k => !(k in e) || e[k] === (t[k] || ""));
+  if (same) S.pcEdits.delete(t.id); else S.pcEdits.set(t.id, e);
+  el.classList.toggle("is-invalid", !pcInStaff(e[f]));
+  const ed = f in e && e[f] !== (t[f] || "");
+  el.classList.toggle("border-warning", ed); el.classList.toggle("bg-warning-subtle", ed);
+  updPcSaveBar();
+}
+function updPcSaveBar() {
+  const n = S.pcEdits.size;
+  $("pcSaveBar").classList.toggle("d-none", !n || !S.perms.pcSua);
+  $("pcEditCount").textContent = n;
+}
+function savePc(btn) {
+  const edits = [], bad = [];
+  S.pcEdits.forEach((e, id) => {
+    const t = S.tasks.find(x => x.id === id); if (!t) return;
+    const g = "gsat" in e ? e.gsat : (t.gsat || ""), l = "ldcv" in e ? e.ldcv : (t.ldcv || "");
+    if (!pcInStaff(g) || !pcInStaff(l)) bad.push(id);
+    edits.push({ id, gsat: pcCanon(g), ldcv: pcCanon(l) });
+  });
+  if (!edits.length) return;
+  if (bad.length) return toast(`Phiếu ${bad.slice(0, 3).join(", ")}${bad.length > 3 ? "…" : ""}: tên không có trong danh sách nhân sự. Chọn tên trong danh sách gợi ý hoặc để trống.`, "warning");
+  confirmBox(`Lưu thay đổi người giám sát an toàn / lãnh đạo công việc cho ${edits.length} phiếu? Phiếu gốc trong sổ nhật ký cũng được cập nhật.`, { title: "Phụ cấp trách nhiệm nội bộ", ok: "Lưu" }).then(ok => {
+    if (!ok) return;
+    call("apiPcSua", [S.token, edits], { btn, text: "Đang lưu...", key: "PCSUA" }).then(res => {
+      applyPatches(res.patches); S.pcEdits.clear(); persist(); renderView();
+      const f = (res.failed || []).length, dx = res.daXuat;
+      toast(`Đã lưu ${(res.patches || []).length} phiếu` + (f ? ` · ${f} phiếu không lưu được (${esc(res.failed[0].reason)})` : "") +
+        (dx ? ` · Lưu ý: bảng phụ cấp tháng này đã ${dx.kind === "excel" ? "xuất Excel" : "in"} lúc ${dx.thoi}, cần ${dx.kind === "excel" ? "xuất" : "in"} lại.` : ""), (f || dx) ? "warning" : "success");
+    }).catch(showErr);
+  });
+}
+function savePcMuc(btn) {
+  const a = Number($("pcMuc1").value), b = Number($("pcMuc2").value);
+  if (!($("pcMuc1").value !== "" && a >= 0) || !($("pcMuc2").value !== "" && b >= 0)) return toast("Mức phụ cấp không hợp lệ", "warning");
+  confirmBox(`Đặt mức phụ cấp chung toàn công ty: ngày 1 lượt ${nf(a)} đ, ngày từ 2 lượt ${nf(b)} đ?`, { ok: "Lưu mức" }).then(ok => {
+    if (!ok) return;
+    call("apiPcMucSet", [S.token, a, b], { btn, text: "Đang lưu...", key: "PCMUC" }).then(res => { S.pc = res.pc; persist(); renderPC(); toast("Đã lưu mức phụ cấp"); }).catch(showErr);
+  });
+}
+function savePcKy(btn) {
+  const ky = { lap: $("pcKyLap").value.trim(), truong: $("pcKyTruong").value.trim() };
+  call("apiPcKySet", [S.token, ky], { btn, text: "Đang lưu...", key: "PCKY" }).then(res => { S.pc = res.pc; persist(); renderPC(); toast("Đã lưu tên người ký"); }).catch(showErr);
+}
+/** Ghi nhật ký tại máy chủ trước khi In / xuất Excel bảng phụ cấp. Tên ký lấy theo ô đang nhập (kể cả chưa lưu). */
+function gatePc(kind, btn, fn) {
+  call("apiPcIn", [S.token, S.month, kind], { btn, text: "Đang xử lý...", key: "PCG" }).then(() => fn()).catch(showErr);
+}
+const pcKyNow = () => ({ lap: $("pcKyLap").value.trim(), truong: $("pcKyTruong").value.trim() });
+function pcHead(bieu, title) {
+  const [nam, thang] = S.month.split("-"), c = pcCfg();
+  return `<div class="r b">${bieu}</div>
+    <div class="b"><div>${COMPANY}</div><div style="text-decoration:underline">${esc(String(S.donVi.tenDonVi || "").toUpperCase())}</div></div>
+    <div class="c" style="margin:10px 0"><div class="b" style="font-size:13pt">${title}</div><div class="b">THÁNG ${thang} NĂM ${nam}</div><div class="i" ${ce}>${esc(c.cv)}</div></div>`;
+}
+function pcSign() {
+  const k = pcKyNow(), nam = S.month.slice(0, 4);
+  return `<div class="r i" style="margin-top:10px" ${ce}>..............., ngày ...... tháng ...... năm ${nam}</div>
+    <div class="sign" style="grid-template-columns:1fr 1fr"><div><div ${ce}>NGƯỜI LẬP BIỂU</div><div class="i" style="font-weight:normal">(Ký, ghi rõ họ tên)</div><div class="sp"></div><div ${ce}>${esc(k.lap)}</div></div>
+      <div><div ${ce}>TRƯỞNG ĐƠN VỊ</div><div class="i" style="font-weight:normal">(Ký, ghi rõ họ tên)</div><div class="sp"></div><div ${ce}>${esc(k.truong)}</div></div></div>`;
+}
+function printPC01() {
+  const { rows, sum, c } = calcPC();
+  const html = `<div class="print-doc">${pcHead("BIỂU MẪU 01", "BẢNG THANH TOÁN PHỤ CẤP TRÁCH NHIỆM NỘI BỘ")}
+    <table class="grid"><thead><tr><th>STT</th><th>Họ và tên</th><th>Ngày công thực tế tham gia<br>(Mức hưởng ${nf(c.muc1)}đ)</th><th>Ngày công thực tế tham gia<br>(Mức hưởng ${nf(c.muc2)}đ)</th><th>Thành tiền (đ)</th><th>Ký xác nhận</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td class="c">${r.tt}</td><td class="b" ${ce}>${esc(r.name)}</td><td class="c" ${ce}>${r.n1}</td><td class="c" ${ce}>${r.n2}</td><td class="r" ${ce}>${nf(r.tien)}</td><td></td></tr>`).join("")}
+      <tr class="b"><td></td><td class="c">TỔNG CỘNG</td><td class="c">${nf(sum.n1)}</td><td class="c">${nf(sum.n2)}</td><td class="r">${nf(sum.tien)}</td><td></td></tr></tbody></table>
+    <div class="i b" style="margin-top:8px">(Bằng chữ: ${esc(docSo(sum.tien))})</div>${pcSign()}</div>`;
+  openPrint("Phụ cấp TNNB — Biểu mẫu 01 — tháng " + my(S.month), html);
+}
+function printPC02() {
+  const { list, rows, sum, nd } = calcPC(), days = Array.from({ length: nd }, (_, i) => i + 1);
+  const html = `<div class="print-doc">${pcHead("BIỂU MẪU 02", "BẢNG THỐNG KÊ THEO DÕI THAM GIA QUẢN LÝ CÔNG VIỆC TRỰC TIẾP")}
+    <table class="grid"><thead><tr><th rowspan="2">STT</th><th rowspan="2">Số phiếu</th><th rowspan="2">Ngày</th><th colspan="3">Họ và tên người tham gia chức danh</th><th rowspan="2">Ghi chú</th></tr>
+      <tr><th>Người chỉ huy trực tiếp ĐV công tác</th><th>Người giám sát an toàn</th><th>Người lãnh đạo công việc</th></tr></thead>
+    <tbody>${list.map((t, i) => `<tr><td class="c">${i + 1}</td><td ${ce}>${esc(t.id)}</td><td class="c">${dmy(t.ngay)}</td><td ${ce}>${esc(t.nguoiChiHuy)}</td><td ${ce}>${esc(t.gsat || "")}</td><td ${ce}>${esc(t.ldcv || "")}</td><td ${ce}></td></tr>`).join("")}</tbody></table>
+    <div style="page-break-before:always"></div>
+    <div class="b c" style="margin:8px 0">THỐNG KÊ SỐ LƯỢT THAM GIA THEO NGÀY — THÁNG ${my(S.month)}</div>
+    <table class="grid" style="font-size:7.5pt"><thead><tr><th>STT</th><th>Họ và tên</th>${days.map(d => `<th>${d}</th>`).join("")}<th>Tổng</th><th>Ngày 1 lượt</th><th>Ngày ≥2 lượt</th><th>Thành tiền</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td class="c">${r.tt}</td><td class="b">${esc(r.name)}</td>${days.map(d => `<td class="c">${r.d[d] || ""}</td>`).join("")}<td class="c">${r.tong}</td><td class="c">${r.n1}</td><td class="c">${r.n2}</td><td class="r">${nf(r.tien)}</td></tr>`).join("")}
+      <tr class="b"><td></td><td class="c">TỔNG CỘNG</td>${days.map(() => "<td></td>").join("")}<td class="c">${nf(sum.tong)}</td><td class="c">${nf(sum.n1)}</td><td class="c">${nf(sum.n2)}</td><td class="r">${nf(sum.tien)}</td></tr></tbody></table>
+    ${pcSign()}</div>`;
+  openPrint("Phụ cấp TNNB — Biểu mẫu 02 — tháng " + my(S.month), html);
+}
+function exportPC() {
+  const { list, rows, sum, nd, c } = calcPC(), [nam, thang] = S.month.split("-"), k = pcKyNow();
+  const days = Array.from({ length: nd }, (_, i) => i + 1), dv = String(S.donVi.tenDonVi || "").toUpperCase();
+  loadScript(LIB_XLSX).then(() => {
+    const M = (r1, c1, r2, c2) => ({ s: { r: r1, c: c1 }, e: { r: r2, c: c2 } });
+    const head = (bieu, title, w) => { const E = n => Array(n).fill(""); return [[...E(w - 1), bieu], [COMPANY, ...E(w - 1)], [dv, ...E(w - 1)], E(w), [title, ...E(w - 1)], [`THÁNG ${thang} NĂM ${nam}`, ...E(w - 1)], [c.cv, ...E(w - 1)], E(w)]; };
+    const sign = w => { const E = n => Array(n).fill(""); return [E(w), [...E(Math.max(0, w - 3)), `..............., ngày ...... tháng ...... năm ${nam}`, "", ""].slice(0, w), ["NGƯỜI LẬP BIỂU", ...E(Math.max(0, w - 3)), "TRƯỞNG ĐƠN VỊ", ""].slice(0, w), ["(Ký, ghi rõ họ tên)", ...E(Math.max(0, w - 3)), "(Ký, ghi rõ họ tên)", ""].slice(0, w), E(w), E(w), [k.lap, ...E(Math.max(0, w - 3)), k.truong, ""].slice(0, w)]; };
+    // Biểu mẫu 01
+    const a1 = head("BIỂU MẪU 01", "BẢNG THANH TOÁN PHỤ CẤP TRÁCH NHIỆM NỘI BỘ", 6);
+    a1.push(["STT", "Họ và tên", `Ngày công thực tế tham gia (Mức hưởng ${nf(c.muc1)}đ)`, `Ngày công thực tế tham gia (Mức hưởng ${nf(c.muc2)}đ)`, "Thành tiền (đ)", "Ký xác nhận"]);
+    rows.forEach(r => a1.push([r.tt, r.name, r.n1, r.n2, r.tien, ""]));
+    a1.push(["", "TỔNG CỘNG", sum.n1, sum.n2, sum.tien, ""], ["", `(Bằng chữ: ${docSo(sum.tien)})`, "", "", "", ""], ...sign(6));
+    const w1 = XLSX.utils.aoa_to_sheet(a1);
+    w1["!merges"] = [1, 2, 4, 5, 6].map(r => M(r, 0, r, 5));
+    w1["!cols"] = [6, 28, 22, 22, 16, 16].map(x => ({ wch: x })); numFmt(w1);
+    // Biểu mẫu 02 — danh sách phiếu
+    const a2 = head("BIỂU MẪU 02", "BẢNG THỐNG KÊ THEO DÕI THAM GIA QUẢN LÝ CÔNG VIỆC TRỰC TIẾP", 7);
+    a2.push(["STT", "Số phiếu", "Ngày", "Họ và tên người tham gia chức danh", "", "", "Ghi chú"], ["", "", "", "Người chỉ huy trực tiếp ĐV công tác", "Người giám sát an toàn", "Người lãnh đạo công việc", ""]);
+    list.forEach((t, i) => a2.push([i + 1, t.id, dmy(t.ngay), t.nguoiChiHuy, t.gsat || "", t.ldcv || "", ""]));
+    a2.push(...sign(7));
+    const w2 = XLSX.utils.aoa_to_sheet(a2);
+    w2["!merges"] = [1, 2, 4, 5, 6].map(r => M(r, 0, r, 6)).concat([M(8, 0, 9, 0), M(8, 1, 9, 1), M(8, 2, 9, 2), M(8, 3, 8, 5), M(8, 6, 9, 6)]);
+    w2["!cols"] = [6, 22, 12, 26, 26, 26, 14].map(x => ({ wch: x }));
+    // Biểu mẫu 02 — thống kê theo ngày
+    const W = nd + 6, a3 = head("BIỂU MẪU 02", "THỐNG KÊ SỐ LƯỢT THAM GIA THEO NGÀY", W);
+    a3.push(["STT", "Họ và tên", ...days, "Tổng lượt", "Số ngày 1 lượt", "Số ngày từ 2 lượt", "Thành tiền (đ)"]);
+    rows.forEach(r => a3.push([r.tt, r.name, ...days.map(d => r.d[d] || ""), r.tong, r.n1, r.n2, r.tien]));
+    a3.push(["", "TỔNG CỘNG", ...days.map(() => ""), sum.tong, sum.n1, sum.n2, sum.tien]);
+    const w3 = XLSX.utils.aoa_to_sheet(a3);
+    w3["!merges"] = [1, 2, 4, 5, 6].map(r => M(r, 0, r, W - 1));
+    w3["!cols"] = [5, 26, ...days.map(() => 4), 9, 10, 10, 14].map(x => ({ wch: x })); numFmt(w3);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, w1, "Bieu 01");
+    XLSX.utils.book_append_sheet(wb, w2, "Bieu 02 - Phieu");
+    XLSX.utils.book_append_sheet(wb, w3, "Bieu 02 - Thong ke");
+    XLSX.writeFile(wb, `PC_TNNB_${S.donVi.maDonVi}_T${thang}.${nam}.xlsx`);
   }).catch(showErr);
 }
 
@@ -2547,6 +2847,8 @@ const ACTIONS = {
   fToday: () => { $("fDate").value = todayStr(); renderNK(); },
   fClear: () => { $("fDate").value = ""; $("fStatus").value = "ALL"; $("fQ").value = ""; $("fToDoi").value = "ALL"; renderNK(); },
   nkMore: () => { S.nkLimit += 150; renderNK(); },
+  exportPC: (id, btn) => gatePc("excel", btn, exportPC), printPC01: (id, btn) => gatePc("in", btn, printPC01), printPC02: (id, btn) => gatePc("in", btn, printPC02),
+  savePc: (id, btn) => savePc(btn), cancelPc: () => { S.pcEdits.clear(); renderPC(); }, savePcMuc: (id, btn) => savePcMuc(btn), savePcKy: (id, btn) => savePcKy(btn),
   exportNK: () => exportNK(), printNK: () => printNK(), exportQT: (id, btn) => gateBm("excel", btn, exportQT), printQT: (id, btn) => gateBm("in", btn, printQT),
   tlMo: (id, btn) => tlMoKm(btn), thKm: (id, btn) => thSuaKm(btn), doPrint: () => doPrint(),
   addUser: () => openUser(null), editUser: id => openUser(id), resetPin: (id, btn) => resetPin(id, btn), toggleUser: (id, btn) => toggleUser(id, btn),
@@ -2568,7 +2870,7 @@ function shiftMonth(d) {
   const dt = new Date(y, m - 1 + d, 1);
   const v = `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}`;
   if (v > curMonth()) return toast("Chưa có dữ liệu tháng sau", "secondary");
-  $("inpMonth").value = v; S.month = v; updMonthLabel(); updPageHead(); S.selected.clear(); S.selTo.clear(); $("fDate").value = ""; refresh(false);
+  $("inpMonth").value = v; S.month = v; updMonthLabel(); updPageHead(); S.selected.clear(); S.selTo.clear(); S.pcEdits.clear(); $("fDate").value = ""; refresh(false);
 }
 
 function bindEvents() {
@@ -2582,13 +2884,18 @@ function bindEvents() {
     const fn = ACTIONS[a.dataset.act];
     if (fn) { e.preventDefault(); fn(a.dataset.id, a); }
   });
+  document.addEventListener("input", e => {   // v12: sửa người giám sát / lãnh đạo công việc trên bảng phụ cấp; tìm kiếm
+    const t = e.target;
+    if (t.matches(".pc-in")) pcOnInput(t);
+    else if (t.id === "pcQ") pcSearch();
+  });
   document.addEventListener("change", e => {
     const t = e.target;
     if (t.matches(".chk-sel")) { t.checked ? S.selected.add(t.value) : S.selected.delete(t.value); document.querySelectorAll(`.chk-sel[value="${CSS.escape(t.value)}"]`).forEach(x => x.checked = t.checked); updateBulk(); }
     else if (t.matches(".chk-to")) { t.checked ? S.selTo.add(t.value) : S.selTo.delete(t.value); document.querySelectorAll(`.chk-to[value="${CSS.escape(t.value)}"]`).forEach(x => x.checked = t.checked); updateBulkTo(); }
     else if (t.id === "chkAllTo") { const open = nkFiltered().filter(canDoiTo); if (t.checked) open.forEach(x => S.selTo.add(x.id)); else S.selTo.clear(); renderNK(); }
     else if (t.id === "bulkToSel") { updateBulkTo(); }
-    else if (t.id === "chkAllReady") { const ready = nkFiltered().filter(isReady); if (t.checked) ready.forEach(x => S.selected.add(x.id)); else S.selected.clear(); S.selTo.clear(); renderNK(); }
+    else if (t.id === "chkAllReady") { const ready = nkFiltered().filter(isReady); if (t.checked) ready.forEach(x => S.selected.add(x.id)); else S.selected.clear(); S.selTo.clear(); S.pcEdits.clear(); renderNK(); }
     else if (t.matches(".ecp-chk")) { S.ecp[Number(t.dataset.i)]._on = t.checked; t.closest("tr").classList.toggle("text-decoration-line-through", !t.checked); t.closest("tr").classList.toggle("text-secondary", !t.checked); const rr = S.ecp[Number(t.dataset.i)]; t.closest("tr").classList.toggle("table-warning", rr._on && ecpCanPickTo() && !rr.toDoi); updateEcpInfo(); }
     else if (t.id === "ecpAll") { S.ecp.forEach(x => x._on = t.checked); renderEcp(); }
     else if (t.matches(".ecp-to")) { const r = S.ecp[Number(t.dataset.i)]; r.toDoi = t.value; t.closest("tr").classList.toggle("table-warning", r._on && !r.toDoi); updateEcpInfo(); }
@@ -2597,7 +2904,7 @@ function bindEvents() {
   $("inpMonth").addEventListener("change", e => {
     const v = e.target.value;
     if (!/^\d{4}-\d{2}$/.test(v) || v === S.month) return;
-    S.month = v; e.target.classList.remove("show"); updMonthLabel(); updPageHead(); S.selected.clear(); S.selTo.clear(); $("fDate").value = ""; refresh(false);
+    S.month = v; e.target.classList.remove("show"); updMonthLabel(); updPageHead(); S.selected.clear(); S.selTo.clear(); S.pcEdits.clear(); $("fDate").value = ""; refresh(false);
   });
   ["fDate", "fToDoi", "fStatus"].forEach(id => $(id).addEventListener("change", () => { S.nkLimit = 150; renderNK(); }));
   $("fQ").addEventListener("input", debounce(() => { S.nkLimit = 150; renderNK(); }, 250));
