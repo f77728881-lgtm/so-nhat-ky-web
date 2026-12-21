@@ -723,9 +723,9 @@
     <!-- Tiêu đề trang (máy tính) -->
     <div class="bp-pagehead">
       <div><div class="bp-crumb" id="phCrumb"></div><h2 class="bp-pagetitle" id="phTitle"></h2></div>
-      <div class="bp-head-actions" data-perm="giaoViec">
-        <button class="btn btn-light" data-act="importEcp"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import ECP</button>
-        <button class="btn btn-primary" data-act="newTask">Giao việc mới</button>
+      <div class="bp-head-actions">
+        <button class="btn btn-light" data-act="importEcp" data-perm="importEcp"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import ECP</button>
+        <button class="btn btn-primary" data-act="newTask" data-perm="giaoViec">Giao việc mới</button>
       </div>
     </div>
     <!-- Thanh tab (máy tính bảng) -->
@@ -734,7 +734,7 @@
       <li class="nav-item"><button class="nav-link" data-view="nhatky"><i class="bi bi-journal-text me-1"></i>Sổ nhật ký</button></li>
       <li class="nav-item" data-perm="quyetToan"><button class="nav-link" data-view="quyettoan"><i class="bi bi-cash-coin me-1"></i>Quyết toán</button></li>
       <li class="nav-item" data-perm="nhanSu"><button class="nav-link" data-view="nhansu"><i class="bi bi-people me-1"></i>Nhân sự & Cấu hình</button></li>
-      <li class="nav-item ms-auto" data-perm="giaoViec"><button class="btn btn-outline-primary fw-semibold" data-act="importEcp"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import ECP</button></li>
+      <li class="nav-item ms-auto" data-perm="importEcp"><button class="btn btn-outline-primary fw-semibold" data-act="importEcp"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import ECP</button></li>
       <li class="nav-item" data-perm="giaoViec"><button class="btn btn-success fw-bold" data-act="newTask"><i class="bi bi-plus-circle me-1"></i>Giao việc mới</button></li>
     </ul>
 
@@ -779,9 +779,9 @@
           <div class="display-6 text-secondary mb-2"><i class="bi bi-inbox"></i></div>
           <div class="fw-semibold">Chưa có phiếu công tác nào trong kỳ này</div>
           <div class="small text-secondary mb-3">Biểu đồ và số liệu sẽ hiện khi có phiếu được giao.</div>
-          <div class="d-flex gap-2 justify-content-center flex-wrap" data-perm="giaoViec">
-            <button class="btn btn-success fw-bold" data-act="newTask"><i class="bi bi-plus-circle me-1"></i>Giao việc mới</button>
-            <button class="btn btn-outline-primary" data-act="importEcp"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import từ ECP</button>
+          <div class="d-flex gap-2 justify-content-center flex-wrap">
+            <button class="btn btn-success fw-bold" data-act="newTask" data-perm="giaoViec"><i class="bi bi-plus-circle me-1"></i>Giao việc mới</button>
+            <button class="btn btn-outline-primary" data-act="importEcp" data-perm="importEcp"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import từ ECP</button>
           </div>
         </div>
       </div>
@@ -814,7 +814,7 @@
               <button class="btn btn-sm btn-light border" data-act="fClear" title="Xóa bộ lọc"><i class="bi bi-x-circle"></i></button>
               <button class="btn btn-sm btn-success" data-act="exportNK"><i class="bi bi-file-earmark-excel"></i> Excel</button>
               <button class="btn btn-sm btn-dark" data-act="printNK"><i class="bi bi-printer"></i> In A4</button>
-              <button class="btn btn-sm btn-outline-primary d-md-none" data-act="importEcp" data-perm="giaoViec"><i class="bi bi-file-earmark-arrow-up"></i> ECP</button>
+              <button class="btn btn-sm btn-outline-primary d-md-none" data-act="importEcp" data-perm="importEcp"><i class="bi bi-file-earmark-arrow-up"></i> ECP</button>
             </div>
           </div>
         </div>
@@ -826,6 +826,14 @@
           <label class="form-check-label small fw-semibold" for="chkAllReady">Chọn tất cả phiếu đủ điều kiện (<span id="readyCount">0</span>)</label>
         </div>
         <button class="btn btn-sm btn-success ms-auto fw-bold" data-act="bulkApprove" id="btnBulkApprove" disabled><i class="bi bi-check2-all me-1"></i>Duyệt <span id="selCount">0</span> phiếu</button>
+      </div>
+      <div id="bulkToBar" class="alert alert-info py-2 px-3 d-flex flex-wrap align-items-center gap-2 shadow-sm d-none">
+        <div class="form-check mb-0">
+          <input class="form-check-input" type="checkbox" id="chkAllTo">
+          <label class="form-check-label small fw-semibold" for="chkAllTo">Chọn tất cả phiếu chưa duyệt đang lọc (<span id="toCount">0</span>)</label>
+        </div>
+        <select id="bulkToSel" class="form-select form-select-sm w-auto ms-auto" aria-label="Tổ mới"></select>
+        <button class="btn btn-sm btn-primary fw-bold" data-act="bulkDoiTo" id="btnBulkTo" disabled><i class="bi bi-arrow-left-right me-1"></i>Đổi tổ <span id="selToCount">0</span> phiếu</button>
       </div>
 
       <div class="small text-secondary mb-1" id="nkSummary"></div>
@@ -1004,12 +1012,12 @@
           </div>
         </div>
         <div id="tkTHKm" class="border rounded p-2 mb-2 d-none">
-          <div class="fw-semibold small mb-1"><i class="bi bi-pencil-square me-1"></i>Tổng hợp: chỉnh số Km của phiếu này (Tiền lương đã mở quyền)</div>
+          <div class="fw-semibold small mb-1"><i class="bi bi-pencil-square me-1"></i>Tổng hợp: chỉnh số Km của phiếu đã duyệt</div>
           <div class="row g-2">
             <div class="col-4"><input id="thKm" type="number" min="0" max="1000" step="0.1" class="form-control" placeholder="Km mới"></div>
             <div class="col-8"><input id="thLyDo" type="text" maxlength="300" class="form-control" placeholder="Lý do chỉnh (bắt buộc, 5–300 ký tự)"></div>
             <div class="col-12"><button class="btn btn-warning fw-bold" data-act="thKm"><i class="bi bi-check2 me-1"></i>Lưu Km</button>
-              <div class="form-text">Sau khi lưu, quyền chỉnh Km của phiếu này tự đóng lại.</div></div>
+              <div class="form-text">Mỗi lần chỉnh đều ghi nhật ký (Km cũ, Km mới, người chỉnh, lý do) và hiện dấu "Đã chỉnh Km" trên bảng quyết toán.</div></div>
           </div>
         </div>
         <div id="tkLock" class="alert alert-success py-2 small d-none"><i class="bi bi-lock-fill me-1"></i>Phiếu đã được phê duyệt và khóa. Muốn sửa, Lãnh đạo cần <b>Bỏ duyệt</b> trước.</div>
@@ -1098,10 +1106,16 @@
           <div class="small text-secondary" id="ecpFileName">Hỗ trợ .xlsx, .xls, .csv</div>
         </label>
         <input type="file" id="fileEcp" accept=".xlsx,.xls,.csv" class="d-none">
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-2 d-none" id="ecpToBar">
+          <label class="small fw-semibold mb-0" for="ecpToAll">Đặt tổ cho các dòng đã tích:</label>
+          <select id="ecpToAll" class="form-select form-select-sm w-auto"></select>
+          <button type="button" class="btn btn-sm btn-outline-primary" data-act="ecpApplyTo">Áp dụng</button>
+          <span class="small text-secondary">Hệ thống tự gợi ý tổ theo Chỉ huy trực tiếp; dòng chưa có tổ cần chọn trước khi nạp.</span>
+        </div>
         <div class="table-responsive border rounded">
           <table class="table table-sm mb-0 small align-top">
-            <thead class="table-light"><tr><th style="width:34px"><input type="checkbox" class="form-check-input" id="ecpAll" checked></th><th>Mã phiếu</th><th>Ngày & giờ</th><th>Nội dung & địa điểm</th><th>CHTT</th><th>Biện pháp an toàn</th><th>Ghi chú</th></tr></thead>
-            <tbody id="ecpBody"><tr><td colspan="7" class="text-center text-secondary py-4">Chưa chọn tệp.</td></tr></tbody>
+            <thead class="table-light"><tr><th style="width:34px"><input type="checkbox" class="form-check-input" id="ecpAll" checked></th><th>Mã phiếu</th><th>Ngày & giờ</th><th>Nội dung & địa điểm</th><th>CHTT</th><th style="min-width:170px">Tổ</th><th>Biện pháp an toàn</th><th>Ghi chú</th></tr></thead>
+            <tbody id="ecpBody"><tr><td colspan="8" class="text-center text-secondary py-4">Chưa chọn tệp.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1212,7 +1226,7 @@ const LIB_CHART = "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.mi
 const LIB_XLSX = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
 const KET_QUA = ["Chưa thực hiện", "Đang thực hiện", "Đã hoàn thành", "Tồn tại / Hoãn"];
 const AT_CHIPS = ["Cắt điện, có biện pháp chống đóng điện trở lại", "Kiểm tra không còn điện", "Đặt tiếp địa di động 2 phía", "Treo biển báo, rào chắn khu vực", "Trang bị đủ BHLĐ, dây an toàn", "Có người giám sát an toàn"];
-const APP_VER = "v9-blueprint2 · 12/12/2026 · đợt 10";
+const APP_VER = "v11-blueprint2 · 21/12/2026 · đợt 11";
 const ROLE_LABEL = { tien_luong: "Tiền lương", super: "Quản trị hệ thống", lanh_dao: "Lãnh đạo", tong_hop: "Tổng hợp", to_truong: "Tổ trưởng", chtt: "CHTT / Công nhân" };
 const ROLE_BADGE = { "Lãnh đạo": "text-bg-primary", "Tổng hợp": "text-bg-info", "Tổ trưởng": "text-bg-warning", "CHTT": "text-bg-success" };
 const KEY = SHEET_ID || "MASTER";
@@ -1220,11 +1234,11 @@ const LS = { token: "NK7_TK_" + KEY, phone: "NK7_PHONE_" + KEY, data: "NK7_DATA_
 
 const S = {
   token: null, me: null, perms: {}, donVi: {}, nhanSu: [], tasks: [], month: "", archivedYears: [],
-  view: "dashboard", dashPreset: "month", loadedAt: 0, selected: new Set(), nkLimit: 150,
+  view: "dashboard", dashPreset: "month", loadedAt: 0, selected: new Set(), selTo: new Set(), nkLimit: 150,
   curTask: null, editingId: null, tfMembers: new Set(), editingUser: null, ecp: [], cfgDirty: false, dashInit: false,
   real: null, viewAs: null
 };
-const PERMS_C = { giaoViec: ["lanh_dao", "to_truong"], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"], moQuyenKm: [], suaKm: [] };
+const PERMS_C = { giaoViec: ["lanh_dao", "to_truong"], importEcp: ["lanh_dao", "to_truong", "tong_hop"], doiTo: [], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"], moQuyenKm: [], suaKm: [] };
 function roleKey(vt) {
   const v = String(vt || "").normalize("NFC").toLowerCase();
   if (v.includes("lãnh đạo") || v.includes("giám đốc")) return "lanh_dao";
@@ -1244,6 +1258,8 @@ const curMonth = () => todayStr().slice(0, 7);
 const dmy = s => { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : (s || ""); };
 const my = s => { const p = String(s || "").split("-"); return p.length === 2 ? `${p[1]}/${p[0]}` : s; };
 const normName = s => String(s || "").normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();
+const isQLTH = toDoi => normName(toDoi).indexOf("tổ qlth") === 0;   // v11: tên tổ bắt đầu "Tổ QLTH"
+const normSdt = v => String(v == null ? "" : v).replace(/\D/g, "").replace(/^0+/, "");
 const uid = () => ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12));
 const isDuyet = t => String(t.trangThai).includes("Đã duyệt");
 const isCho = t => String(t.trangThai).includes("Chờ duyệt");
@@ -1451,6 +1467,7 @@ function applyViewAs() {
   S.me = { hoTen: u.hoTen, toDoi: u.toDoi, chucDanh: u.chucDanh, role, maNV: u.maNV, mustChangePin: false };
   const p = {};
   Object.keys(PERMS_C).forEach(k => { p[k] = PERMS_C[k].includes(role); });
+  p.doiTo = role === "tong_hop" || (role === "to_truong" && isQLTH(u.toDoi));   // v11: Tổng hợp + Tổ trưởng tổ QLTH được chọn / đổi tổ
   if (S.donVi.goiTinhNang === "CHI_NHAT_KY") p.quyetToan = false;
   p.superAdmin = false;
   S.perms = p;
@@ -1465,7 +1482,7 @@ function openViewAs() {
   showModal("mdViewAs");
 }
 function setViewAs(u) {
-  S.viewAs = u; S.selected.clear(); S.dashInit = false; S.dashToDoiDefault = u && roleKey(u.vaiTro) === "to_truong" ? u.toDoi : null;
+  S.viewAs = u; S.selected.clear(); S.selTo.clear(); S.dashInit = false; S.dashToDoiDefault = u && roleKey(u.vaiTro) === "to_truong" ? u.toDoi : null;
   hideModal("mdViewAs"); setSync("loading");
   refresh(false);
 }
@@ -1558,6 +1575,7 @@ function populateLists() {
     sel.value = list.includes(v) ? v : "ALL";
   });
   $("dlToDoi").innerHTML = list.map(x => `<option value="${esc(x)}">`).join("");
+  { const bs = $("bulkToSel"), keep = bs.value; bs.innerHTML = '<option value="">— Chuyển sang tổ… —</option>' + toDoiNS().map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join(""); bs.value = keep; }
   $("dlChucDanh").innerHTML = [...new Set(S.nhanSu.map(n => n.chucDanh).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join("");
   $("dlDiaDiem").innerHTML = [...new Set(S.tasks.map(t => t.diaDiem).filter(Boolean))].slice(0, 300).map(x => `<option value="${esc(x)}">`).join("");
 }
@@ -1630,7 +1648,7 @@ function switchUnit(id, btn) {
   if (!id) return;
   call("apiSwitchUnit", [S.token, id === "MASTER" ? "" : id], { btn, text: "Đang vào...", key: "SWITCH" }).then(res => {
     S.token = res.token; saveSession();
-    S.viewAs = null; S.selected.clear(); S.dashInit = false; S.cfgDirty = false; S.nkLimit = 150; S.units = null;
+    S.viewAs = null; S.selected.clear(); S.selTo.clear(); S.dashInit = false; S.cfgDirty = false; S.nkLimit = 150; S.units = null;
     hideModal("mdUnits");
     applyData(res, false); persist();
     toast("Đang thao tác tại: " + (res.donVi.tenDonVi || ""), "info");
@@ -1644,7 +1662,8 @@ function kmHtml(t, cls) { return Number(t.km) > 0 ? `${nf(t.km)}<${cls}>km</${cl
 function stCls(t) { return isDuyet(t) ? "st-duyet" : isCho(t) ? "st-cho" : "st-moi"; }
 // Thẻ phiếu trên điện thoại (dùng cả ở "Việc của tôi hôm nay")
 function cardTask(t, withChk) {
-  const chk = withChk && S.perms.duyet && isReady(t) ? `<input type="checkbox" class="form-check-input chk-sel" value="${esc(t.id)}" ${S.selected.has(t.id) ? "checked" : ""} aria-label="Chọn duyệt">` : "";
+  const chk = (withChk && S.perms.duyet && isReady(t) ? `<input type="checkbox" class="form-check-input chk-sel" value="${esc(t.id)}" ${S.selected.has(t.id) ? "checked" : ""} aria-label="Chọn duyệt">` : "")
+    + (withChk && S.perms.doiTo && canDoiTo(t) ? `<input type="checkbox" class="form-check-input chk-to" value="${esc(t.id)}" ${S.selTo.has(t.id) ? "checked" : ""} aria-label="Chọn đổi tổ">` : "");
   const ot = others(t), n = (t.thanhVien || []).length || 1;
   return `<div class="tk ${stCls(t)}" data-row="${esc(t.id)}">
     <div class="tk-head"><span class="tk-id">${chk}${esc(t.id)}</span><span class="tk-badges">${statusBadge(t)}</span></div>
@@ -1745,7 +1764,8 @@ function nkFiltered() {
 // Thẻ phiếu trên máy tính (Nhật ký công tác)
 function jkCard(t) {
   const ot = others(t);
-  const chk = S.perms.duyet && isReady(t) ? `<label class="jk-chk"><input type="checkbox" class="form-check-input chk-sel" value="${esc(t.id)}" ${S.selected.has(t.id) ? "checked" : ""}>Chọn duyệt</label>` : "";
+  const chk = (S.perms.duyet && isReady(t) ? `<label class="jk-chk"><input type="checkbox" class="form-check-input chk-sel" value="${esc(t.id)}" ${S.selected.has(t.id) ? "checked" : ""}>Chọn duyệt</label>` : "")
+    + (S.perms.doiTo && canDoiTo(t) ? `<label class="jk-chk"><input type="checkbox" class="form-check-input chk-to" value="${esc(t.id)}" ${S.selTo.has(t.id) ? "checked" : ""}>Chọn đổi tổ</label>` : "");
   const gps = t.toadoGPS ? `<a class="jk-gps" href="https://maps.google.com/?q=${encodeURIComponent(t.toadoGPS)}" target="_blank" rel="noopener"><i class="bi bi-geo-alt"></i> Bản đồ</a>` : "";
   return `<div class="jk-card ${stCls(t)}" data-row="${esc(t.id)}">
     <div class="jk-side">${chk}<div class="jk-id">${esc(t.id)}</div><div class="jk-date">${dowDm(t.ngay)}</div><div class="jk-time">${esc(t.gioBatDau)} — ${esc(t.gioKetThuc)}</div>${t.toDoi ? `<span class="jk-to">${esc(t.toDoi)}</span>` : ""}</div>
@@ -1767,6 +1787,7 @@ function jkCard(t) {
 const NK_GROUPS = [["moi", "Mới giao", t => !isCho(t) && !isDuyet(t)], ["cho", "Chờ duyệt", isCho], ["duyet", "Đã duyệt", isDuyet]];
 function renderNK() {
   S.selected.forEach(id => { const t = S.tasks.find(x => x.id === id); if (!t || !isReady(t)) S.selected.delete(id); });
+  S.selTo.forEach(id => { const t = S.tasks.find(x => x.id === id); if (!t || !canDoiTo(t)) S.selTo.delete(id); });
   const list = nkFiltered(), shown = list.slice(0, S.nkLimit);
   const empty = "Không có phiếu nào phù hợp bộ lọc.";
   let desk = "", mob = "";
@@ -1785,7 +1806,32 @@ function renderNK() {
   $("nkSummary").textContent = `${list.length} phiếu · ${list.filter(isDuyet).length} đã duyệt · ${nf(km)} km` + (list.length > shown.length ? ` · đang hiển thị ${shown.length}` : "");
   updateBulk();
 }
+/** v11: phiếu đổi tổ được: chưa duyệt và nằm trong sổ hiện hành (không phải sổ lưu trữ). */
+function canDoiTo(t) { return !isDuyet(t) && !t.luuTru; }
+function updateBulkTo() {
+  const bar = $("bulkToBar");
+  if (!S.perms.doiTo) { bar.classList.add("d-none"); return; }
+  const open = nkFiltered().filter(canDoiTo);
+  bar.classList.toggle("d-none", !open.length);
+  $("toCount").textContent = open.length;
+  $("selToCount").textContent = S.selTo.size;
+  $("btnBulkTo").disabled = !S.selTo.size || !$("bulkToSel").value;
+  $("chkAllTo").checked = open.length > 0 && open.every(t => S.selTo.has(t.id));
+}
+function bulkDoiTo(btn) {
+  const ids = [...S.selTo], to = $("bulkToSel").value;
+  if (!ids.length || !to) return;
+  confirmBox(`Chuyển ${ids.length} phiếu đã chọn sang "${to}"?`, { title: "Đổi tổ phụ trách", ok: "Đổi tổ" }).then(ok => {
+    if (!ok) return;
+    call("apiDoiTo", [S.token, ids, to], { btn, text: "Đang đổi tổ...", key: "DOITO" }).then(res => {
+      applyPatches(res.patches); S.selTo.clear(); persist(); populateLists(); renderView();
+      const f = (res.failed || []).length;
+      toast(`Đã chuyển ${(res.patches || []).length} phiếu sang ${res.toDoi}` + (f ? ` · ${f} phiếu không đổi được (đã duyệt hoặc không còn trong sổ)` : ""), f ? "warning" : "success");
+    }).catch(showErr);
+  });
+}
 function updateBulk() {
+  updateBulkTo();
   if (!S.perms.duyet) { $("bulkBar").classList.add("d-none"); return; }
   const ready = nkFiltered().filter(isReady);
   $("bulkBar").classList.toggle("d-none", !ready.length);
@@ -1809,7 +1855,7 @@ function bulkApprove(btn) {
   confirmBox(`Phê duyệt ${ids.length} phiếu đã chọn?\nPhiếu sau khi duyệt sẽ bị khóa và được tính vào quyết toán.`, { title: "Phê duyệt hàng loạt", ok: "Phê duyệt" }).then(ok => {
     if (!ok) return;
     call("apiApproveTasks", [S.token, ids, "approve", ""], { btn, text: "Đang duyệt...", key: "APPROVE" }).then(res => {
-      applyPatches(res.updated); S.selected.clear(); persist(); renderView();
+      applyPatches(res.updated); S.selected.clear(); S.selTo.clear(); persist(); renderView();
       toast(`Đã duyệt ${res.updated.length} phiếu` + (res.failed.length ? ` · ${res.failed.length} phiếu không đủ điều kiện` : ""), res.failed.length ? "warning" : "success");
     }).catch(showErr);
   });
@@ -1869,13 +1915,13 @@ function openTask(id) {
     </div>`;
   $("tkLock").classList.toggle("d-none", !isDuyet(t));
   const ch = $("tkChinh"); ch.classList.toggle("d-none", !t.chinh);
-  if (t.chinh) ch.innerHTML = `<i class="bi bi-pencil-fill me-1"></i><b>Tổng hợp đã chỉnh Km (theo quyền Tiền lương mở):</b> ${nf(t.chinh.kmCu)} → ${nf(t.chinh.kmMoi)} km · ${esc(t.chinh.nguoi)} · ${esc(t.chinh.thoi)}<br><b>Lý do:</b> ${esc(t.chinh.lyDo)}`;
+  if (t.chinh) ch.innerHTML = `<i class="bi bi-pencil-fill me-1"></i><b>Tổng hợp đã chỉnh Km:</b> ${nf(t.chinh.kmCu)} → ${nf(t.chinh.kmMoi)} km · ${esc(t.chinh.nguoi)} · ${esc(t.chinh.thoi)}<br><b>Lý do:</b> ${esc(t.chinh.lyDo)}`;
   const mk = $("tkMoKm"); mk.classList.toggle("d-none", !t.moKm);
   if (t.moKm) mk.innerHTML = `<i class="bi bi-unlock-fill me-1"></i><b>Tiền lương đã mở quyền chỉnh Km phiếu này</b> (hiện ${nf(t.moKm.kmLuc)} km) · ${esc(t.moKm.nguoi)} · ${esc(t.moKm.thoi)}<br><b>Lý do:</b> ${esc(t.moKm.lyDo)}`;
-  const tl = !!S.perms.moQuyenKm && isDuyet(t) && !t.moKm;
+  const tl = false;   // v11 (21/12/2026): bỏ bước Tiền lương mở quyền — Tổng hợp chỉnh Km trực tiếp
   $("tkTLKm").classList.toggle("d-none", !tl);
   if (tl) $("tlMoLyDo").value = "";
-  const th = !!S.perms.suaKm && isDuyet(t) && !!t.moKm;
+  const th = !!S.perms.suaKm && isDuyet(t);
   $("tkTHKm").classList.toggle("d-none", !th);
   if (th) { $("thKm").value = t.km || ""; $("thLyDo").value = ""; }
 
@@ -1959,10 +2005,12 @@ function openTaskForm(id) {
   const f = $("frmTask"); f.reset(); f.classList.remove("was-validated");
   $("tfTitle").textContent = t ? "Sửa lệnh công tác" : "Giao việc & cấp lệnh công tác";
   $("tfId").textContent = t ? t.id : "Tự động cấp khi lưu";
-  const isTT = S.me.role === "to_truong";
+  const isTT = S.me.role === "to_truong" && !S.perms.doiTo;   // v11: Tổ trưởng tổ QLTH được chọn / đổi tổ
   const list = S.toDoiList && S.toDoiList.length ? S.toDoiList : [S.me.toDoi];
-  $("tfToDoi").innerHTML = (isTT ? [S.me.toDoi] : list).map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
-  $("tfToDoi").value = t ? t.toDoi : defaultToDoi(list);
+  let optTo = isTT ? [S.me.toDoi] : list;
+  if (!isTT && S.perms.doiTo) { const ns = toDoiNS(); optTo = (t && t.toDoi && !ns.includes(t.toDoi)) ? [t.toDoi, ...ns] : ns; }
+  $("tfToDoi").innerHTML = optTo.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+  $("tfToDoi").value = t ? t.toDoi : defaultToDoi(optTo);
   $("tfToDoi").disabled = isTT;
   $("tfNgay").value = t ? t.ngay : todayStr();
   $("tfGioBD").value = t ? t.gioBatDau : "07:30";
@@ -2032,10 +2080,29 @@ function submitTaskForm(e) {
 function openImport() {
   S.ecp = [];
   $("fileEcp").value = ""; $("ecpFileName").textContent = "Hỗ trợ .xlsx, .xls, .csv";
-  $("ecpBody").innerHTML = '<tr><td colspan="7" class="text-center text-secondary py-4">Chưa chọn tệp.</td></tr>';
+  $("ecpBody").innerHTML = '<tr><td colspan="8" class="text-center text-secondary py-4">Chưa chọn tệp.</td></tr>';
   $("ecpInfo").textContent = "0 dòng"; $("btnDoImport").disabled = true; $("ecpAll").checked = true;
+  $("ecpToBar").classList.toggle("d-none", !ecpCanPickTo());
+  $("ecpToAll").innerHTML = '<option value="">— chọn tổ —</option>' + toDoiNS().map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
   showModal("mdImport");
   loadScript(LIB_XLSX).catch(showErr);
+}
+/** v11: danh sách tổ hợp lệ = các tổ trong danh sách nhân sự (người đang làm việc), cùng nguồn với kiểm tra ở máy chủ. */
+function toDoiNS() {
+  const m = new Map();
+  S.nhanSu.filter(n => n.trangThai !== "Nghi_Viec" && n.toDoi).forEach(n => { const k = normName(n.toDoi); if (!m.has(k)) m.set(k, String(n.toDoi).trim()); });
+  return [...m.values()].sort((a, b) => a.localeCompare(b, "vi"));
+}
+/** Vai trò nào được chọn tổ khi import: Lãnh đạo, Tổng hợp, Tổ trưởng tổ QLTH. Tổ trưởng khác: luôn là tổ của mình. */
+function ecpCanPickTo() { return S.me.role !== "to_truong" || !!S.perms.doiTo; }
+/** Gợi ý tổ cho một dòng ECP theo Chỉ huy trực tiếp: ưu tiên khớp số điện thoại (khi vai trò xem được SĐT), sau đó khớp họ tên nếu họ tên chỉ thuộc đúng 1 tổ. Không khớp: trả "". */
+function ecpSuggestTo(chtt, sdt) {
+  const act = S.nhanSu.filter(n => n.trangThai !== "Nghi_Viec" && n.toDoi);
+  if (sdt) { const k = normSdt(sdt), h = act.find(n => n.maNV && normSdt(n.maNV) === k); if (h) return String(h.toDoi).trim(); }
+  const nm = normName(chtt);
+  if (!nm) return "";
+  const to = new Set(act.filter(n => normName(n.hoTen) === nm).map(n => String(n.toDoi).trim()));
+  return to.size === 1 ? [...to][0] : "";
 }
 function parseEcpRows(rows) {
   const out = [];
@@ -2055,13 +2122,15 @@ function parseEcpRows(rows) {
     let gioBD = "07:30", gioKT = "17:00";
     const tg = String(row[4] || "").trim();
     if (tg.includes("-")) { const p = tg.split("-"); gioBD = normTime(p[0], "07:30"); gioKT = normTime(p[1], "17:00"); }
-    let chtt = String(row[6] || "").trim(); if (chtt.includes("-")) chtt = chtt.split("-")[0].trim();
+    const chttRaw = String(row[6] || "").trim();
+    const chttSdt = (chttRaw.match(/\d{9,11}/) || [""])[0];
+    let chtt = chttRaw; if (chtt.includes("-")) chtt = chtt.split("-")[0].trim();
     const catDien = String(row[12] || "").trim(), tiepDia = String(row[13] || "").trim();
     const anToan = (catDien || tiepDia) ? `${catDien}${catDien && tiepDia ? "; " : ""}${tiepDia}. Thực hiện đúng biện pháp an toàn theo phiếu/lệnh.` : "Thực hiện đúng quy trình an toàn điện.";
     const ld = String(row[10] || row[9] || "").trim();
     out.push({
       id: String(row[21] == null ? "" : row[21]).trim(),
-      toDoi: String(row[2] || S.me.toDoi || "").trim(), ngay: curDate, gioBatDau: gioBD, gioKetThuc: gioKT,
+      toDoi: ecpCanPickTo() ? ecpSuggestTo(chtt, chttSdt) : S.me.toDoi, ngay: curDate, gioBatDau: gioBD, gioKetThuc: gioKT,
       noiDung: c1, diaDiem: String(row[3] || "Hiện trường").trim(), anToan,
       nguoiPhanCong: ld ? ld.split("-")[0].trim() : S.me.hoTen,
       nguoiChiHuy: chtt || S.me.hoTen, thanhVien: chtt ? [chtt] : []
@@ -2072,7 +2141,7 @@ function parseEcpRows(rows) {
 function onEcpFile(e) {
   const file = e.target.files[0]; if (!file) return;
   $("ecpFileName").textContent = file.name;
-  $("ecpBody").innerHTML = '<tr><td colspan="7" class="text-center text-primary py-4"><span class="spinner-border spinner-border-sm me-2"></span>Đang phân tích tệp...</td></tr>';
+  $("ecpBody").innerHTML = '<tr><td colspan="8" class="text-center text-primary py-4"><span class="spinner-border spinner-border-sm me-2"></span>Đang phân tích tệp...</td></tr>';
   loadScript(LIB_XLSX).then(() => file.arrayBuffer()).then(buf => {
     const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
     const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", raw: false });
@@ -2087,24 +2156,39 @@ function onEcpFile(e) {
       return Object.assign(t, { _on: on, _note: note });
     });
     renderEcp();
-  }).catch(err => { $("ecpBody").innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">${esc(err.message || "Không đọc được tệp.")}</td></tr>`; });
+  }).catch(err => { $("ecpBody").innerHTML = `<tr><td colspan="8" class="text-center text-danger py-4">${esc(err.message || "Không đọc được tệp.")}</td></tr>`; });
+}
+function ecpToCell(t, i) {
+  if (!ecpCanPickTo()) return `<span class="fw-semibold">${esc(t.toDoi)}</span>`;
+  const opts = toDoiNS();
+  return `<select class="form-select form-select-sm ecp-to" data-i="${i}" aria-label="Tổ phụ trách"><option value="">— chọn tổ —</option>${opts.map(x => `<option value="${esc(x)}" ${x === t.toDoi ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`;
 }
 function renderEcp() {
-  $("ecpBody").innerHTML = S.ecp.length ? S.ecp.map((t, i) => `<tr class="${t._on ? "" : "text-decoration-line-through text-secondary"}">
+  $("ecpBody").innerHTML = S.ecp.length ? S.ecp.map((t, i) => `<tr class="${t._on ? (ecpCanPickTo() && !t.toDoi ? "table-warning" : "") : "text-decoration-line-through text-secondary"}">
       <td><input type="checkbox" class="form-check-input ecp-chk" data-i="${i}" ${t._on ? "checked" : ""}></td>
       <td class="fw-bold text-primary text-nowrap">${esc(t.id || "(tự cấp)")}</td>
       <td class="text-nowrap">${dmy(t.ngay)}<br><span class="text-secondary">${esc(t.gioBatDau)}–${esc(t.gioKetThuc)}</span></td>
       <td>${esc(t.noiDung)}<div class="text-secondary">${esc(t.diaDiem)}</div></td>
       <td class="fw-semibold">${esc(t.nguoiChiHuy)}</td>
+      <td>${ecpToCell(t, i)}</td>
       <td class="safety"><div class="clamp-2">${esc(t.anToan)}</div></td>
       <td>${t._note ? `<span class="badge ${t._on ? "text-bg-warning" : "text-bg-secondary"}">${esc(t._note)}</span>` : '<span class="badge text-bg-success">Mới</span>'}</td></tr>`).join("")
-    : '<tr><td colspan="7" class="text-center text-danger py-4 fw-semibold">Không tìm thấy dòng công việc hợp lệ trong tệp này.</td></tr>';
+    : '<tr><td colspan="8" class="text-center text-danger py-4 fw-semibold">Không tìm thấy dòng công việc hợp lệ trong tệp này.</td></tr>';
   updateEcpInfo();
 }
 function updateEcpInfo() {
-  const n = S.ecp.filter(t => t._on).length;
-  $("ecpInfo").textContent = `Nhận diện ${S.ecp.length} dòng · sẽ nạp ${n} phiếu`;
-  $("btnDoImport").disabled = !n;
+  const on = S.ecp.filter(t => t._on), n = on.length;
+  const thieu = ecpCanPickTo() ? on.filter(t => !t.toDoi).length : 0;
+  $("ecpInfo").textContent = `Nhận diện ${S.ecp.length} dòng · sẽ nạp ${n} phiếu` + (thieu ? ` · ${thieu} dòng chưa chọn tổ` : "");
+  $("btnDoImport").disabled = !n || thieu > 0;
+  $("btnDoImport").title = thieu ? "Cần chọn tổ cho các dòng được tô vàng (hoặc bỏ tích dòng đó)" : "";
+}
+/** Đặt cùng một tổ cho tất cả các dòng đang được tích. */
+function ecpApplyTo() {
+  const v = $("ecpToAll").value;
+  if (!v) return toast("Hãy chọn tổ cần đặt", "warning");
+  S.ecp.forEach(t => { if (t._on) t.toDoi = v; });
+  renderEcp();
 }
 function doImport(btn) {
   const list = S.ecp.filter(t => t._on).map(t => { const o = Object.assign({}, t); delete o._on; delete o._note; return o; });
@@ -2209,7 +2293,9 @@ function thSuaKm(btn) {
   confirmBox(`Chỉnh Km phiếu ${t.id}: ${nf(t.km)} → ${nf(km)} km?`, { ok: "Chỉnh Km" }).then(ok => {
     if (!ok) return;
     call("apiTHSuaKm", [S.token, t.id, km, ly], { btn, text: "Đang lưu...", key: "THKM_" + t.id }).then(res => {
-      applyPatches([res.patch]); persist(); hideModal("mdTask"); renderView(); toast("Đã chỉnh Km");
+      applyPatches([res.patch]); persist(); hideModal("mdTask"); renderView();
+      const dx = res.daXuat;
+      toast("Đã chỉnh Km" + (dx ? ` · Lưu ý: bảng quyết toán tháng này đã ${dx.kind === "excel" ? "xuất Excel" : "in"} lúc ${dx.thoi}, cần ${dx.kind === "excel" ? "xuất" : "in"} lại.` : ""), dx ? "warning" : "success");
     }).catch(showErr);
   });
 }
@@ -2345,7 +2431,7 @@ function renderNS() {
         <button class="btn btn-sm btn-outline-warning" data-act="resetPin" data-id="${id}" title="Đặt lại PIN về mặc định"><i class="bi bi-key"></i></button>
         <button class="btn btn-sm ${off ? "btn-outline-success" : "btn-outline-danger"}" data-act="toggleUser" data-id="${id}" title="${off ? "Mở khóa" : "Khóa"}"><i class="bi ${off ? "bi-person-check" : "bi-person-slash"}"></i></button>
       </td></tr>`;
-  }).join("") || '<tr><td colspan="7" class="text-center text-secondary py-4">Không có nhân sự phù hợp.</td></tr>';
+  }).join("") || '<tr><td colspan="8" class="text-center text-secondary py-4">Không có nhân sự phù hợp.</td></tr>';
 }
 function openUser(maNV) {
   const u = maNV ? S.nhanSu.find(n => n.maNV === maNV) : null;
@@ -2452,6 +2538,7 @@ const ACTIONS = {
   approve: (id, btn) => approveOne("approve", btn),
   unapprove: (id, btn) => approveOne("unapprove", btn),
   bulkApprove: (id, btn) => bulkApprove(btn),
+  ecpApplyTo: () => ecpApplyTo(), bulkDoiTo: (id, btn) => bulkDoiTo(btn),
   gotoReady: () => gotoNK("READY"),
   gotoNotDone: () => gotoNK("NOTDONE"),
   gotoNotApproved: () => { if (!$("fStatus").querySelector('option[value="NOTAPPROVED"]')) $("fStatus").add(new Option("Chưa duyệt", "NOTAPPROVED")); gotoNK("NOTAPPROVED"); },
@@ -2481,7 +2568,7 @@ function shiftMonth(d) {
   const dt = new Date(y, m - 1 + d, 1);
   const v = `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}`;
   if (v > curMonth()) return toast("Chưa có dữ liệu tháng sau", "secondary");
-  $("inpMonth").value = v; S.month = v; updMonthLabel(); updPageHead(); S.selected.clear(); $("fDate").value = ""; refresh(false);
+  $("inpMonth").value = v; S.month = v; updMonthLabel(); updPageHead(); S.selected.clear(); S.selTo.clear(); $("fDate").value = ""; refresh(false);
 }
 
 function bindEvents() {
@@ -2498,15 +2585,19 @@ function bindEvents() {
   document.addEventListener("change", e => {
     const t = e.target;
     if (t.matches(".chk-sel")) { t.checked ? S.selected.add(t.value) : S.selected.delete(t.value); document.querySelectorAll(`.chk-sel[value="${CSS.escape(t.value)}"]`).forEach(x => x.checked = t.checked); updateBulk(); }
-    else if (t.id === "chkAllReady") { const ready = nkFiltered().filter(isReady); if (t.checked) ready.forEach(x => S.selected.add(x.id)); else S.selected.clear(); renderNK(); }
-    else if (t.matches(".ecp-chk")) { S.ecp[Number(t.dataset.i)]._on = t.checked; t.closest("tr").classList.toggle("text-decoration-line-through", !t.checked); t.closest("tr").classList.toggle("text-secondary", !t.checked); updateEcpInfo(); }
+    else if (t.matches(".chk-to")) { t.checked ? S.selTo.add(t.value) : S.selTo.delete(t.value); document.querySelectorAll(`.chk-to[value="${CSS.escape(t.value)}"]`).forEach(x => x.checked = t.checked); updateBulkTo(); }
+    else if (t.id === "chkAllTo") { const open = nkFiltered().filter(canDoiTo); if (t.checked) open.forEach(x => S.selTo.add(x.id)); else S.selTo.clear(); renderNK(); }
+    else if (t.id === "bulkToSel") { updateBulkTo(); }
+    else if (t.id === "chkAllReady") { const ready = nkFiltered().filter(isReady); if (t.checked) ready.forEach(x => S.selected.add(x.id)); else S.selected.clear(); S.selTo.clear(); renderNK(); }
+    else if (t.matches(".ecp-chk")) { S.ecp[Number(t.dataset.i)]._on = t.checked; t.closest("tr").classList.toggle("text-decoration-line-through", !t.checked); t.closest("tr").classList.toggle("text-secondary", !t.checked); const rr = S.ecp[Number(t.dataset.i)]; t.closest("tr").classList.toggle("table-warning", rr._on && ecpCanPickTo() && !rr.toDoi); updateEcpInfo(); }
     else if (t.id === "ecpAll") { S.ecp.forEach(x => x._on = t.checked); renderEcp(); }
+    else if (t.matches(".ecp-to")) { const r = S.ecp[Number(t.dataset.i)]; r.toDoi = t.value; t.closest("tr").classList.toggle("table-warning", r._on && !r.toDoi); updateEcpInfo(); }
     else if (t.closest("#tfMembers") && t.type === "checkbox") { t.checked ? S.tfMembers.add(t.value) : S.tfMembers.delete(t.value); $("tfMemCount").textContent = S.tfMembers.size + ($("tfCHTT").value ? 1 : 0); }
   });
   $("inpMonth").addEventListener("change", e => {
     const v = e.target.value;
     if (!/^\d{4}-\d{2}$/.test(v) || v === S.month) return;
-    S.month = v; e.target.classList.remove("show"); updMonthLabel(); updPageHead(); S.selected.clear(); $("fDate").value = ""; refresh(false);
+    S.month = v; e.target.classList.remove("show"); updMonthLabel(); updPageHead(); S.selected.clear(); S.selTo.clear(); $("fDate").value = ""; refresh(false);
   });
   ["fDate", "fToDoi", "fStatus"].forEach(id => $(id).addEventListener("change", () => { S.nkLimit = 150; renderNK(); }));
   $("fQ").addEventListener("input", debounce(() => { S.nkLimit = 150; renderNK(); }, 250));
