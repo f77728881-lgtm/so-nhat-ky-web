@@ -663,6 +663,7 @@
     <div class="bp-nav-label">Nghiệp vụ</div>
     <button class="bp-nav-item active" data-view="dashboard"><i class="bi bi-speedometer2"></i>Tổng quan</button>
     <button class="bp-nav-item" data-view="nhatky"><i class="bi bi-journal-text"></i>Sổ nhật ký<span class="count" id="cntNK"></span></button>
+    <button class="bp-nav-item" data-view="nhanluc" data-perm="nhanLuc"><i class="bi bi-calendar3"></i>Nhân lực</button>
     <button class="bp-nav-item" data-view="quyettoan" data-perm="quyetToan"><i class="bi bi-cash-coin"></i>Quyết toán</button>
     <button class="bp-nav-item" data-view="phucap" data-perm="pcXem"><i class="bi bi-award"></i>Phụ cấp TNNB</button>
     <button class="bp-nav-item" data-view="nhansu" data-perm="nhanSu"><i class="bi bi-people"></i>Nhân sự &amp; Cấu hình<span class="count" id="cntNS"></span></button>
@@ -733,6 +734,7 @@
     <ul class="nav nav-pills gap-1 d-none d-md-flex d-lg-none mb-3 align-items-center">
       <li class="nav-item"><button class="nav-link active" data-view="dashboard"><i class="bi bi-speedometer2 me-1"></i>Tổng quan</button></li>
       <li class="nav-item"><button class="nav-link" data-view="nhatky"><i class="bi bi-journal-text me-1"></i>Sổ nhật ký</button></li>
+      <li class="nav-item" data-perm="nhanLuc"><button class="nav-link" data-view="nhanluc"><i class="bi bi-calendar3 me-1"></i>Nhân lực</button></li>
       <li class="nav-item" data-perm="quyetToan"><button class="nav-link" data-view="quyettoan"><i class="bi bi-cash-coin me-1"></i>Quyết toán</button></li>
       <li class="nav-item" data-perm="pcXem"><button class="nav-link" data-view="phucap"><i class="bi bi-award me-1"></i>Phụ cấp TNNB</button></li>
       <li class="nav-item" data-perm="nhanSu"><button class="nav-link" data-view="nhansu"><i class="bi bi-people me-1"></i>Nhân sự & Cấu hình</button></li>
@@ -808,7 +810,7 @@
             <div class="col-6 col-md-2"><label class="form-label small mb-0" for="fStatus">Trạng thái</label>
               <select id="fStatus" class="form-select form-select-sm">
                 <option value="ALL">Tất cả</option><option value="MOI">Mới giao</option><option value="NOTDONE">Chưa hoàn thành</option>
-                <option value="CHO">Chờ duyệt</option><option value="READY">Đủ điều kiện duyệt</option><option value="DUYET">Đã duyệt</option>
+                <option value="CHO">Chờ duyệt</option><option value="READY">Đủ điều kiện duyệt</option><option value="DUYET">Đã duyệt</option><option value="GN">Ghi nhận</option>
               </select></div>
             <div class="col-6 col-md-6 col-xxl-3"><label class="form-label small mb-0" for="fQ">Tìm kiếm</label><input type="search" id="fQ" class="form-control form-control-sm" placeholder="Mã, nội dung, TBA, tên..."></div>
             <div class="col-12 col-xxl d-flex gap-1 flex-wrap justify-content-md-end">
@@ -874,13 +876,29 @@
       </div>
     </section>
 
+    <!-- ===== v13: NHÂN LỰC TRONG TỔ ===== -->
+    <section id="view-nhanluc" class="view d-none">
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white d-flex flex-wrap gap-2 align-items-center">
+          <span class="fw-bold small text-uppercase me-auto">Theo ngày</span>
+          <select id="nlTo" class="form-select form-select-sm" style="max-width:240px" aria-label="Tổ"></select>
+          <input type="date" id="nlNgay" class="form-control form-control-sm" style="max-width:160px" aria-label="Ngày">
+        </div>
+        <div class="card-body" id="nlDay"></div>
+      </div>
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white"><div class="fw-bold small text-uppercase">Cả tháng</div><div class="small text-secondary" id="nlLegend"></div></div>
+        <div class="table-responsive"><table class="table table-bordered table-sm mb-0 text-center align-middle small" id="nlMonth"></table></div>
+      </div>
+    </section>
+
     <!-- ===== v12: PHỤ CẤP TRÁCH NHIỆM NỘI BỘ ===== -->
     <section id="view-phucap" class="view d-none">
       <div class="card border-0 shadow-sm mb-2">
         <div class="card-body py-2 d-flex flex-wrap gap-2 align-items-center">
           <div class="me-auto">
             <div class="fw-bold text-uppercase small">Phụ cấp trách nhiệm nội bộ</div>
-            <div class="small text-secondary">Tháng <b id="pcMonth"></b> · Chỉ tính phiếu <b>Đã duyệt</b> · Ngày có 1 lượt: <b id="pcM1"></b> đ · Ngày từ 2 lượt: <b id="pcM2"></b> đ · <span id="pcCV"></span></div>
+            <div class="small text-secondary">Tháng <b id="pcMonth"></b> · Chỉ tính phiếu <b>Đã duyệt</b> · Ngày có 1 phiên: <b id="pcM1"></b> đ · Ngày từ 2 phiên: <b id="pcM2"></b> đ · <span id="pcCV"></span></div>
           </div>
           <button class="btn btn-sm btn-success" id="btnPCx" data-act="exportPC"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
           <button class="btn btn-sm btn-primary" id="btnPCp1" data-act="printPC01"><i class="bi bi-printer me-1"></i>In Biểu 01</button>
@@ -890,8 +908,8 @@
       <div class="card border-0 shadow-sm mb-2 d-none" data-perm="pcMuc">
         <div class="card-body py-2 d-flex flex-wrap gap-2 align-items-end">
           <div class="small fw-semibold me-2"><i class="bi bi-sliders me-1"></i>Mức phụ cấp chung toàn công ty (Quản trị tối cao)</div>
-          <div><label class="form-label small mb-0" for="pcMuc1">Ngày có 1 lượt (đ)</label><input type="number" min="0" step="1000" id="pcMuc1" class="form-control form-control-sm" style="width:130px"></div>
-          <div><label class="form-label small mb-0" for="pcMuc2">Ngày từ 2 lượt (đ)</label><input type="number" min="0" step="1000" id="pcMuc2" class="form-control form-control-sm" style="width:130px"></div>
+          <div><label class="form-label small mb-0" for="pcMuc1">Ngày có 1 phiên (đ)</label><input type="number" min="0" step="1000" id="pcMuc1" class="form-control form-control-sm" style="width:130px"></div>
+          <div><label class="form-label small mb-0" for="pcMuc2">Ngày từ 2 phiên (đ)</label><input type="number" min="0" step="1000" id="pcMuc2" class="form-control form-control-sm" style="width:130px"></div>
           <button class="btn btn-sm btn-warning fw-semibold" data-act="savePcMuc"><i class="bi bi-save me-1"></i>Lưu mức</button>
         </div>
       </div>
@@ -1009,6 +1027,7 @@
   <nav class="bottom-nav d-md-none">
     <button data-view="dashboard" class="active"><i class="bi bi-speedometer2"></i>Tổng quan</button>
     <button data-view="nhatky"><i class="bi bi-journal-text"></i>Nhật ký</button>
+    <button data-view="nhanluc" data-perm="nhanLuc"><i class="bi bi-calendar3"></i>Nhân lực</button>
     <button data-view="quyettoan" data-perm="quyetToan"><i class="bi bi-cash-coin"></i>Quyết toán</button>
     <button data-view="phucap" data-perm="pcXem"><i class="bi bi-award"></i>Phụ cấp</button>
     <button data-view="nhansu" data-perm="nhanSu"><i class="bi bi-people"></i>Nhân sự</button>
@@ -1028,20 +1047,23 @@
         <div class="row g-2">
           <div class="col-6 col-md-4"><label class="form-label small fw-semibold mb-1">Mã phiếu</label><div class="form-control bg-light fw-bold text-primary text-truncate" id="tfId"></div></div>
           <div class="col-6 col-md-4"><label class="form-label small fw-semibold mb-1" for="tfToDoi">Tổ phụ trách</label><select id="tfToDoi" class="form-select" required></select></div>
-          <div class="col-12 col-md-4"><label class="form-label small fw-semibold mb-1" for="tfNgay">Ngày công tác</label><input type="date" id="tfNgay" class="form-control" required></div>
+          <div class="col-12 col-md-4"><label class="form-label small fw-semibold mb-1" for="tfLoai">Loại công việc</label><select id="tfLoai" class="form-select"></select></div>
+          <div class="col-6 col-md-4"><label class="form-label small fw-semibold mb-1" for="tfNgay" id="tfNgayLbl">Ngày công tác</label><input type="date" id="tfNgay" class="form-control" required></div>
+          <div class="col-6 col-md-4 d-none" id="tfDenBox"><label class="form-label small fw-semibold mb-1" for="tfDenNgay">Đến ngày <span class="text-secondary fw-normal">(nếu nhiều ngày)</span></label><input type="date" id="tfDenNgay" class="form-control"></div>
+          <div class="col-12 small text-secondary d-none" id="tfLoaiNote"></div>
           <div class="col-6"><label class="form-label small fw-semibold mb-1" for="tfGioBD">Giờ bắt đầu</label><input type="time" id="tfGioBD" class="form-control" required></div>
           <div class="col-6"><label class="form-label small fw-semibold mb-1" for="tfGioKT">Dự kiến kết thúc</label><input type="time" id="tfGioKT" class="form-control" required></div>
           <div class="col-12"><label class="form-label small fw-semibold mb-1" for="tfNoiDung">Nội dung công tác</label>
             <textarea id="tfNoiDung" rows="2" class="form-control" required maxlength="1000" placeholder="Nội dung chi tiết..."></textarea><div class="invalid-feedback">Nhập nội dung công tác</div></div>
           <div class="col-12"><label class="form-label small fw-semibold mb-1" for="tfDiaDiem">Địa điểm / TBA</label>
             <input id="tfDiaDiem" class="form-control" list="dlDiaDiem" required maxlength="300" placeholder="Gõ để chọn địa điểm đã dùng..."><datalist id="dlDiaDiem"></datalist><div class="invalid-feedback">Nhập địa điểm</div></div>
-          <div class="col-12"><label class="form-label small fw-semibold mb-1" for="tfAnToan">Biện pháp an toàn bắt buộc</label>
+          <div class="col-12" id="tfAnToanBox"><label class="form-label small fw-semibold mb-1" for="tfAnToan" id="tfAnToanLbl">Biện pháp an toàn bắt buộc</label>
             <textarea id="tfAnToan" rows="3" class="form-control" required maxlength="1500" placeholder="Cắt điện, kiểm tra không còn điện, tiếp địa..."></textarea>
             <div class="d-flex flex-wrap gap-1 mt-1" id="atChips"></div><div class="invalid-feedback">Nhập biện pháp an toàn</div></div>
           <div class="col-12 mt-2"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="tfBorrow"><label class="form-check-label small" for="tfBorrow">Mượn người tổ khác</label></div></div>
-          <div class="col-12 col-md-5"><label class="form-label small fw-semibold mb-1" for="tfCHTT">Chỉ huy trực tiếp (CHTT)</label><select id="tfCHTT" class="form-select fw-semibold" required></select>
-            <label class="form-label small fw-semibold mb-1 mt-2" for="tfGSAT">Người giám sát an toàn <span class="text-secondary fw-normal">(nếu có)</span></label><select id="tfGSAT" class="form-select form-select-sm"></select>
-            <label class="form-label small fw-semibold mb-1 mt-2" for="tfLDCV">Người lãnh đạo công việc <span class="text-secondary fw-normal">(nếu có)</span></label><select id="tfLDCV" class="form-select form-select-sm"></select></div>
+          <div class="col-12 col-md-5"><label class="form-label small fw-semibold mb-1" for="tfCHTT" id="tfCHTTLbl">Chỉ huy trực tiếp (CHTT)</label><select id="tfCHTT" class="form-select fw-semibold" required></select>
+            <div id="tfPcBox"><label class="form-label small fw-semibold mb-1 mt-2" for="tfGSAT">Người giám sát an toàn <span class="text-secondary fw-normal">(nếu có)</span></label><select id="tfGSAT" class="form-select form-select-sm"></select>
+            <label class="form-label small fw-semibold mb-1 mt-2" for="tfLDCV">Người lãnh đạo công việc <span class="text-secondary fw-normal">(nếu có)</span></label><select id="tfLDCV" class="form-select form-select-sm"></select></div></div>
           <div class="col-12 col-md-7">
             <label class="form-label small fw-semibold mb-1 d-flex justify-content-between"><span>Thành viên tham gia (<span id="tfMemCount">0</span>)</span><a href="#" class="small" data-act="tfClearMem">Bỏ chọn hết</a></label>
             <input type="search" id="tfMemQ" class="form-control form-control-sm mb-1" placeholder="Tìm tên...">
@@ -1293,7 +1315,10 @@ const LIB_CHART = "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.mi
 const LIB_XLSX = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
 const KET_QUA = ["Chưa thực hiện", "Đang thực hiện", "Đã hoàn thành", "Tồn tại / Hoãn"];
 const AT_CHIPS = ["Cắt điện, có biện pháp chống đóng điện trở lại", "Kiểm tra không còn điện", "Đặt tiếp địa di động 2 phía", "Treo biển báo, rào chắn khu vực", "Trang bị đủ BHLĐ, dây an toàn", "Có người giám sát an toàn"];
-const APP_VER = "v12-blueprint2 · 21/12/2026 · đợt 12";
+const APP_VER = "v13-blueprint2 · 22/12/2026 · đợt 13";
+// v13: loại công việc. 2 loại đầu tính tiền phương tiện và phụ cấp TNNB; các loại còn lại là phiếu ghi nhận (không báo cáo, không duyệt, chỉ lưu vết).
+const LOAI_CV = ["Trên lưới", "Khảo sát, kiểm tra hiện trường", "Đi học, đào tạo", "Biệt phái", "Nghỉ phép", "Nghỉ ốm", "Khác"];
+const LOAI_MA = ["L", "KS", "ĐH", "BP", "P", "Ô", "K"];
 const ROLE_LABEL = { tien_luong: "Tiền lương", super: "Quản trị hệ thống", lanh_dao: "Lãnh đạo", tong_hop: "Tổng hợp", to_truong: "Tổ trưởng", chtt: "CHTT / Công nhân" };
 const ROLE_BADGE = { "Lãnh đạo": "text-bg-primary", "Tổng hợp": "text-bg-info", "Tổ trưởng": "text-bg-warning", "CHTT": "text-bg-success" };
 const KEY = SHEET_ID || "MASTER";
@@ -1305,7 +1330,7 @@ const S = {
   curTask: null, editingId: null, tfMembers: new Set(), editingUser: null, ecp: [], cfgDirty: false, dashInit: false,
   real: null, viewAs: null
 };
-const PERMS_C = { giaoViec: ["lanh_dao", "to_truong"], importEcp: ["lanh_dao", "to_truong", "tong_hop"], doiTo: [], pcXem: ["lanh_dao", "tong_hop", "tien_luong"], pcSua: ["tong_hop"], pcMuc: [], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"], moQuyenKm: [], suaKm: [] };
+const PERMS_C = { nhanLuc: [], giaoViec: ["lanh_dao", "to_truong"], importEcp: ["lanh_dao", "to_truong", "tong_hop"], doiTo: [], pcXem: ["lanh_dao", "tong_hop", "tien_luong"], pcSua: ["tong_hop"], pcMuc: [], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"], moQuyenKm: [], suaKm: [] };
 function roleKey(vt) {
   const v = String(vt || "").normalize("NFC").toLowerCase();
   if (v.includes("lãnh đạo") || v.includes("giám đốc")) return "lanh_dao";
@@ -1331,7 +1356,15 @@ const uid = () => ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 
 const isDuyet = t => String(t.trangThai).includes("Đã duyệt");
 const isCho = t => String(t.trangThai).includes("Chờ duyệt");
 const isXong = t => t.ketQua === "Đã hoàn thành";
-const isReady = t => !isDuyet(t) && !t.luuTru && isXong(t) && Number(t.km) > 0;
+const loaiCV = t => t.loai || LOAI_CV[0];
+const isLuoi = t => loaiCV(t) === LOAI_CV[0];
+const tinhTien = t => LOAI_CV.indexOf(loaiCV(t)) < 2;
+const isReady = t => !isDuyet(t) && !t.luuTru && isXong(t) && Number(t.km) > 0 && tinhTien(t);
+const isGN = t => !tinhTien(t);                                   // phiếu ghi nhận
+const denNgay = t => t.denNgay || t.ngay;
+const coNgay = (t, d) => t.ngay <= d && d <= denNgay(t);
+const ngayTxt = t => t.denNgay ? `${dmy(t.ngay)} – ${dmy(t.denNgay)}` : dmy(t.ngay);
+const loaiBadge = t => isLuoi(t) ? "" : `<span class="badge text-bg-light border">${esc(loaiCV(t))}</span> `;
 const isMine = t => { const me = normName(S.me && S.me.hoTen); return !!me && (normName(t.nguoiChiHuy) === me || (t.thanhVien || []).some(x => normName(x) === me)); };
 const isMgr = () => S.me && S.me.role !== "chtt";
 const debounce = (fn, ms) => { let h; return (...a) => { clearTimeout(h); h = setTimeout(() => fn(...a), ms); }; };
@@ -1535,6 +1568,7 @@ function applyViewAs() {
   const p = {};
   Object.keys(PERMS_C).forEach(k => { p[k] = PERMS_C[k].includes(role); });
   p.doiTo = role === "tong_hop" || (role === "to_truong" && isQLTH(u.toDoi));   // v11: Tổng hợp + Tổ trưởng tổ QLTH được chọn / đổi tổ
+  p.nhanLuc = role === "to_truong" && isQLTH(u.toDoi);   // v13
   if (S.donVi.goiTinhNang === "CHI_NHAT_KY") p.quyetToan = false;
   p.superAdmin = false;
   S.perms = p;
@@ -1572,7 +1606,7 @@ function updMonthLabel() {
   const p = String(S.month || "").split("-"); if (p.length !== 2) return;
   $("lblMonth").innerHTML = `Tháng <em>${VI_MONTH[+p[1] - 1] || p[1]}</em> ${p[0]}`;
 }
-const PAGE_HEAD = { phucap: ["Phụ cấp TNNB", "Phụ cấp <em>trách nhiệm nội bộ</em> tháng {m}"], dashboard: ["Tổng quan", "Tổng quan <em>tháng {m}</em>"], nhatky: ["Sổ nhật ký", "Nhật ký <em>công tác</em> tháng {m}"], quyettoan: ["Quyết toán", "Quyết toán <em>phương tiện</em> tháng {m}"], nhansu: ["Nhân sự & Cấu hình", "Nhân sự <em>&amp; cấu hình</em>"] };
+const PAGE_HEAD = { nhanluc: ["Nhân lực", "Nhân lực <em>trong tổ</em> tháng {m}"], phucap: ["Phụ cấp TNNB", "Phụ cấp <em>trách nhiệm nội bộ</em> tháng {m}"], dashboard: ["Tổng quan", "Tổng quan <em>tháng {m}</em>"], nhatky: ["Sổ nhật ký", "Nhật ký <em>công tác</em> tháng {m}"], quyettoan: ["Quyết toán", "Quyết toán <em>phương tiện</em> tháng {m}"], nhansu: ["Nhân sự & Cấu hình", "Nhân sự <em>&amp; cấu hình</em>"] };
 function updPageHead() {
   const h = PAGE_HEAD[S.view] || PAGE_HEAD.dashboard, p = String(S.month || "").split("-");
   $("phCrumb").textContent = `${h[0]} · Tháng ${my(S.month)}`;
@@ -1615,7 +1649,7 @@ function applyRoleUI() {
   $("badgeArchive").classList.toggle("d-none", !S.tasks.some(t => t.luuTru));
   if (!S.dashInit) { S.dashInit = true; if (me.role === "to_truong") S.dashToDoiDefault = me.toDoi; else if (S.viewAs) S.dashToDoiDefault = "ALL"; }
 }
-const viewAllowed = v => v === "dashboard" || v === "nhatky" || (v === "quyettoan" && S.perms.quyetToan) || (v === "phucap" && S.perms.pcXem) || (v === "nhansu" && S.perms.nhanSu);
+const viewAllowed = v => v === "dashboard" || v === "nhatky" || (v === "nhanluc" && S.perms.nhanLuc) || (v === "quyettoan" && S.perms.quyetToan) || (v === "phucap" && S.perms.pcXem) || (v === "nhansu" && S.perms.nhanSu);
 function switchView(v) {
   if (!viewAllowed(v)) v = "dashboard";
   const changed = S.view !== v;
@@ -1626,7 +1660,7 @@ function switchView(v) {
   renderView();
   if (changed) window.scrollTo({ top: 0 });
 }
-function renderView() { updCounts(); ({ dashboard: renderDashboard, nhatky: renderNK, quyettoan: renderQT, phucap: renderPC, nhansu: renderNS })[S.view](); }
+function renderView() { updCounts(); ({ dashboard: renderDashboard, nhatky: renderNK, nhanluc: renderNL, quyettoan: renderQT, phucap: renderPC, nhansu: renderNS })[S.view](); }
 
 function populateLists() {
   const set = new Set();
@@ -1649,6 +1683,7 @@ function populateLists() {
 
 // ---------------------------------------------------------------- hiển thị phiếu
 function statusBadge(t) {
+  if (isGN(t)) return '<span class="badge text-bg-secondary">Ghi nhận</span>';
   if (isDuyet(t)) return '<span class="badge text-bg-success"><i class="bi bi-lock-fill me-1"></i>Đã duyệt</span>' + (t.chinh ? ' <span class="badge text-bg-warning" title="Tổng hợp đã chỉnh Km: ' + nf(t.chinh.kmCu) + " → " + nf(t.chinh.kmMoi) + ' (' + esc(t.chinh.nguoi) + ', ' + esc(t.chinh.thoi) + ')"><i class="bi bi-pencil-fill me-1"></i>Đã chỉnh Km</span>' : "") + (t.moKm ? ' <span class="badge text-bg-info" title="Tiền lương mở quyền chỉnh Km (' + esc(t.moKm.nguoi) + ', ' + esc(t.moKm.thoi) + '): ' + esc(t.moKm.lyDo) + '"><i class="bi bi-unlock-fill me-1"></i>Đang mở quyền chỉnh Km</span>' : "");
   if (isCho(t)) return isReady(t) ? '<span class="badge text-bg-warning">Chờ duyệt</span>' : '<span class="badge text-bg-warning bg-opacity-50">Chờ duyệt · thiếu Km</span>';
   return '<span class="badge text-bg-secondary">Mới giao</span>';
@@ -1658,7 +1693,7 @@ function kqBadge(t) {
   return t.ketQua ? `<span class="badge kq ${c}">${esc(t.ketQua)}</span>` : "";
 }
 function canReport(t) {
-  if (isDuyet(t) || t.luuTru) return false;
+  if (isDuyet(t) || t.luuTru || isGN(t)) return false;
   if (isMine(t)) return true;
   const r = S.me.role;
   if (r === "super") return true;
@@ -1671,7 +1706,7 @@ function canEdit(t) {
 }
 function actionButtons(t, compact) {
   const id = esc(t.id), b = [];
-  if (S.perms.duyet && !t.luuTru) {
+  if (S.perms.duyet && !t.luuTru && !isGN(t)) {
     const lb = isDuyet(t) ? ["btn-outline-primary", "bi-eye", "Xem"] : isReady(t) ? ["btn-primary", "bi-pen", "Duyệt"] : canReport(t) ? ["btn-success", "bi-geo-alt", "Báo cáo"] : ["btn-outline-secondary", "bi-hourglass-split", "Chờ báo cáo"];
     b.push(`<button class="btn btn-sm ${lb[0]}" data-act="openTask" data-id="${id}"><i class="bi ${lb[1]}"></i> ${lb[2]}</button>`);
   }
@@ -1734,10 +1769,10 @@ function cardTask(t, withChk) {
   const ot = others(t), n = (t.thanhVien || []).length || 1;
   return `<div class="tk ${stCls(t)}" data-row="${esc(t.id)}">
     <div class="tk-head"><span class="tk-id">${chk}${esc(t.id)}</span><span class="tk-badges">${statusBadge(t)}</span></div>
-    <div class="tk-nd">${esc(t.noiDung)}</div>
+    <div class="tk-nd">${loaiBadge(t)}${esc(t.noiDung)}</div>
     ${t.diaDiem ? `<div class="tk-loc"><i class="bi bi-geo-alt"></i> ${esc(t.diaDiem)}</div>` : ""}
     ${atText(t) ? `<div class="tk-at"><i class="bi bi-shield-exclamation"></i><span class="clamp-4">${esc(atText(t))}</span></div>` : ""}
-    <div class="tk-meta"><span>${dmy(t.ngay).slice(0, 5)} · ${esc(t.gioBatDau)}–${esc(t.gioKetThuc)}</span><span>CHTT <b>${esc(t.nguoiChiHuy)}</b></span>${Number(t.km) > 0 ? `<span class="tk-kmv">${nf(t.km)} km</span>` : ""}<span>${n} người</span>${t.toDoi ? `<span>${esc(t.toDoi)}</span>` : ""}</div>
+    <div class="tk-meta"><span>${dmy(t.ngay).slice(0, 5)}${t.denNgay ? " – " + dmy(t.denNgay).slice(0, 5) : ""} · ${esc(t.gioBatDau)}–${esc(t.gioKetThuc)}</span><span>${tinhTien(t) ? "CHTT" : "Thực hiện"} <b>${esc(t.nguoiChiHuy)}</b></span>${Number(t.km) > 0 ? `<span class="tk-kmv">${nf(t.km)} km</span>` : ""}<span>${n} người</span>${t.toDoi ? `<span>${esc(t.toDoi)}</span>` : ""}</div>
     <div class="tk-foot"><div class="tk-badges">${kqBadge(t)}${kmWarn(t)}</div><div class="tk-actions">${actionButtons(t, true)}</div></div>
   </div>`;
 }
@@ -1749,7 +1784,7 @@ function alertBox(type, icon, html, act, label) {
 function renderDashboard() {
   const today = todayStr(), role = S.me.role, mgr = isMgr(), isCur = S.month === curMonth();
   // Việc của tôi hôm nay
-  const mine = isCur ? S.tasks.filter(t => t.ngay === today && isMine(t)) : [];
+  const mine = isCur ? S.tasks.filter(t => coNgay(t, today) && isMine(t)) : [];
   $("dashToday").classList.toggle("d-none", !(role === "chtt" || role === "to_truong" || mine.length));
   $("todayLbl").textContent = "(" + dmy(today) + ")";
   $("todayCount").textContent = mine.length + " việc";
@@ -1764,21 +1799,21 @@ function renderDashboard() {
     if (n) todo.push(alertBox("warning", "bi-pen", `Có <b>${n}</b> phiếu đủ điều kiện đang chờ bạn phê duyệt.`, "gotoReady", "Duyệt ngay"));
   }
   if (role === "to_truong") {
-    const n = S.tasks.filter(t => t.toDoi === S.me.toDoi && t.ngay < today && !isXong(t) && !isDuyet(t)).length;
+    const n = S.tasks.filter(t => t.toDoi === S.me.toDoi && !isGN(t) && t.ngay < today && !isXong(t) && !isDuyet(t)).length;
     if (n) todo.push(alertBox("danger", "bi-hourglass-split", `<b>${n}</b> phiếu của tổ đã qua ngày nhưng chưa báo cáo hoàn thành.`, "gotoNotDone", "Xem"));
   }
   if (role === "chtt") {
-    const n = S.tasks.filter(t => isMine(t) && t.ngay <= today && !isXong(t) && !isDuyet(t)).length;
+    const n = S.tasks.filter(t => isMine(t) && !isGN(t) && t.ngay <= today && !isXong(t) && !isDuyet(t)).length;
     if (n) todo.push(alertBox("danger", "bi-exclamation-circle", `Bạn còn <b>${n}</b> phiếu chưa báo cáo hoàn thành.`, "gotoNotDone", "Báo cáo"));
   }
   if (S.perms.quyetToan) {
-    const n = S.tasks.filter(t => !isDuyet(t)).length;
+    const n = S.tasks.filter(t => !isDuyet(t) && !isGN(t)).length;
     if (n && S.month < curMonth()) todo.push(alertBox("info", "bi-info-circle", `Kỳ ${my(S.month)} còn <b>${n}</b> phiếu chưa duyệt — chưa được tính vào quyết toán.`, "gotoNotApproved", "Xem"));
   }
   $("dashTodo").innerHTML = todo.join("");
 
   // KPI
-  let scope = S.tasks;
+  let scope = S.tasks.filter(t => !isGN(t));   // chỉ số tiến độ chỉ tính phiếu cần báo cáo và duyệt
   const td = $("dashToDoi").value;
   if (mgr && td !== "ALL") scope = scope.filter(t => t.toDoi === td);
   if (role === "chtt") scope = scope.filter(isMine);
@@ -1812,12 +1847,56 @@ function renderCharts(scope) {
   }).catch(() => {});
 }
 
+// ---------------------------------------------------------------- v13: NHÂN LỰC TRONG TỔ (Tổ trưởng tổ QLTH)
+// Lấy từ phiếu trong sổ (chưa duyệt hay đã duyệt đều tính là đã giao). Người có tên ở Chỉ huy, Thành viên, Giám sát an toàn, Lãnh đạo công việc đều tính.
+function calcNL(to) {
+  const [y, m] = S.month.split("-").map(Number), nd = new Date(y, m, 0).getDate();
+  const days = Array.from({ length: nd }, (_, i) => `${S.month}-${pad2(i + 1)}`);
+  const rows = S.nhanSu.filter(n => n.trangThai !== "Nghi_Viec" && n.toDoi === to).sort((a, b) => a.hoTen.localeCompare(b.hoTen, "vi"))
+    .map(n => ({ name: n.hoTen, chucDanh: n.chucDanh || "", d: days.map(() => new Map()) }));
+  const by = new Map(); rows.forEach(r => { const k = normName(r.name); by.set(k, (by.get(k) || []).concat(r)); });
+  S.tasks.forEach(t => {
+    const k = LOAI_CV.indexOf(loaiCV(t));
+    new Set([t.nguoiChiHuy, ...(t.thanhVien || []), t.gsat, t.ldcv].map(normName)).forEach(nm => (by.get(nm) || []).forEach(r => days.forEach((d, i) => {
+      if (coNgay(t, d)) r.d[i].set(k, (r.d[i].get(k) || []).concat(t));
+    })));
+  });
+  return { rows, days };
+}
+function renderNL() {
+  const list = S.me.role === "to_truong" ? [S.me.toDoi] : toDoiNS().filter(isQLTH), sel = $("nlTo"), keep = sel.value;
+  sel.innerHTML = list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+  sel.value = list.includes(keep) ? keep : list[0] || ""; sel.disabled = list.length < 2;
+  const { rows, days } = calcNL(sel.value), today = todayStr();
+  const inp = $("nlNgay"); inp.min = days[0]; inp.max = days[days.length - 1];
+  if (!days.includes(inp.value)) inp.value = days.includes(today) ? today : days[0];
+  const di = days.indexOf(inp.value);
+  const grp = (lb, arr, cls) => `<div class="mb-2"><span class="badge ${cls}">${lb}: ${arr.length}</span> ${arr.length ? arr.join(", ") : '<span class="text-secondary">không có</span>'}</div>`;
+  const nguoi = (r, k) => `${esc(r.name)}${k == null ? "" : ` <a href="#" class="small" data-act="openTask" data-id="${esc(r.d[di].get(k)[0].id)}">xem phiếu</a>`}`;
+  const chua = rows.filter(r => !r.d[di].size);
+  $("nlDay").innerHTML = `<div class="small text-secondary mb-2">${dowDm(inp.value)} · tổ có ${rows.length} người trong danh sách nhân sự</div>`
+    + grp("Chưa được giao việc", chua.map(r => nguoi(r)), "text-bg-danger")
+    + LOAI_CV.map((l, k) => grp(l, rows.filter(r => r.d[di].has(k)).map(r => nguoi(r, k)), "text-bg-light border")).join("");
+  $("nlLegend").textContent = LOAI_CV.map((l, k) => `${LOAI_MA[k]}: ${l}`).join(" · ") + " · ô trống: chưa được giao việc. Cột “Chưa giao” chỉ đếm Thứ Hai đến Thứ Sáu, tính đến hôm nay, chưa trừ ngày lễ.";
+  const cn = days.map(d => [0, 6].includes(new Date(d + "T00:00:00").getDay()));
+  $("nlMonth").innerHTML = `<thead class="table-light"><tr><th class="text-start" style="position:sticky;left:0;z-index:1">Họ và tên</th>${days.map((d, i) => `<th class="${cn[i] ? "text-danger" : ""}">${i + 1}</th>`).join("")}${LOAI_MA.map((x, k) => `<th title="${esc(LOAI_CV[k])}">${x}</th>`).join("")}<th>Chưa giao</th></tr></thead><tbody>`
+    + (rows.length ? rows.map(r => {
+      const tong = LOAI_CV.map((_, k) => r.d.filter(x => x.has(k)).length), thieu = r.d.filter((x, i) => !x.size && !cn[i] && days[i] <= today).length;
+      return `<tr><td class="text-start text-nowrap" style="position:sticky;left:0;background:var(--paper)">${esc(r.name)}</td>${r.d.map((x, i) => {
+        const ks = [...x.keys()].sort((a, b) => a - b), trong = !ks.length && !cn[i] && days[i] <= today;
+        return `<td class="${trong ? "table-danger" : cn[i] ? "table-secondary" : ""}" title="${esc(ks.map(k => LOAI_CV[k]).join(" + "))}">${ks.map(k => LOAI_MA[k]).join("+")}</td>`;
+      }).join("")}${tong.map(v => `<td class="fw-semibold">${v || ""}</td>`).join("")}<td class="fw-bold ${thieu ? "text-danger" : ""}">${thieu}</td></tr>`;
+    }).join("") : `<tr><td colspan="${days.length + 9}">Tổ chưa có người trong danh sách nhân sự.</td></tr>`) + "</tbody>";
+}
+
 // ---------------------------------------------------------------- SỔ NHẬT KÝ
 function nkFiltered() {
   const d = $("fDate").value, td = $("fToDoi").value, st = $("fStatus").value, q = normName($("fQ").value);
   return S.tasks.filter(t => {
-    if (d && t.ngay !== d) return false;
+    if (d && !coNgay(t, d)) return false;
     if (isMgr() && td !== "ALL" && t.toDoi !== td) return false;
+    if (st === "GN" && !isGN(t)) return false;
+    if (["MOI", "NOTDONE", "NOTAPPROVED"].includes(st) && isGN(t)) return false;
     if (st === "MOI" && (isCho(t) || isDuyet(t))) return false;
     if (st === "CHO" && !isCho(t)) return false;
     if (st === "READY" && !isReady(t)) return false;
@@ -1835,23 +1914,23 @@ function jkCard(t) {
     + (S.perms.doiTo && canDoiTo(t) ? `<label class="jk-chk"><input type="checkbox" class="form-check-input chk-to" value="${esc(t.id)}" ${S.selTo.has(t.id) ? "checked" : ""}>Chọn đổi tổ</label>` : "");
   const gps = t.toadoGPS ? `<a class="jk-gps" href="https://maps.google.com/?q=${encodeURIComponent(t.toadoGPS)}" target="_blank" rel="noopener"><i class="bi bi-geo-alt"></i> Bản đồ</a>` : "";
   return `<div class="jk-card ${stCls(t)}" data-row="${esc(t.id)}">
-    <div class="jk-side">${chk}<div class="jk-id">${esc(t.id)}</div><div class="jk-date">${dowDm(t.ngay)}</div><div class="jk-time">${esc(t.gioBatDau)} — ${esc(t.gioKetThuc)}</div>${t.toDoi ? `<span class="jk-to">${esc(t.toDoi)}</span>` : ""}</div>
+    <div class="jk-side">${chk}<div class="jk-id">${esc(t.id)}</div><div class="jk-date">${dowDm(t.ngay)}${t.denNgay ? `<br>đến ${dowDm(t.denNgay)}` : ""}</div><div class="jk-time">${esc(t.gioBatDau)} — ${esc(t.gioKetThuc)}</div>${t.toDoi ? `<span class="jk-to">${esc(t.toDoi)}</span>` : ""}</div>
     <div>
-      <div class="jk-content">${esc(t.noiDung)}</div>
+      <div class="jk-content">${loaiBadge(t)}${esc(t.noiDung)}</div>
       ${t.diaDiem ? `<div class="jk-location"><i class="bi bi-geo-alt"></i> ${esc(t.diaDiem)}</div>` : ""}
       ${atText(t) ? `<div class="jk-at" title="${esc(atText(t))}"><i class="bi bi-shield-exclamation"></i><span class="clamp-4">${esc(atText(t))}</span></div>` : ""}
       ${t.nhanXetLanhDao ? `<div class="jk-note mt-2">${esc(t.nhanXetLanhDao)}</div>` : ""}
     </div>
     <div class="jk-strip">
       <div class="jk-badges">${statusBadge(t)} ${kqBadge(t)}</div>
-      <div class="jk-chtt"><span class="jk-lbl">CHTT</span><b>${esc(t.nguoiChiHuy)}</b>${ot.length ? `<span class="members" title="${esc(ot.join(", "))}">+ ${esc(ot.join(", "))}</span>` : ""}</div>
+      <div class="jk-chtt"><span class="jk-lbl">${tinhTien(t) ? "CHTT" : "Thực hiện"}</span><b>${esc(t.nguoiChiHuy)}</b>${ot.length ? `<span class="members" title="${esc(ot.join(", "))}">+ ${esc(ot.join(", "))}</span>` : ""}</div>
       <div class="jk-km">${Number(t.km) > 0 ? `${nf(t.km)}<span class="u">km</span>` : "—"}</div>
       ${kmWarn(t)}${gps}
       <div class="jk-actions">${actionButtons(t, false)}</div>
     </div>
   </div>`;
 }
-const NK_GROUPS = [["moi", "Mới giao", t => !isCho(t) && !isDuyet(t)], ["cho", "Chờ duyệt", isCho], ["duyet", "Đã duyệt", isDuyet]];
+const NK_GROUPS = [["moi", "Mới giao", t => !isCho(t) && !isDuyet(t) && !isGN(t)], ["cho", "Chờ duyệt", isCho], ["duyet", "Đã duyệt", isDuyet], ["moi", "Ghi nhận", isGN]];
 function renderNK() {
   S.selected.forEach(id => { const t = S.tasks.find(x => x.id === id); if (!t || !isReady(t)) S.selected.delete(id); });
   S.selTo.forEach(id => { const t = S.tasks.find(x => x.id === id); if (!t || !canDoiTo(t)) S.selTo.delete(id); });
@@ -1912,7 +1991,7 @@ function applyPatches(list) { (list || []).forEach(p => S.tasks.filter(x => x.id
 function upsertTask(task) {
   task.thanhVien = task.thanhVien || [];
   const i = S.tasks.findIndex(x => x.id === task.id);
-  if (task.ngay.slice(0, 7) !== S.month) { if (i >= 0) S.tasks.splice(i, 1); toast(`Phiếu ${task.id} thuộc tháng ${my(task.ngay.slice(0, 7))}, không nằm trong kỳ đang xem.`, "info"); return; }
+  if (task.ngay.slice(0, 7) > S.month || denNgay(task).slice(0, 7) < S.month) { if (i >= 0) S.tasks.splice(i, 1); toast(`Phiếu ${task.id} thuộc tháng ${my(task.ngay.slice(0, 7))}, không nằm trong kỳ đang xem.`, "info"); return; }
   if (i >= 0) S.tasks[i] = task; else S.tasks.unshift(task);
 }
 
@@ -1958,29 +2037,29 @@ function openTask(id) {
     <div class="tk-headblk">
       <div class="tk-idbig">${esc(t.id)}</div>
       <div class="tk-title">${esc(t.noiDung)}</div>
-      <div class="tk-hbadges">${statusBadge(t)} ${kqBadge(t)}</div>
+      <div class="tk-hbadges">${loaiBadge(t)}${statusBadge(t)} ${kqBadge(t)}</div>
       <div class="tk-meta-grid">
-        ${mc("Ngày", `${dowDm(t.ngay)}/${String(t.ngay || "").slice(0, 4)}`)}${mc("Giờ công tác", `${esc(t.gioBatDau)} – ${esc(t.gioKetThuc)}`)}
-        ${mc("Chỉ huy trực tiếp", esc(t.nguoiChiHuy))}${mc("Thành viên", `${n} người`)}
+        ${mc("Ngày", t.denNgay ? ngayTxt(t) : `${dowDm(t.ngay)}/${String(t.ngay || "").slice(0, 4)}`)}${mc("Giờ công tác", `${esc(t.gioBatDau)} – ${esc(t.gioKetThuc)}`)}
+        ${mc(tinhTien(t) ? "Chỉ huy trực tiếp" : "Người thực hiện chính", esc(t.nguoiChiHuy))}${mc("Thành viên", `${n} người`)}
         ${mc("Tổ phụ trách", esc(t.toDoi) || "—")}${mc("Người giao", esc(t.nguoiPhanCong) || "—")}
         ${t.gsat || t.ldcv ? mc("Giám sát an toàn", esc(t.gsat) || "—") + mc("Lãnh đạo công việc", esc(t.ldcv) || "—") : ""}
         ${ot.length ? mc("Cùng làm việc", esc(ot.join(", ")), true) : ""}
       </div>
     </div>
-    <div class="safety-block">
+    ${isLuoi(t) || at.length ? `<div class="safety-block">
       <div class="safety-head"><div class="safety-icon">!</div><div><div class="safety-title">Biện pháp an toàn</div><div class="safety-sub">Người lao động phải nắm vững trước khi vào việc</div></div></div>
       ${at.length ? `<ul class="safety-list">${at.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<div class="content-body">—</div>`}
-    </div>
+    </div>` : ""}
     <div class="content-block">
-      <div class="content-head">Địa điểm công tác</div>
+      <div class="content-head">Địa điểm</div>
       <div class="content-body">${esc(t.diaDiem) || "—"}</div>
     </div>
-    <div class="tk-facts">
+    ${isGN(t) ? "" : `<div class="tk-facts">
       ${fact("Km khứ hồi", Number(t.km) > 0 ? `${nf(t.km)}<span class="u">km</span>` : "—", "big")}
       ${fact("Tọa độ GPS", gpsLink, "mono")}
       ${fact("Kết quả", kqBadge(t) || "—")}
       ${fact("Lãnh đạo", ld)}
-    </div>`;
+    </div>`}`;
   $("tkLock").classList.toggle("d-none", !isDuyet(t));
   const ch = $("tkChinh"); ch.classList.toggle("d-none", !t.chinh);
   if (t.chinh) ch.innerHTML = `<i class="bi bi-pencil-fill me-1"></i><b>Tổng hợp đã chỉnh Km:</b> ${nf(t.chinh.kmCu)} → ${nf(t.chinh.kmMoi)} km · ${esc(t.chinh.nguoi)} · ${esc(t.chinh.thoi)}<br><b>Lý do:</b> ${esc(t.chinh.lyDo)}`;
@@ -2003,7 +2082,7 @@ function openTask(id) {
     $("rpKQ").innerHTML = KET_QUA.map((k, i) => `<input type="radio" class="btn-check" name="rpKQ" id="kq${i}" value="${esc(k)}" ${t.ketQua === k ? "checked" : ""}><label class="btn btn-outline-${i === 2 ? "success" : i === 3 ? "danger" : "secondary"}" for="kq${i}">${esc(k)}</label>`).join("");
   }
 
-  const ap = !!S.perms.duyet && !t.luuTru;
+  const ap = !!S.perms.duyet && !t.luuTru && !isGN(t);
   $("tkApprove").classList.toggle("d-none", !ap);
   if (ap) {
     const c1 = Number(t.km) > 0, c2 = isXong(t);
@@ -2081,6 +2160,10 @@ function openTaskForm(id) {
   $("tfToDoi").value = t ? t.toDoi : defaultToDoi(optTo);
   $("tfToDoi").disabled = isTT;
   $("tfNgay").value = t ? t.ngay : todayStr();
+  $("tfDenNgay").value = t ? t.denNgay || "" : "";
+  $("tfLoai").innerHTML = LOAI_CV.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+  $("tfLoai").value = t ? loaiCV(t) : LOAI_CV[0];
+  updLoaiForm();
   $("tfGioBD").value = t ? t.gioBatDau : "07:30";
   $("tfGioKT").value = t ? t.gioKetThuc : "17:00";
   $("tfNoiDung").value = t ? t.noiDung : "";
@@ -2100,6 +2183,23 @@ function openTaskForm(id) {
     $(id).value = cur ? (names.find(n => normName(n) === normName(cur)) || cur) : "";
   });
   showModal("mdTaskForm");
+}
+/** v13: đổi form theo loại công việc. */
+function updLoaiForm() {
+  const l = $("tfLoai").value, luoi = l === LOAI_CV[0], gn = LOAI_CV.indexOf(l) >= 2;
+  $("tfAnToan").required = luoi;
+  $("tfAnToanBox").classList.toggle("d-none", gn);
+  $("tfPcBox").classList.toggle("d-none", gn);
+  $("tfDiaDiem").required = !gn; $("tfNoiDung").required = !gn;
+  $("tfAnToanLbl").textContent = luoi ? "Biện pháp an toàn bắt buộc" : "Biện pháp an toàn (nếu có)";
+  $("tfCHTTLbl").textContent = gn ? "Người thực hiện" : "Chỉ huy trực tiếp (CHTT)";
+  $("tfDenBox").classList.toggle("d-none", !gn);
+  if (!gn) $("tfDenNgay").value = "";
+  $("tfDenNgay").min = $("tfNgay").value;
+  $("tfNgayLbl").textContent = gn ? "Từ ngày" : "Ngày công tác";
+  $("tfLoaiNote").textContent = gn ? "Phiếu ghi nhận: không báo cáo, không cần Lãnh đạo duyệt, không tính tiền phương tiện và phụ cấp TNNB. Nhiều ngày vẫn là một phiếu."
+    : luoi ? "" : "Có tính tiền phương tiện và phụ cấp TNNB như phiếu trên lưới; cần báo cáo Km và Lãnh đạo duyệt.";
+  $("tfLoaiNote").classList.toggle("d-none", luoi);
 }
 /** Tổ mặc định khi giao việc: tổ dùng lần trước → tổ của mình (nếu có ≥2 người) → tổ đông người nhất. */
 function defaultToDoi(list) {
@@ -2134,15 +2234,18 @@ function submitTaskForm(e) {
   const f = $("frmTask");
   if (!f.checkValidity()) { f.classList.add("was-validated"); return toast("Vui lòng nhập đủ các trường bắt buộc", "warning"); }
   const chtt = $("tfCHTT").value;
-  if (!chtt) return toast("Chọn Chỉ huy trực tiếp", "warning");
+  if (!chtt) return toast("Chọn " + $("tfCHTTLbl").textContent, "warning");
+  const den = $("tfDenNgay").value;
+  if (den && den < $("tfNgay").value) return toast("Đến ngày phải bằng hoặc sau ngày bắt đầu", "warning");
   if ($("tfGioKT").value <= $("tfGioBD").value) return toast("Giờ kết thúc phải sau giờ bắt đầu", "warning");
   const payload = {
     id: S.editingId || "", toDoi: $("tfToDoi").value, ngay: $("tfNgay").value, gioBatDau: $("tfGioBD").value, gioKetThuc: $("tfGioKT").value,
-    noiDung: $("tfNoiDung").value.trim(), diaDiem: $("tfDiaDiem").value.trim(), anToan: $("tfAnToan").value.trim(),
+    noiDung: $("tfNoiDung").value.trim(), diaDiem: $("tfDiaDiem").value.trim(), anToan: LOAI_CV.indexOf($("tfLoai").value) >= 2 ? "" : $("tfAnToan").value.trim(),
     nguoiChiHuy: chtt, thanhVien: [chtt, ...S.tfMembers],
-    gsat: $("tfGSAT").value, ldcv: $("tfLDCV").value
+    gsat: $("tfGSAT").value, ldcv: $("tfLDCV").value, loai: $("tfLoai").value
   };
   const editing = !!S.editingId, btn = $("btnTaskSave");
+  payload.denNgay = den;
   try { localStorage.setItem("NK7_LASTTO_" + KEY, payload.toDoi); } catch (_) {}
   const p = editing ? call("apiUpdateTask", [S.token, payload], { btn, text: "Đang lưu...", key: "TF" })
                     : call("apiCreateTask", [S.token, payload, uid()], { btn, text: "Đang lưu...", key: "TF" });
@@ -2289,7 +2392,7 @@ function doImport(btn) {
 function calcQT() {
   const nsBy = new Map(S.nhanSu.map(n => [normName(n.hoTen), n]));
   const map = new Map();
-  S.tasks.filter(t => isDuyet(t) && t.ngay.startsWith(S.month)).forEach(t => {
+  S.tasks.filter(t => isDuyet(t) && tinhTien(t) && t.ngay.startsWith(S.month)).forEach(t => {
     const team = new Map();
     [t.nguoiChiHuy, ...(t.thanhVien || [])].forEach(n => { const k = normName(n); if (k && !team.has(k)) team.set(k, String(n).trim()); });
     team.forEach((name, k) => {
@@ -2405,7 +2508,7 @@ function printNK() {
     <div class="c" style="margin:12px 0"><div class="b" style="font-size:13pt">SỔ PHÂN CÔNG CÔNG VIỆC HÀNG NGÀY</div><div class="i" ${ce}>Đơn vị: ${esc(toName)} — ${ky}</div></div>
     <table class="grid"><thead><tr><th>Ngày</th><th>Địa điểm & Nội dung</th><th>Biện pháp an toàn</th><th>Người giao</th><th>CHTT</th><th>Thành viên</th><th>Giờ BĐ</th><th>Giờ KT</th><th>Tổng</th><th>Kết quả</th><th>Km</th><th>Lãnh đạo duyệt</th></tr>
       <tr class="i">${[1,2,3,4,5,6,7,8,9,10,11,12].map(i => `<th style="font-weight:normal">(${i})</th>`).join("")}</tr></thead>
-    <tbody>${list.length ? list.map(t => `<tr><td class="c" ${ce}>${dmy(t.ngay)}</td><td ${ce}>${esc(t.noiDung)} (${esc(t.diaDiem)})</td><td ${ce}>${esc(t.anToan)}</td><td ${ce}>${esc(t.nguoiPhanCong)}</td>
+    <tbody>${list.length ? list.map(t => `<tr><td class="c" ${ce}>${ngayTxt(t)}</td><td ${ce}>${esc(t.noiDung)}${t.diaDiem ? ` (${esc(t.diaDiem)})` : ""}</td><td ${ce}>${esc(t.anToan)}</td><td ${ce}>${esc(t.nguoiPhanCong)}</td>
       <td class="b" ${ce}>${esc(t.nguoiChiHuy)}</td><td ${ce}>${esc(others(t).join(", "))}</td><td class="c" ${ce}>${esc(t.gioBatDau)}</td><td class="c" ${ce}>${esc(t.gioKetThuc)}</td>
       <td class="c" ${ce}>${durH(t.gioBatDau, t.gioKetThuc)}</td><td class="c" ${ce}>${esc(t.ketQua)}</td><td class="c" ${ce}>${nf(t.km)}</td>
       <td class="i" ${ce}>${isDuyet(t) ? esc(t.nguoiDuyet || "Đã duyệt") + (t.nhanXetLanhDao ? ": " + esc(t.nhanXetLanhDao) : "") : ""}</td></tr>`).join("") : `<tr><td colspan="12" class="c i">Không có phiếu</td></tr>`}</tbody></table>
@@ -2442,10 +2545,10 @@ function exportNK() {
       "Mã phiếu": t.id, "Ngày": dmy(t.ngay), "Tổ/Đội": t.toDoi, "Nội dung": t.noiDung, "Địa điểm": t.diaDiem, "Biện pháp an toàn": t.anToan,
       "Người giao": t.nguoiPhanCong, "CHTT": t.nguoiChiHuy, "Thành viên": others(t).join(", "), "Giờ BĐ": t.gioBatDau, "Giờ KT": t.gioKetThuc,
       "Km": t.km, "GPS": t.toadoGPS, "Kết quả": t.ketQua, "Trạng thái": t.trangThai, "Người duyệt": t.nguoiDuyet, "Ý kiến lãnh đạo": t.nhanXetLanhDao,
-      "Giám sát an toàn": t.gsat || "", "Lãnh đạo công việc": t.ldcv || ""
+      "Giám sát an toàn": t.gsat || "", "Lãnh đạo công việc": t.ldcv || "", "Loại công việc": loaiCV(t), "Đến ngày": t.denNgay ? dmy(t.denNgay) : ""
     }));
     const ws = XLSX.utils.json_to_sheet(data);
-    ws["!cols"] = [14, 11, 14, 40, 26, 40, 18, 18, 26, 8, 8, 7, 22, 15, 13, 18, 30, 20, 20].map(w => ({ wch: w }));
+    ws["!cols"] = [14, 11, 14, 40, 26, 40, 18, 18, 26, 8, 8, 7, 22, 15, 13, 18, 30, 20, 20, 28, 11].map(w => ({ wch: w }));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Nhat_Ky");
     XLSX.writeFile(wb, `So_Nhat_Ky_${S.donVi.maDonVi}_${$("fDate").value || S.month}.xlsx`);
   }).catch(showErr);
@@ -2480,14 +2583,17 @@ function exportQT() {
 
 // ---------------------------------------------------------------- v12: PHỤ CẤP TRÁCH NHIỆM NỘI BỘ (CV 440/PCPT-TCNS+KHVT+TCKT)
 // Bảng lấy trực tiếp từ phiếu ĐÃ DUYỆT của tháng: Chỉ huy trực tiếp + Người giám sát an toàn + Người lãnh đạo công việc.
-// Mỗi người, mỗi ngày: đếm số lượt (1 phiếu giữ 2 vai trò = 2 lượt). Ngày có 1 lượt hưởng mức 1, từ 2 lượt hưởng mức 2.
+// v13 (22/12/2026, theo văn bản 2162/EVNNPC-TC&NS ngày 29/5/2019): đếm theo PHIÊN, mỗi phiếu là 1 phiên dù một người giữ mấy chức danh.
+// Ngày có 1 phiên hưởng mức 1, từ 2 phiên hưởng mức 2. Khảo sát chỉ có 1 người đi: không tính. Người ngoài danh sách nhân sự: hiện tên để rà soát, không cộng tiền.
 const PC_DEF = { muc1: 10000, muc2: 20000, ky: {}, cv: "(Theo công văn số 440/PCPT-TCNS+KHVT+TCKT ngày 21 tháng 07 năm 2025)" };
 const pcCfg = () => Object.assign({}, PC_DEF, S.pc || {}, { ky: Object.assign({}, (S.pc && S.pc.ky) || {}) });
 const pcStaff = () => S.nhanSu.filter(n => n.trangThai !== "Nghi_Viec");
 function pcCanon(n) { const k = normName(n); if (!k) return ""; const h = S.nhanSu.find(x => normName(x.hoTen) === k); return h ? h.hoTen : String(n).replace(/\s+/g, " ").trim(); }
 const pcInStaff = n => { const k = normName(n); return !k || pcStaff().some(x => normName(x.hoTen) === k); };
+/** Khảo sát chỉ có 1 người đi (không có đơn vị công tác để chỉ huy) → không tính phụ cấp TNNB, vẫn tính tiền phương tiện. */
+const ksMotNguoi = t => !isLuoi(t) && new Set([t.nguoiChiHuy, ...(t.thanhVien || []), t.gsat, t.ldcv].map(normName).filter(Boolean)).size < 2;
 function pcTasks() {
-  return S.tasks.filter(t => isDuyet(t) && String(t.ngay).startsWith(S.month))
+  return S.tasks.filter(t => isDuyet(t) && tinhTien(t) && !ksMotNguoi(t) && String(t.ngay).startsWith(S.month))
     .sort((a, b) => (a.ngay + a.gioBatDau + a.id).localeCompare(b.ngay + b.gioBatDau + b.id));
 }
 const pcVal = (t, f) => { const e = S.pcEdits.get(t.id); return e && f in e ? e[f] : (t[f] || ""); };
@@ -2496,25 +2602,25 @@ function calcPC() {
   const P = new Map();
   list.forEach(t => {
     const day = Number(String(t.ngay).slice(8, 10));
-    [t.nguoiChiHuy, t.gsat, t.ldcv].forEach(n => {
-      n = pcCanon(n); if (!n) return;
+    new Set([t.nguoiChiHuy, t.gsat, t.ldcv].map(pcCanon).filter(Boolean)).forEach(n => {   // 1 phiếu = 1 phiên cho mỗi người
       if (!P.has(n)) P.set(n, { name: n, d: Array(nd + 1).fill(0) });
       P.get(n).d[day]++;
     });
   });
   const order = new Map(S.nhanSu.map((x, i) => [x.hoTen, i]));
-  const rows = [...P.values()].map(p => {
+  const all = [...P.values()].map(p => {
     let tong = 0, n1 = 0, n2 = 0;
     for (let i = 1; i <= nd; i++) { tong += p.d[i]; if (p.d[i] === 1) n1++; else if (p.d[i] > 1) n2++; }
     const ns = S.nhanSu.find(x => x.hoTen === p.name);
     return Object.assign(p, { tong, n1, n2, tien: n1 * c.muc1 + n2 * c.muc2, chucDanh: ns ? ns.chucDanh || "" : "", ngoai: !ns });
   }).sort((a, b) => ((order.has(a.name) ? order.get(a.name) : 1e6) - (order.has(b.name) ? order.get(b.name) : 1e6)) || a.name.localeCompare(b.name, "vi"));
+  const rows = all.filter(r => !r.ngoai), ngoai = all.filter(r => r.ngoai);   // người ngoài danh sách: không vào biểu thanh toán
   rows.forEach((r, i) => r.tt = i + 1);
   const sum = rows.reduce((s, r) => ({ tong: s.tong + r.tong, n1: s.n1 + r.n1, n2: s.n2 + r.n2, tien: s.tien + r.tien }), { tong: 0, n1: 0, n2: 0, tien: 0 });
-  return { list, rows, sum, nd, c };
+  return { list, rows, ngoai, sum, nd, c };
 }
 function renderPC() {
-  const { list, rows, sum, nd, c } = calcPC();
+  const { list, rows, ngoai, sum, nd, c } = calcPC();
   $("pcMonth").textContent = my(S.month); $("pcM1").textContent = nf(c.muc1); $("pcM2").textContent = nf(c.muc2); $("pcCV").textContent = c.cv;
   document.querySelectorAll(".pcM1t").forEach(x => x.textContent = nf(c.muc1)); document.querySelectorAll(".pcM2t").forEach(x => x.textContent = nf(c.muc2));
   ["btnPCx", "btnPCp1", "btnPCp2"].forEach(id => { $(id).disabled = !list.length; $(id).title = list.length ? "" : "Tháng này chưa có phiếu đã duyệt"; });
@@ -2523,24 +2629,25 @@ function renderPC() {
   [$("pcKyLap"), $("pcKyTruong")].forEach(x => { x.readOnly = !canEdit; });
   if (document.activeElement !== $("pcKyLap")) $("pcKyLap").value = c.ky.lap || "";
   if (document.activeElement !== $("pcKyTruong")) $("pcKyTruong").value = c.ky.truong || "";
-  const pending = S.tasks.filter(t => !isDuyet(t) && String(t.ngay).startsWith(S.month)).length;
-  const thieu = list.filter(t => !t.gsat && !t.ldcv).length, ngoai = rows.filter(r => r.ngoai).length;
+  const pending = S.tasks.filter(t => !isDuyet(t) && !isGN(t) && String(t.ngay).startsWith(S.month)).length;
+  const thieu = list.filter(t => !t.gsat && !t.ldcv).length, ks1 = S.tasks.filter(t => isDuyet(t) && tinhTien(t) && ksMotNguoi(t) && String(t.ngay).startsWith(S.month)).length;
   const w = [];
   if (pending) w.push(`Còn <b>${pending}</b> phiếu trong tháng chưa duyệt nên <b>chưa tính</b> vào bảng.`);
   if (thieu) w.push(`<b>${thieu}</b> phiếu đã duyệt chưa có cả người giám sát an toàn lẫn người lãnh đạo công việc.`);
-  if (ngoai) w.push(`<b>${ngoai}</b> người được tính không có trong danh sách nhân sự của đơn vị (đánh dấu "ngoài danh sách").`);
+  if (ks1) w.push(`<b>${ks1}</b> phiếu khảo sát chỉ có 1 người đi nên không tính phụ cấp TNNB.`);
+  if (ngoai.length) w.push(`<b>${ngoai.length}</b> người không có trong danh sách nhân sự của đơn vị nên <b>không cộng tiền</b>, không vào biểu in: ${ngoai.map(r => esc(r.name)).join(", ")}.`);
   $("pcWarn").innerHTML = w.length ? `<div class="alert alert-warning py-2 small mb-2">${w.join("<br>")}</div>` : "";
   $("pcStats").innerHTML = `
     <div class="bp-stat ink"><div class="lbl">Phiếu đã duyệt</div><div class="val">${nf(list.length)}</div><div class="note">trong tháng ${my(S.month)}</div></div>
-    <div class="bp-stat"><div class="lbl">Người được hưởng</div><div class="val">${nf(rows.length)}</div><div class="note">${nf(sum.tong)} lượt tham gia</div></div>
+    <div class="bp-stat"><div class="lbl">Người được hưởng</div><div class="val">${nf(rows.length)}</div><div class="note">${nf(sum.tong)} phiên tham gia</div></div>
     <div class="bp-stat sage"><div class="lbl">Ngày công</div><div class="val">${nf(sum.n1 + sum.n2)}</div><div class="note">${nf(sum.n1)} ngày mức 1 · ${nf(sum.n2)} ngày mức 2</div></div>
     <div class="bp-stat sage"><div class="lbl">Tổng tiền</div><div class="val">${nf(sum.tien)}<span class="u">đ</span></div><div class="note">theo Biểu mẫu 01</div></div>`;
   $("dlPcNames").innerHTML = pcStaff().map(n => `<option value="${esc(n.hoTen)}">${esc(n.chucDanh || n.toDoi || "")}</option>`).join("");
   renderPCList();
   // Bảng thống kê theo ngày
   const days = Array.from({ length: nd }, (_, i) => i + 1);
-  $("pcMatrix").innerHTML = rows.length ? `<thead class="table-light"><tr><th>STT</th><th class="text-start" style="min-width:160px">Họ và tên</th>${days.map(d => `<th>${d}</th>`).join("")}<th>Tổng lượt</th><th>Ngày 1 lượt</th><th>Ngày ≥2 lượt</th><th>Thành tiền</th></tr></thead>
-    <tbody>${rows.map(r => `<tr><td>${r.tt}</td><td class="text-start fw-semibold text-nowrap">${esc(r.name)}${r.ngoai ? ' <span class="badge text-bg-secondary">ngoài danh sách</span>' : ""}</td>${days.map(d => `<td class="${r.d[d] > 1 ? "table-warning fw-bold" : ""}">${r.d[d] || ""}</td>`).join("")}<td class="fw-semibold">${r.tong}</td><td>${r.n1}</td><td>${r.n2}</td><td class="text-end fw-semibold">${nf(r.tien)}</td></tr>`).join("")}
+  $("pcMatrix").innerHTML = rows.length + ngoai.length ? `<thead class="table-light"><tr><th>STT</th><th class="text-start" style="min-width:160px">Họ và tên</th>${days.map(d => `<th>${d}</th>`).join("")}<th>Tổng phiên</th><th>Ngày 1 phiên</th><th>Ngày ≥2 phiên</th><th>Thành tiền</th></tr></thead>
+    <tbody>${rows.concat(ngoai).map(r => `<tr><td>${r.tt || ""}</td><td class="text-start fw-semibold text-nowrap">${esc(r.name)}${r.ngoai ? ' <span class="badge text-bg-secondary">ngoài danh sách</span>' : ""}</td>${days.map(d => `<td class="${r.d[d] > 1 ? "table-warning fw-bold" : ""}">${r.d[d] || ""}</td>`).join("")}<td class="fw-semibold">${r.tong}</td><td>${r.n1}</td><td>${r.n2}</td><td class="text-end fw-semibold">${r.ngoai ? "không cộng" : nf(r.tien)}</td></tr>`).join("")}
     <tr class="table-secondary fw-bold"><td colspan="${nd + 2}">TỔNG CỘNG</td><td>${nf(sum.tong)}</td><td>${nf(sum.n1)}</td><td>${nf(sum.n2)}</td><td class="text-end">${nf(sum.tien)}</td></tr></tbody>`
     : `<tbody><tr><td class="text-secondary py-4">Chưa có phiếu nào được duyệt trong tháng ${my(S.month)}.</td></tr></tbody>`;
   // Biểu mẫu 01
@@ -2605,7 +2712,7 @@ function savePc(btn) {
 function savePcMuc(btn) {
   const a = Number($("pcMuc1").value), b = Number($("pcMuc2").value);
   if (!($("pcMuc1").value !== "" && a >= 0) || !($("pcMuc2").value !== "" && b >= 0)) return toast("Mức phụ cấp không hợp lệ", "warning");
-  confirmBox(`Đặt mức phụ cấp chung toàn công ty: ngày 1 lượt ${nf(a)} đ, ngày từ 2 lượt ${nf(b)} đ?`, { ok: "Lưu mức" }).then(ok => {
+  confirmBox(`Đặt mức phụ cấp chung toàn công ty: ngày 1 phiên ${nf(a)} đ, ngày từ 2 phiên ${nf(b)} đ?`, { ok: "Lưu mức" }).then(ok => {
     if (!ok) return;
     call("apiPcMucSet", [S.token, a, b], { btn, text: "Đang lưu...", key: "PCMUC" }).then(res => { S.pc = res.pc; persist(); renderPC(); toast("Đã lưu mức phụ cấp"); }).catch(showErr);
   });
@@ -2647,8 +2754,8 @@ function printPC02() {
       <tr><th>Người chỉ huy trực tiếp ĐV công tác</th><th>Người giám sát an toàn</th><th>Người lãnh đạo công việc</th></tr></thead>
     <tbody>${list.map((t, i) => `<tr><td class="c">${i + 1}</td><td ${ce}>${esc(t.id)}</td><td class="c">${dmy(t.ngay)}</td><td ${ce}>${esc(t.nguoiChiHuy)}</td><td ${ce}>${esc(t.gsat || "")}</td><td ${ce}>${esc(t.ldcv || "")}</td><td ${ce}></td></tr>`).join("")}</tbody></table>
     <div style="page-break-before:always"></div>
-    <div class="b c" style="margin:8px 0">THỐNG KÊ SỐ LƯỢT THAM GIA THEO NGÀY — THÁNG ${my(S.month)}</div>
-    <table class="grid" style="font-size:7.5pt"><thead><tr><th>STT</th><th>Họ và tên</th>${days.map(d => `<th>${d}</th>`).join("")}<th>Tổng</th><th>Ngày 1 lượt</th><th>Ngày ≥2 lượt</th><th>Thành tiền</th></tr></thead>
+    <div class="b c" style="margin:8px 0">THỐNG KÊ SỐ PHIÊN THAM GIA THEO NGÀY — THÁNG ${my(S.month)}</div>
+    <table class="grid" style="font-size:7.5pt"><thead><tr><th>STT</th><th>Họ và tên</th>${days.map(d => `<th>${d}</th>`).join("")}<th>Tổng</th><th>Ngày 1 phiên</th><th>Ngày ≥2 phiên</th><th>Thành tiền</th></tr></thead>
     <tbody>${rows.map(r => `<tr><td class="c">${r.tt}</td><td class="b">${esc(r.name)}</td>${days.map(d => `<td class="c">${r.d[d] || ""}</td>`).join("")}<td class="c">${r.tong}</td><td class="c">${r.n1}</td><td class="c">${r.n2}</td><td class="r">${nf(r.tien)}</td></tr>`).join("")}
       <tr class="b"><td></td><td class="c">TỔNG CỘNG</td>${days.map(() => "<td></td>").join("")}<td class="c">${nf(sum.tong)}</td><td class="c">${nf(sum.n1)}</td><td class="c">${nf(sum.n2)}</td><td class="r">${nf(sum.tien)}</td></tr></tbody></table>
     ${pcSign()}</div>`;
@@ -2678,8 +2785,8 @@ function exportPC() {
     w2["!merges"] = [1, 2, 4, 5, 6].map(r => M(r, 0, r, 6)).concat([M(8, 0, 9, 0), M(8, 1, 9, 1), M(8, 2, 9, 2), M(8, 3, 8, 5), M(8, 6, 9, 6)]);
     w2["!cols"] = [6, 22, 12, 26, 26, 26, 14].map(x => ({ wch: x }));
     // Biểu mẫu 02 — thống kê theo ngày
-    const W = nd + 6, a3 = head("BIỂU MẪU 02", "THỐNG KÊ SỐ LƯỢT THAM GIA THEO NGÀY", W);
-    a3.push(["STT", "Họ và tên", ...days, "Tổng lượt", "Số ngày 1 lượt", "Số ngày từ 2 lượt", "Thành tiền (đ)"]);
+    const W = nd + 6, a3 = head("BIỂU MẪU 02", "THỐNG KÊ SỐ PHIÊN THAM GIA THEO NGÀY", W);
+    a3.push(["STT", "Họ và tên", ...days, "Tổng phiên", "Số ngày 1 phiên", "Số ngày từ 2 phiên", "Thành tiền (đ)"]);
     rows.forEach(r => a3.push([r.tt, r.name, ...days.map(d => r.d[d] || ""), r.tong, r.n1, r.n2, r.tien]));
     a3.push(["", "TỔNG CỘNG", ...days.map(() => ""), sum.tong, sum.n1, sum.n2, sum.tien]);
     const w3 = XLSX.utils.aoa_to_sheet(a3);
@@ -2913,6 +3020,8 @@ function bindEvents() {
   $("unQ").addEventListener("input", debounce(renderUnits, 150));
   $("frmTask").addEventListener("submit", submitTaskForm);
   $("tfToDoi").addEventListener("change", renderMemberPicker);
+  ["nlTo", "nlNgay"].forEach(id => $(id).addEventListener("change", renderNL));
+  ["tfLoai", "tfNgay", "tfDenNgay"].forEach(id => $(id).addEventListener("change", updLoaiForm));
   $("tfBorrow").addEventListener("change", renderMemberPicker);
   $("tfCHTT").addEventListener("change", () => { S.tfCHTT = $("tfCHTT").value; renderMemberPicker(); });
   $("tfMemQ").addEventListener("input", debounce(renderMemberPicker, 150));
