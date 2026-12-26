@@ -666,6 +666,7 @@
     <button class="bp-nav-item" data-view="nhanluc" data-perm="nhanLuc"><i class="bi bi-calendar3"></i>Nhân lực</button>
     <button class="bp-nav-item" data-view="quyettoan" data-perm="quyetToan"><i class="bi bi-cash-coin"></i>Quyết toán</button>
     <button class="bp-nav-item" data-view="phucap" data-perm="pcXem"><i class="bi bi-award"></i>Phụ cấp TNNB</button>
+    <button class="bp-nav-item" data-view="tonghop" data-perm="tongHop"><i class="bi bi-table"></i>Tổng hợp công ty</button>
     <button class="bp-nav-item" data-view="nhansu" data-perm="nhanSu"><i class="bi bi-people"></i>Nhân sự &amp; Cấu hình<span class="count" id="cntNS"></span></button>
     <div class="bp-side-foot">
       <div class="bp-side-sync"><span id="syncStatus" class="badge"></span></div>
@@ -737,6 +738,7 @@
       <li class="nav-item" data-perm="nhanLuc"><button class="nav-link" data-view="nhanluc"><i class="bi bi-calendar3 me-1"></i>Nhân lực</button></li>
       <li class="nav-item" data-perm="quyetToan"><button class="nav-link" data-view="quyettoan"><i class="bi bi-cash-coin me-1"></i>Quyết toán</button></li>
       <li class="nav-item" data-perm="pcXem"><button class="nav-link" data-view="phucap"><i class="bi bi-award me-1"></i>Phụ cấp TNNB</button></li>
+      <li class="nav-item" data-perm="tongHop"><button class="nav-link" data-view="tonghop"><i class="bi bi-table me-1"></i>Tổng hợp</button></li>
       <li class="nav-item" data-perm="nhanSu"><button class="nav-link" data-view="nhansu"><i class="bi bi-people me-1"></i>Nhân sự & Cấu hình</button></li>
       <li class="nav-item ms-auto" data-perm="importEcp"><button class="btn btn-outline-primary fw-semibold" data-act="importEcp"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import ECP</button></li>
       <li class="nav-item" data-perm="giaoViec"><button class="btn btn-success fw-bold" data-act="newTask"><i class="bi bi-plus-circle me-1"></i>Giao việc mới</button></li>
@@ -859,6 +861,7 @@
         </div>
       </div>
       <div id="qtStats" class="bp-stats"></div>
+      <div class="js-chot"></div>
       <div id="qtBm"></div>
       <div id="qtWarn"></div>
       <div class="card border-0 shadow-sm">
@@ -914,6 +917,7 @@
         </div>
       </div>
       <div id="pcStats" class="bp-stats"></div>
+      <div class="js-chot"></div>
       <div id="pcWarn"></div>
       <div class="card border-0 shadow-sm mb-3">
         <div class="card-header bg-white d-flex flex-wrap gap-2 align-items-center">
@@ -954,12 +958,69 @@
       </div>
     </section>
 
+    <!-- ===== v14: TỔNG HỢP TOÀN CÔNG TY (Tiền lương; Quản trị tối cao chỉ xem) ===== -->
+    <section id="view-tonghop" class="view d-none">
+      <div class="card border-0 shadow-sm mb-2">
+        <div class="card-body py-2 d-flex flex-wrap gap-2 align-items-center">
+          <div class="me-auto">
+            <div class="fw-bold text-uppercase small">Tổng hợp thanh toán toàn công ty</div>
+            <div class="small text-secondary">Tháng <b id="thMonth"></b> · Chỉ lấy số liệu đơn vị <b>đã chốt</b></div>
+          </div>
+          <button class="btn btn-sm btn-light" data-act="thTai"><i class="bi bi-arrow-clockwise me-1"></i>Tải lại</button>
+          <button class="btn btn-sm btn-success" id="btnTHx" data-act="exportTH" data-perm="xuatTongHop"><i class="bi bi-file-earmark-excel me-1"></i>Xuất Excel theo mẫu</button>
+        </div>
+      </div>
+      <div id="thStats" class="bp-stats"></div>
+      <div id="thWarn"></div>
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white d-flex flex-wrap gap-2 align-items-center">
+          <span class="fw-bold small text-uppercase me-auto">Trạng thái chốt và số liệu từng đơn vị</span>
+          <select id="thLoc" class="form-select form-select-sm w-auto" aria-label="Lọc trạng thái"><option value="">Tất cả đơn vị</option><option value="CHUA">Chưa chốt</option><option value="DA">Đã chốt</option></select>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm mb-0 text-center align-middle small">
+            <thead class="table-light">
+              <tr><th rowspan="2">STT</th><th rowspan="2" class="text-start" style="min-width:170px">Đơn vị</th><th rowspan="2" style="min-width:170px">Trạng thái</th>
+                <th colspan="3">Hao mòn phương tiện</th><th colspan="3">Hỗ trợ xăng xe</th><th rowspan="2">Cộng phương tiện</th><th colspan="3">Phụ cấp TNNB</th><th rowspan="2" data-perm="moChot"></th></tr>
+              <tr><th>Ngày công</th><th>Đơn giá</th><th>Thành tiền</th><th>Km</th><th>Đơn giá</th><th>Thành tiền</th><th>Ngày mức 1</th><th>Ngày mức 2</th><th>Thành tiền</th></tr>
+            </thead>
+            <tbody id="tbTH"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white"><div class="fw-bold small text-uppercase">Đơn vị ngoài Sổ nhật ký</div><div class="small text-secondary">Tiền lương nhập tay theo tháng. Ô để trống là chưa có số.</div></div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm mb-0 text-center align-middle small">
+            <thead class="table-light"><tr><th class="text-start" style="min-width:200px">Đơn vị</th><th>Tiền hao mòn (đ)</th><th>Tiền xăng xe (đ)</th><th>TNNB: ngày mức 1</th><th>TNNB: ngày mức 2</th><th>Tiền TNNB (đ)</th></tr></thead>
+            <tbody id="tbTHN"></tbody>
+          </table>
+        </div>
+        <div class="card-body py-2 text-end" data-perm="nhapTay"><button class="btn btn-sm btn-primary fw-semibold" data-act="saveTay"><i class="bi bi-save me-1"></i>Lưu số nhập tay</button></div>
+      </div>
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white"><div class="fw-bold small text-uppercase">Đơn giá hao mòn và khoán xăng</div>
+          <div class="small text-secondary">Đơn giá đang áp dụng cho tháng <b id="dgMonth"></b>. Đơn vị chỉ xem, không sửa được.</div></div>
+        <div class="card-body py-2 row g-2 align-items-end" data-perm="donGia">
+          <div class="col-sm-3"><label class="form-label small fw-semibold mb-1" for="dgTu">Áp dụng từ tháng</label><input type="month" id="dgTu" class="form-control form-control-sm"></div>
+          <div class="col-sm-6"><label class="form-label small fw-semibold mb-1" for="dgGhiChu">Căn cứ / ghi chú</label><input id="dgGhiChu" class="form-control form-control-sm" maxlength="300" placeholder="Không bắt buộc"></div>
+          <div class="col-sm-3"><button class="btn btn-sm btn-primary fw-semibold w-100" data-act="saveDG" id="btnDG" disabled><i class="bi bi-save me-1"></i>Lưu <span id="dgN">0</span> thay đổi</button></div>
+        </div>
+        <div class="table-responsive" style="max-height:60vh">
+          <table class="table table-bordered table-sm mb-0 text-center align-middle small">
+            <thead class="table-light" style="position:sticky;top:0;z-index:1"><tr><th>STT</th><th class="text-start">Đơn vị</th><th>Hao mòn (đ/ngày)</th><th>Khoán xăng (đ/km)</th><th>Áp dụng từ</th><th>Người sửa</th></tr></thead>
+            <tbody id="tbDG"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== NHÂN SỰ & CẤU HÌNH ===== -->
     <section id="view-nhansu" class="view d-none">
       <div class="row g-3 mb-3">
         <div class="col-lg-7" data-perm="cauHinh">
           <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-bold small text-uppercase text-primary"><i class="bi bi-sliders me-1"></i>Cấu hình trụ sở & đơn giá quyết toán</div>
+            <div class="card-header bg-white fw-bold small text-uppercase text-primary"><i class="bi bi-sliders me-1"></i>Cấu hình trụ sở</div>
             <div class="card-body">
               <form id="frmCfg" class="row g-2" novalidate>
                 <div class="col-12">
@@ -969,9 +1030,10 @@
                     <button class="btn btn-outline-success" type="button" data-act="cfgGPS" title="Lấy vị trí hiện tại (khi đang đứng tại trụ sở)"><i class="bi bi-crosshair"></i></button>
                   </div>
                 </div>
-                <div class="col-4"><label class="form-label small fw-semibold mb-1" for="cfgHM">Hao mòn (đ/ngày)</label><input type="number" id="cfgHM" class="form-control" min="0" required></div>
-                <div class="col-4"><label class="form-label small fw-semibold mb-1" for="cfgXang">Khoán xăng (đ/km)</label><input type="number" id="cfgXang" class="form-control" min="0" required></div>
+                <div class="col-4"><label class="form-label small fw-semibold mb-1" for="cfgHM">Hao mòn (đ/ngày)</label><input type="number" id="cfgHM" class="form-control" disabled></div>
+                <div class="col-4"><label class="form-label small fw-semibold mb-1" for="cfgXang">Khoán xăng (đ/km)</label><input type="number" id="cfgXang" class="form-control" disabled></div>
                 <div class="col-4"><label class="form-label small fw-semibold mb-1" for="cfgHeSo">Hệ số uốn lượn</label><input type="number" step="0.05" min="1" max="3" id="cfgHeSo" class="form-control" required></div>
+                <div class="col-12 small text-secondary">Đơn giá hao mòn và khoán xăng do Tiền lương quản lý chung, đơn vị chỉ xem.</div>
                 <div class="col-12 d-none" id="superBox">
                   <div class="row g-2 p-2 rounded bg-warning-subtle border border-warning-subtle">
                     <div class="col-sm-6"><label class="form-label small fw-bold mb-1" for="cfgTrangThai"><i class="bi bi-lock me-1"></i>Trạng thái đơn vị</label>
@@ -1030,6 +1092,7 @@
     <button data-view="nhanluc" data-perm="nhanLuc"><i class="bi bi-calendar3"></i>Nhân lực</button>
     <button data-view="quyettoan" data-perm="quyetToan"><i class="bi bi-cash-coin"></i>Quyết toán</button>
     <button data-view="phucap" data-perm="pcXem"><i class="bi bi-award"></i>Phụ cấp</button>
+    <button data-view="tonghop" data-perm="tongHop"><i class="bi bi-table"></i>Tổng hợp</button>
     <button data-view="nhansu" data-perm="nhanSu"><i class="bi bi-people"></i>Nhân sự</button>
   </nav>
   <button class="btn btn-success fab d-md-none" data-act="newTask" data-perm="giaoViec" aria-label="Giao việc mới"><i class="bi bi-plus-lg"></i></button>
@@ -1271,6 +1334,30 @@
   </div>
 </div>
 
+<!-- ============ v14: CHỐT THÁNG / MỞ CHỐT ============ -->
+<div class="modal fade" id="mdChot" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold">Chốt số liệu tháng <span id="chMonth"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+      <div class="modal-body small" id="chBody"></div>
+      <div class="modal-footer py-2"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button><button type="button" class="btn btn-primary fw-bold" id="btnChot" data-act="chotLam"><i class="bi bi-lock-fill me-1"></i>Chốt tháng</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="mdMoChot" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header py-2"><h5 class="modal-title fs-6 fw-bold">Mở chốt: <span id="mcTen"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+      <div class="modal-body small">
+        <p class="mb-2">Đơn vị sẽ sửa được số liệu tháng <b id="mcMonth"></b> và phải chốt lại. Số liệu của đơn vị không còn trong bảng tổng hợp cho đến khi chốt lại.</p>
+        <label class="form-label fw-semibold mb-1" for="mcLyDo">Lý do mở chốt (bắt buộc)</label>
+        <textarea id="mcLyDo" class="form-control" rows="2" maxlength="300"></textarea>
+      </div>
+      <div class="modal-footer py-2"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button type="button" class="btn btn-danger fw-bold" data-act="moChotLam">Mở chốt</button></div>
+    </div>
+  </div>
+</div>
+
 <!-- ============ MODAL: HƯỚNG DẪN CÀI APP ============ -->
 <div class="modal fade" id="mdInstall" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
@@ -1313,9 +1400,10 @@ const COMPANY = "CÔNG TY ĐIỆN LỰC PHÚ THỌ";
 const CV_NOTE = "(Kèm theo Công văn số ....../PCPT-TCNS+TCKT +KHVT ngày .../7/2025)";
 const LIB_CHART = "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js";
 const LIB_XLSX = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+const LIB_ZIP = "https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js";
 const KET_QUA = ["Chưa thực hiện", "Đang thực hiện", "Đã hoàn thành", "Tồn tại / Hoãn"];
 const AT_CHIPS = ["Cắt điện, có biện pháp chống đóng điện trở lại", "Kiểm tra không còn điện", "Đặt tiếp địa di động 2 phía", "Treo biển báo, rào chắn khu vực", "Trang bị đủ BHLĐ, dây an toàn", "Có người giám sát an toàn"];
-const APP_VER = "v13-blueprint2 · 22/12/2026 · đợt 13";
+const APP_VER = "v14-tonghop · 26/12/2026 · đợt 14";
 // v13: loại công việc. 2 loại đầu tính tiền phương tiện và phụ cấp TNNB; các loại còn lại là phiếu ghi nhận (không báo cáo, không duyệt, chỉ lưu vết).
 const LOAI_CV = ["Trên lưới", "Khảo sát, kiểm tra hiện trường", "Đi học, đào tạo", "Biệt phái", "Nghỉ phép", "Nghỉ ốm", "Khác"];
 const LOAI_MA = ["L", "KS", "ĐH", "BP", "P", "Ô", "K"];
@@ -1330,7 +1418,7 @@ const S = {
   curTask: null, editingId: null, tfMembers: new Set(), editingUser: null, ecp: [], cfgDirty: false, dashInit: false,
   real: null, viewAs: null
 };
-const PERMS_C = { nhanLuc: [], giaoViec: ["lanh_dao", "to_truong"], importEcp: ["lanh_dao", "to_truong", "tong_hop"], doiTo: [], pcXem: ["lanh_dao", "tong_hop", "tien_luong"], pcSua: ["tong_hop"], pcMuc: [], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"], moQuyenKm: [], suaKm: [] };
+const PERMS_C = { chot: ["tong_hop"], tongHop: [], xuatTongHop: [], moChot: [], donGia: [], nhapTay: [], nhanLuc: [], giaoViec: ["lanh_dao", "to_truong"], importEcp: ["lanh_dao", "to_truong", "tong_hop"], doiTo: [], pcXem: ["lanh_dao", "tong_hop", "tien_luong"], pcSua: ["tong_hop"], pcMuc: [], duyet: ["lanh_dao"], xoa: ["lanh_dao"], nhanSu: ["lanh_dao", "tong_hop"], cauHinh: ["lanh_dao"], luuTru: ["lanh_dao", "tong_hop"], quyetToan: ["lanh_dao", "tong_hop"], moQuyenKm: [], suaKm: [] };
 function roleKey(vt) {
   const v = String(vt || "").normalize("NFC").toLowerCase();
   if (v.includes("lãnh đạo") || v.includes("giám đốc")) return "lanh_dao";
@@ -1476,7 +1564,7 @@ function clearSession() { S.token = null; try { localStorage.removeItem(LS.token
 function persist() {
   if (S.token) setSync("ok");
   if (S.month !== curMonth() || S.viewAs) return;
-  try { localStorage.setItem(LS.data, JSON.stringify({ at: Date.now(), res: { me: S.me, perms: S.perms, donVi: S.donVi, nhanSu: S.nhanSu, tasks: S.tasks, month: S.month, archivedYears: S.archivedYears } })); } catch (_) {}
+  try { localStorage.setItem(LS.data, JSON.stringify({ at: Date.now(), res: { me: S.me, perms: S.perms, donVi: S.donVi, nhanSu: S.nhanSu, tasks: S.tasks, month: S.month, archivedYears: S.archivedYears, pc: S.pc, chot: S.chot } })); } catch (_) {}
 }
 function readCache() {
   try { const o = JSON.parse(localStorage.getItem(LS.data) || "null"); if (o && Date.now() - o.at < 12 * 3600e3 && o.res.month === curMonth()) return o.res; } catch (_) {}
@@ -1535,13 +1623,14 @@ function refresh(silent = true, btn = null) {
 }
 
 function applyData(res, fromCache) {
-  S.me = res.me; S.perms = res.perms || {}; S.donVi = res.donVi || {}; S.nhanSu = res.nhanSu || []; S.pc = res.pc || null;
+  S.me = res.me; S.perms = res.perms || {}; S.donVi = res.donVi || {}; S.nhanSu = res.nhanSu || []; S.pc = res.pc || null; S.chot = res.chot || null;
   S.tasks = (res.tasks || []).map(t => Object.assign(t, { thanhVien: Array.isArray(t.thanhVien) ? t.thanhVien : [], km: Number(t.km) || 0 }));
   S.month = res.month || S.month; S.archivedYears = res.archivedYears || [];
   S.loadedAt = fromCache ? 0 : Date.now();
   if (!fromCache) { S.ver = res.ver || null; S.verMonth = S.month; }
   S.real = { me: res.me, perms: res.perms };
   if (S.real.me.role !== "super") S.viewAs = null;
+  if (S.real.me.role === "tien_luong" && !S.tlVao) { S.tlVao = true; S.view = "tonghop"; }   // v14: Tiền lương vào thẳng bảng tổng hợp
   applyViewAs();
   $("inpMonth").value = S.month; updMonthLabel();
   setSync(fromCache ? "cache" : "ok");
@@ -1606,7 +1695,7 @@ function updMonthLabel() {
   const p = String(S.month || "").split("-"); if (p.length !== 2) return;
   $("lblMonth").innerHTML = `Tháng <em>${VI_MONTH[+p[1] - 1] || p[1]}</em> ${p[0]}`;
 }
-const PAGE_HEAD = { nhanluc: ["Nhân lực", "Nhân lực <em>trong tổ</em> tháng {m}"], phucap: ["Phụ cấp TNNB", "Phụ cấp <em>trách nhiệm nội bộ</em> tháng {m}"], dashboard: ["Tổng quan", "Tổng quan <em>tháng {m}</em>"], nhatky: ["Sổ nhật ký", "Nhật ký <em>công tác</em> tháng {m}"], quyettoan: ["Quyết toán", "Quyết toán <em>phương tiện</em> tháng {m}"], nhansu: ["Nhân sự & Cấu hình", "Nhân sự <em>&amp; cấu hình</em>"] };
+const PAGE_HEAD = { tonghop: ["Tổng hợp công ty", "Tổng hợp <em>toàn công ty</em> tháng {m}"], nhanluc: ["Nhân lực", "Nhân lực <em>trong tổ</em> tháng {m}"], phucap: ["Phụ cấp TNNB", "Phụ cấp <em>trách nhiệm nội bộ</em> tháng {m}"], dashboard: ["Tổng quan", "Tổng quan <em>tháng {m}</em>"], nhatky: ["Sổ nhật ký", "Nhật ký <em>công tác</em> tháng {m}"], quyettoan: ["Quyết toán", "Quyết toán <em>phương tiện</em> tháng {m}"], nhansu: ["Nhân sự & Cấu hình", "Nhân sự <em>&amp; cấu hình</em>"] };
 function updPageHead() {
   const h = PAGE_HEAD[S.view] || PAGE_HEAD.dashboard, p = String(S.month || "").split("-");
   $("phCrumb").textContent = `${h[0]} · Tháng ${my(S.month)}`;
@@ -1649,7 +1738,7 @@ function applyRoleUI() {
   $("badgeArchive").classList.toggle("d-none", !S.tasks.some(t => t.luuTru));
   if (!S.dashInit) { S.dashInit = true; if (me.role === "to_truong") S.dashToDoiDefault = me.toDoi; else if (S.viewAs) S.dashToDoiDefault = "ALL"; }
 }
-const viewAllowed = v => v === "dashboard" || v === "nhatky" || (v === "nhanluc" && S.perms.nhanLuc) || (v === "quyettoan" && S.perms.quyetToan) || (v === "phucap" && S.perms.pcXem) || (v === "nhansu" && S.perms.nhanSu);
+const viewAllowed = v => v === "dashboard" || v === "nhatky" || (v === "nhanluc" && S.perms.nhanLuc) || (v === "quyettoan" && S.perms.quyetToan) || (v === "phucap" && S.perms.pcXem) || (v === "tonghop" && S.perms.tongHop) || (v === "nhansu" && S.perms.nhanSu);
 function switchView(v) {
   if (!viewAllowed(v)) v = "dashboard";
   const changed = S.view !== v;
@@ -1660,7 +1749,7 @@ function switchView(v) {
   renderView();
   if (changed) window.scrollTo({ top: 0 });
 }
-function renderView() { updCounts(); ({ dashboard: renderDashboard, nhatky: renderNK, nhanluc: renderNL, quyettoan: renderQT, phucap: renderPC, nhansu: renderNS })[S.view](); }
+function renderView() { updCounts(); ({ dashboard: renderDashboard, nhatky: renderNK, nhanluc: renderNL, quyettoan: renderQT, phucap: renderPC, tonghop: renderTH, nhansu: renderNS })[S.view](); }
 
 function populateLists() {
   const set = new Set();
@@ -2068,7 +2157,7 @@ function openTask(id) {
   const tl = false;   // v11 (21/12/2026): bỏ bước Tiền lương mở quyền — Tổng hợp chỉnh Km trực tiếp
   $("tkTLKm").classList.toggle("d-none", !tl);
   if (tl) $("tlMoLyDo").value = "";
-  const th = !!S.perms.suaKm && isDuyet(t);
+  const th = !!S.perms.suaKm && isDuyet(t) && !daChot();
   $("tkTHKm").classList.toggle("d-none", !th);
   if (th) { $("thKm").value = t.km || ""; $("thLyDo").value = ""; }
 
@@ -2384,7 +2473,7 @@ function doImport(btn) {
     res.inserted.forEach(t => { if (t.ngay.slice(0, 7) === S.month && !S.tasks.some(x => x.id === t.id)) S.tasks.unshift(t); });
     S.tasks.sort((a, b) => (b.ngay + b.gioBatDau).localeCompare(a.ngay + a.gioBatDau));
     persist(); hideModal("mdImport"); populateLists(); renderView();
-    toast(`Đã nạp ${res.inserted.length} phiếu` + (res.skipped.length ? `, bỏ qua ${res.skipped.length} phiếu đã có` : ""));
+    toast(`Đã nạp ${res.inserted.length} phiếu` + (res.skipped.length ? `, bỏ qua ${res.skipped.length} phiếu đã có` : "") + (res.daChot ? `, ${res.daChot} phiếu thuộc tháng đã chốt không nạp được` : ""), res.daChot ? "warning" : "success");
   }).catch(showErr);
 }
 
@@ -2410,7 +2499,7 @@ function calcQT() {
 function renderQT() {
   const { rows, sum, dg1, dg2 } = calcQT();
   $("qtMonth").textContent = my(S.month); $("qtDG1").textContent = nf(dg1); $("qtDG2").textContent = nf(dg2);
-  renderBm();
+  renderBm(); renderChot();
   const pending = S.tasks.filter(t => !isDuyet(t)).length;
   $("qtWarn").innerHTML = pending ? alertBox("warning", "bi-exclamation-triangle", `Còn <b>${pending}</b> phiếu trong kỳ chưa được duyệt nên <b>chưa tính</b> vào bảng.`, "gotoNotApproved", "Xem phiếu") : "";
   const nDuyet = S.tasks.filter(t => isDuyet(t) && String(t.ngay).startsWith(S.month)).length;
@@ -2621,11 +2710,12 @@ function calcPC() {
 }
 function renderPC() {
   const { list, rows, ngoai, sum, nd, c } = calcPC();
+  renderChot();
   $("pcMonth").textContent = my(S.month); $("pcM1").textContent = nf(c.muc1); $("pcM2").textContent = nf(c.muc2); $("pcCV").textContent = c.cv;
   document.querySelectorAll(".pcM1t").forEach(x => x.textContent = nf(c.muc1)); document.querySelectorAll(".pcM2t").forEach(x => x.textContent = nf(c.muc2));
   ["btnPCx", "btnPCp1", "btnPCp2"].forEach(id => { $(id).disabled = !list.length; $(id).title = list.length ? "" : "Tháng này chưa có phiếu đã duyệt"; });
   if (S.perms.pcMuc && ![$("pcMuc1"), $("pcMuc2")].includes(document.activeElement)) { $("pcMuc1").value = c.muc1; $("pcMuc2").value = c.muc2; }
-  const canEdit = !!S.perms.pcSua;
+  const canEdit = !!S.perms.pcSua;   // tên người ký vẫn sửa được khi đã chốt
   [$("pcKyLap"), $("pcKyTruong")].forEach(x => { x.readOnly = !canEdit; });
   if (document.activeElement !== $("pcKyLap")) $("pcKyLap").value = c.ky.lap || "";
   if (document.activeElement !== $("pcKyTruong")) $("pcKyTruong").value = c.ky.truong || "";
@@ -2656,7 +2746,7 @@ function renderPC() {
     : `<tr><td colspan="5" class="text-secondary py-4">Chưa có dữ liệu.</td></tr>`;
 }
 function renderPCList() {
-  const canEdit = !!S.perms.pcSua, q = normName($("pcQ").value);
+  const canEdit = !!S.perms.pcSua && !daChot(), q = normName($("pcQ").value);
   const all = pcTasks();
   const list = q ? all.filter(t => [t.id, t.nguoiChiHuy, pcVal(t, "gsat"), pcVal(t, "ldcv")].some(x => normName(x).includes(q))) : all;
   const cell = (t, f) => {
@@ -2714,12 +2804,12 @@ function savePcMuc(btn) {
   if (!($("pcMuc1").value !== "" && a >= 0) || !($("pcMuc2").value !== "" && b >= 0)) return toast("Mức phụ cấp không hợp lệ", "warning");
   confirmBox(`Đặt mức phụ cấp chung toàn công ty: ngày 1 phiên ${nf(a)} đ, ngày từ 2 phiên ${nf(b)} đ?`, { ok: "Lưu mức" }).then(ok => {
     if (!ok) return;
-    call("apiPcMucSet", [S.token, a, b], { btn, text: "Đang lưu...", key: "PCMUC" }).then(res => { S.pc = res.pc; persist(); renderPC(); toast("Đã lưu mức phụ cấp"); }).catch(showErr);
+    call("apiPcMucSet", [S.token, a, b], { btn, text: "Đang lưu...", key: "PCMUC" }).then(res => { if (!daChot()) S.pc = res.pc; persist(); renderPC(); toast("Đã lưu mức phụ cấp" + (daChot() ? ". Tháng đang xem đã chốt nên giữ mức cũ" : "")); }).catch(showErr);
   });
 }
 function savePcKy(btn) {
   const ky = { lap: $("pcKyLap").value.trim(), truong: $("pcKyTruong").value.trim() };
-  call("apiPcKySet", [S.token, ky], { btn, text: "Đang lưu...", key: "PCKY" }).then(res => { S.pc = res.pc; persist(); renderPC(); toast("Đã lưu tên người ký"); }).catch(showErr);
+  call("apiPcKySet", [S.token, ky], { btn, text: "Đang lưu...", key: "PCKY" }).then(res => { S.pc = Object.assign({}, S.pc, { ky: res.pc.ky }); persist(); renderPC(); toast("Đã lưu tên người ký"); }).catch(showErr);
 }
 /** Ghi nhật ký tại máy chủ trước khi In / xuất Excel bảng phụ cấp. Tên ký lấy theo ô đang nhập (kể cả chưa lưu). */
 function gatePc(kind, btn, fn) {
@@ -2797,6 +2887,228 @@ function exportPC() {
     XLSX.utils.book_append_sheet(wb, w2, "Bieu 02 - Phieu");
     XLSX.utils.book_append_sheet(wb, w3, "Bieu 02 - Thong ke");
     XLSX.writeFile(wb, `PC_TNNB_${S.donVi.maDonVi}_T${thang}.${nam}.xlsx`);
+  }).catch(showErr);
+}
+
+// ---------------------------------------------------------------- v14: CHỐT THÁNG (đơn vị)
+const daChot = () => !!(S.chot && S.chot.da);
+function renderChot() {
+  const c = S.chot || {}, html = [];
+  if (c.da) {
+    html.push(`<div class="alert alert-success py-2 small mb-2 d-flex flex-wrap align-items-center gap-2"><span><i class="bi bi-lock-fill me-1"></i>Tháng ${my(S.month)} <b>đã chốt</b> bởi ${esc(c.nguoi)} lúc ${esc(c.thoi)}. Số liệu đã khóa, cần sửa thì đề nghị Tiền lương mở chốt.</span></div>`);
+    if ("tienHM" in c && S.perms.quyetToan && S.perms.pcXem) {
+      const q = calcQT().sum, p = calcPC().sum;
+      if (q.soNgay !== c.ngayCong || q.t1 + q.t2 !== c.tienHM + c.tienX || p.n1 !== c.n1 || p.n2 !== c.n2 || p.tien !== c.tienPC)
+        html.push(`<div class="alert alert-danger py-2 small mb-2">Bảng đang hiện khác số đã chốt (phương tiện ${nf(c.tienHM + c.tienX)} đ, TNNB ${nf(c.tienPC)} đ). Nguyên nhân thường gặp: đổi họ tên hoặc danh sách nhân sự sau khi chốt.</div>`);
+    }
+  } else if (S.perms.chot || S.me.role === "lanh_dao" || S.perms.tongHop) {
+    html.push(`<div class="alert alert-warning py-2 small mb-2 d-flex flex-wrap align-items-center gap-2"><span class="me-auto"><i class="bi bi-unlock me-1"></i>Tháng ${my(S.month)} <b>chưa chốt</b>.${c.moNguoi ? ` ${esc(c.moNguoi)} đã mở chốt lúc ${esc(c.moThoi)}. Lý do: ${esc(c.moLyDo)}` : ""}</span>
+      ${S.perms.chot ? '<button class="btn btn-sm btn-primary fw-bold" data-act="chotMo"><i class="bi bi-lock-fill me-1"></i>Chốt tháng</button>' : ""}</div>`);
+  }
+  document.querySelectorAll(".js-chot").forEach(x => { x.innerHTML = html.join(""); });
+}
+function openChot(btn) {
+  if (S.pcEdits.size) return toast("Đang có thay đổi phụ cấp chưa lưu. Lưu hoặc hủy trước khi chốt.", "warning");
+  call("apiChotXem", [S.token, S.month], { btn, text: "Đang tính...", key: "CHOTX" }).then(res => {
+    S.chotKy = res.ky; S.chotThang = res.month;
+    const o = res.so, row = (a, b) => `<tr><td>${a}</td><td class="text-end fw-semibold">${b}</td></tr>`;
+    $("chMonth").textContent = my(res.month);
+    const w = [];
+    if (res.soCho) w.push(`<div class="alert alert-danger py-2">Còn <b>${res.soCho}</b> phiếu tính tiền chưa được duyệt nên chưa chốt được. Lãnh đạo cần duyệt, hoặc xóa phiếu không thực hiện.<ul class="mb-0 mt-1 ps-3">${res.cho.slice(0, 15).map(t => `<li>${esc(t.id)} · ${dmy(t.ngay)} · ${esc(t.toDoi)} · ${esc(t.ketQua || t.trangThai)}</li>`).join("")}</ul>${res.soCho > 15 ? `… và ${res.soCho - 15} phiếu khác.` : ""}</div>`);
+    else if (res.month >= curMonth()) w.push('<div class="alert alert-warning py-2">Tháng này chưa kết thúc. Chốt xong sẽ không giao thêm phiếu tính tiền trong tháng được.</div>');
+    if (!res.soCho && !o.soPhieu) w.push('<div class="alert alert-warning py-2">Tháng này không có phiếu đã duyệt. Chốt với số 0 nghĩa là đơn vị không phát sinh.</div>');
+    $("chBody").innerHTML = w.join("") + `<table class="table table-sm mb-2"><tbody>
+      ${row("Phiếu đã duyệt", nf(o.soPhieu))}${row("Ngày công lưu động", nf(o.ngayCong))}${row(`Tiền hao mòn (${nf(o.hm)} đ/ngày)`, nf(o.tienHM) + " đ")}
+      ${row("Tổng km", nf(o.km))}${row(`Tiền xăng xe (${nf(o.x)} đ/km)`, nf(o.tienX) + " đ")}${row("<b>Cộng phương tiện</b>", nf(o.tienHM + o.tienX) + " đ")}
+      ${row(`Ngày TNNB mức ${nf(o.muc1)} đ`, nf(o.n1))}${row(`Ngày TNNB mức ${nf(o.muc2)} đ`, nf(o.n2))}${row("<b>Phụ cấp TNNB</b>", nf(o.tienPC) + " đ")}</tbody></table>
+      <div class="text-secondary">Sau khi chốt, phiếu tính tiền, Km và phụ cấp của tháng này bị khóa.</div>`;
+    $("btnChot").disabled = !!res.soCho;
+    showModal("mdChot");
+  }).catch(showErr);
+}
+function doChot(btn) {
+  call("apiChotThang", [S.token, S.chotThang, S.chotKy], { btn, text: "Đang chốt...", key: "CHOT", retries: 0 }).then(() => {
+    hideModal("mdChot"); toast("Đã chốt số liệu tháng " + my(S.chotThang)); refresh(false);
+  }).catch(e => { hideModal("mdChot"); showErr(e); refresh(false); });
+}
+
+// ---------------------------------------------------------------- v14: TỔNG HỢP TOÀN CÔNG TY
+const TH_NN = ["tienHM", "tienX", "n1", "n2"];
+function renderTH() {
+  $("thMonth").textContent = $("dgMonth").textContent = my(S.month);
+  if (!S.th || S.th.month !== S.month) { S.th = null; ["tbTH", "tbTHN", "tbDG", "thStats", "thWarn"].forEach(id => { $(id).innerHTML = ""; }); $("btnTHx").disabled = true; loadTH(); return; }
+  drawTH();
+}
+function loadTH(btn) {
+  const m = S.month;
+  $("tbTH").innerHTML = '<tr><td colspan="14" class="text-secondary py-4"><span class="spinner-border spinner-border-sm me-1"></span>Đang tải...</td></tr>';
+  call("apiTongHop", [S.token, m], { btn, text: "Đang tải...", key: "TH_" + m }).then(res => {
+    if (S.month !== m) return;
+    S.th = res; S.thDem = {}; $("dgTu").value = m; drawTH(); demTH(m, res);
+  }).catch(e => { if (e && e.silent) return; $("tbTH").innerHTML = '<tr><td colspan="14" class="text-danger py-4">Không tải được dữ liệu. Bấm Tải lại.</td></tr>'; showErr(e); });
+}
+/** Đếm phiếu của các đơn vị chưa chốt, mỗi lần 4 đơn vị, lần lượt để không chiếm máy chủ. */
+async function demTH(m, th) {
+  const ids = th.list.filter(u => !u.chot.da).map(u => u.id);
+  for (let i = 0; i < ids.length; i += 4) {
+    if (S.th !== th || S.view !== "tonghop") return;
+    const nhom = ids.slice(i, i + 4);
+    try { Object.assign(S.thDem, (await call("apiTongHopDem", [S.token, m, nhom], { retries: 1 })).dem); }
+    catch (_) { nhom.forEach(id => { S.thDem[id] = { loi: true }; }); }
+    if (S.th === th) drawTHBang();
+  }
+}
+const ngoaiCoSo = u => !!u.so && (u.pt ? TH_NN : ["n1", "n2"]).some(k => u.so[k] != null);
+const ngoaiPC = u => u.so && (u.so.n1 != null || u.so.n2 != null) ? (u.so.n1 || 0) * S.th.muc1 + (u.so.n2 || 0) * S.th.muc2 : null;
+function tongTH() {
+  const t = { ngayCong: 0, tienHM: 0, km: 0, tienX: 0, n1: 0, n2: 0, tienPC: 0 };
+  S.th.list.forEach(u => { if (u.chot.da) Object.keys(t).forEach(k => { t[k] += u.chot[k]; }); });
+  t.km = Math.round(t.km * 100) / 100;
+  S.th.ngoai.forEach(u => { if (!u.so) return; if (u.pt) { t.tienHM += u.so.tienHM || 0; t.tienX += u.so.tienX || 0; } t.n1 += u.so.n1 || 0; t.n2 += u.so.n2 || 0; t.tienPC += ngoaiPC(u) || 0; });
+  return t;
+}
+function drawTH() { drawTHBang(); drawTHNgoai(); drawDG(); }
+function drawTHBang() {
+  const th = S.th, da = th.list.filter(u => u.chot.da), chua = th.list.filter(u => !u.chot.da), t = tongTH(), loc = $("thLoc").value;
+  $("btnTHx").disabled = false;
+  $("thStats").innerHTML = `
+    <div class="bp-stat ink"><div class="lbl">Đã chốt</div><div class="val">${da.length}<span class="u">/${th.list.length} đơn vị</span></div><div class="note">${chua.length ? "còn " + chua.length + " đơn vị chưa chốt" : "đủ tất cả đơn vị"}</div></div>
+    <div class="bp-stat sage"><div class="lbl">Tiền phương tiện</div><div class="val">${nf(t.tienHM + t.tienX)}<span class="u">đ</span></div><div class="note">hao mòn ${nf(t.tienHM)} · xăng ${nf(t.tienX)}</div></div>
+    <div class="bp-stat sage"><div class="lbl">Phụ cấp TNNB</div><div class="val">${nf(t.tienPC)}<span class="u">đ</span></div><div class="note">${nf(t.n1)} ngày mức 1 · ${nf(t.n2)} ngày mức 2</div></div>`;
+  const w = [], thieu = th.ngoai.filter(u => !ngoaiCoSo(u)), la = th.list.filter(u => !u.stt);
+  if (chua.length) w.push(`<b>${chua.length}</b> đơn vị chưa chốt, chưa có trong số tổng hợp: ${chua.map(u => esc(u.ten)).join(", ")}.`);
+  if (thieu.length) w.push(`Chưa nhập số: ${thieu.map(u => esc(u.ten)).join(", ")}.`);
+  if (la.length) w.push(`Không có dòng trong biểu mẫu: ${la.map(u => esc(u.ten)).join(", ")}.`);
+  $("thWarn").innerHTML = w.length ? `<div class="alert alert-warning py-2 small mb-2">${w.join("<br>")}</div>` : "";
+  const list = th.list.filter(u => !loc || (loc === "DA") === !!u.chot.da), e = v => `<td class="text-end">${v}</td>`;
+  $("tbTH").innerHTML = list.map(u => {
+    const c = u.chot, d = S.thDem[u.id];
+    const st = c.da ? `<span class="badge text-bg-success"><i class="bi bi-lock-fill me-1"></i>Đã chốt</span><div class="text-secondary">${esc(c.nguoi)}<br>${esc(c.thoi)}</div>`
+      : `<span class="badge text-bg-warning">Chưa chốt</span><div class="text-secondary">${!d ? "đang đếm phiếu..." : d.loi ? '<span class="text-danger">không đọc được sổ</span>' : `${nf(d.duyet)} phiếu đã duyệt · ${nf(d.cho)} chờ duyệt`}${c.moNguoi ? `<br>Đã mở chốt: ${esc(c.moLyDo)}` : ""}</div>`;
+    const so = c.da ? e(nf(c.ngayCong)) + e(nf(c.hm)) + e(nf(c.tienHM)) + e(nf(c.km)) + e(nf(c.x)) + e(nf(c.tienX)) + `<td class="text-end fw-bold">${nf(c.tienHM + c.tienX)}</td>` + e(nf(c.n1)) + e(nf(c.n2)) + `<td class="text-end fw-bold">${nf(c.tienPC)}</td>`
+      : e("") + e(u.gia ? nf(u.gia.hm) : "") + e("") + e("") + e(u.gia ? nf(u.gia.x) : "") + e("").repeat(5);
+    return `<tr><td>${u.stt || ""}</td><td class="text-start fw-semibold">${esc(u.ten)}</td><td>${st}</td>${so}${S.perms.moChot ? `<td>${c.da ? `<button class="btn btn-sm btn-outline-danger text-nowrap" data-act="moChotMo" data-id="${esc(u.id)}">Mở chốt</button>` : ""}</td>` : ""}</tr>`;
+  }).join("") + (loc ? "" : `<tr class="table-secondary fw-bold"><td colspan="3">TỔNG CỘNG (gồm đơn vị nhập tay)</td>${e(nf(t.ngayCong))}<td></td>${e(nf(t.tienHM))}${e(nf(t.km))}<td></td>${e(nf(t.tienX))}${e(nf(t.tienHM + t.tienX))}${e(nf(t.n1))}${e(nf(t.n2))}${e(nf(t.tienPC))}${S.perms.moChot ? "<td></td>" : ""}</tr>`);
+}
+function drawTHNgoai() {
+  const sua = !!S.perms.nhapTay;
+  $("tbTHN").innerHTML = S.th.ngoai.map(u => {
+    const o = u.so || {}, v = k => o[k] == null ? "" : o[k];
+    const cell = k => (!u.pt && k[0] === "t") ? '<td class="table-light"></td>' : sua ? `<td><input type="number" min="0" step="1" class="form-control form-control-sm text-end th-tay" data-ma="${u.ma}" data-k="${k}" value="${v(k)}" aria-label="${esc(u.ten)} ${k}"></td>` : `<td class="text-end">${v(k) === "" ? "" : nf(v(k))}</td>`;
+    const p = ngoaiPC(u);
+    return `<tr><td class="text-start fw-semibold">${esc(u.ten)}</td>${TH_NN.map(cell).join("")}<td class="text-end fw-bold">${p == null ? "" : nf(p)}</td></tr>`;
+  }).join("");
+}
+function saveTay(btn) {
+  const m = {};
+  document.querySelectorAll(".th-tay").forEach(i => { (m[i.dataset.ma] = m[i.dataset.ma] || { ma: i.dataset.ma })[i.dataset.k] = i.value.trim(); });
+  if ([...document.querySelectorAll(".th-tay")].some(i => !i.checkValidity())) return toast("Số nhập tay phải là số nguyên từ 0", "warning");
+  call("apiNhapTaySet", [S.token, S.month, Object.values(m)], { btn, text: "Đang lưu...", key: "TAY" }).then(() => { toast("Đã lưu số nhập tay"); loadTH(); }).catch(showErr);
+}
+function drawDG() {
+  const sua = !!S.perms.donGia;
+  $("tbDG").innerHTML = S.th.list.map(u => {
+    const g = u.gia || {}, inp = k => sua ? `<input type="number" min="0" step="1" class="form-control form-control-sm text-end dg-in" data-id="${esc(u.id)}" data-k="${k}" data-cu="${g[k] == null ? "" : g[k]}" value="${g[k] == null ? "" : g[k]}" aria-label="${k === "hm" ? "Hao mòn" : "Khoán xăng"} ${esc(u.ten)}">` : g[k] == null ? "" : nf(g[k]);
+    return `<tr><td>${u.stt || ""}</td><td class="text-start fw-semibold">${esc(u.ten)}</td><td>${inp("hm")}</td><td>${inp("x")}</td><td>${g.tu ? my(g.tu) : "Theo cấu hình cũ của đơn vị"}</td><td>${g.nguoi ? esc(g.nguoi) + "<br>" + esc(g.thoi) : g.tu ? "Theo biểu tháng 11/2026" : ""}</td></tr>`;
+  }).join("");
+  updDG();
+}
+function dgEdits() {
+  const m = {};
+  document.querySelectorAll(".dg-in").forEach(i => { const o = m[i.dataset.id] = m[i.dataset.id] || { id: i.dataset.id }; o[i.dataset.k] = i.value.trim(); if (i.value.trim() !== i.dataset.cu) o.doi = true; i.classList.toggle("border-warning", i.value.trim() !== i.dataset.cu); });
+  return Object.values(m).filter(o => o.doi);
+}
+function updDG() { const n = dgEdits().length; $("dgN").textContent = n; $("btnDG").disabled = !n; }
+function saveDG(btn) {
+  const ed = dgEdits(), tu = $("dgTu").value;
+  if (!tu) return toast("Chọn tháng bắt đầu áp dụng", "warning");
+  if (ed.some(o => o.hm === "" || o.x === "")) return toast("Nhập đủ cả hao mòn và khoán xăng cho đơn vị cần đổi", "warning");
+  confirmBox(`Đổi đơn giá của ${ed.length} đơn vị, áp dụng từ tháng ${my(tu)}?`, { title: "Đơn giá", ok: "Lưu đơn giá" }).then(ok => {
+    if (!ok) return;
+    call("apiDonGiaSet", [S.token, ed.map(o => ({ id: o.id, hm: Number(o.hm), x: Number(o.x) })), tu, $("dgGhiChu").value.trim()], { btn, text: "Đang lưu...", key: "DG" })
+      .then(res => { toast(`Đã đổi đơn giá ${res.soDoi} đơn vị từ tháng ${my(tu)}`); $("dgGhiChu").value = ""; loadTH(); }).catch(showErr);
+  });
+}
+function openMoChot(id) {
+  const u = S.th.list.find(x => x.id === id); if (!u) return;
+  S.moChotId = id; $("mcTen").textContent = u.ten; $("mcMonth").textContent = my(S.th.month); $("mcLyDo").value = ""; showModal("mdMoChot");
+}
+function doMoChot(btn) {
+  const ly = $("mcLyDo").value.trim();
+  if (ly.length < 5) return toast("Vui lòng nhập lý do (tối thiểu 5 ký tự)", "warning");
+  call("apiMoChot", [S.token, S.moChotId, S.th.month, ly], { btn, text: "Đang mở...", key: "MOCHOT", retries: 0 }).then(() => { hideModal("mdMoChot"); toast("Đã mở chốt"); loadTH(); }).catch(showErr);
+}
+
+// ---- Xuất Excel: điền số vào đúng bản mẫu (tải từ máy chủ), giữ nguyên định dạng, công thức và phần ký
+const docSoPhay = n => docSo(n).replace(/(nghìn|triệu|tỷ) (?!đồng)/g, "$1, ") + " chẵn./.";
+function oXml(xml) {   // sửa giá trị từng ô trong XML của trang tính, giữ kiểu ô
+  return {
+    set(ref, v, f) {   // v: null = để trống; f: undefined = giữ công thức có sẵn, "" = bỏ công thức, chuỗi = công thức mới
+      const re = new RegExp(`<c r="${ref}"([^>]*?)(?:/>|>([\\s\\S]*?)</c>)`), m = xml.match(re);
+      if (!m) throw { message: "Bản mẫu Excel thiếu ô " + ref };
+      const s = (m[1].match(/ s="\d+"/) || [""])[0], cu = ((m[2] || "").match(/<f[^>]*>[\s\S]*?<\/f>/) || [""])[0];
+      const fx = f === undefined ? cu : f ? `<f>${esc(f)}</f>` : "";
+      const o = v == null ? `<c r="${ref}"${s}/>` : typeof v === "string" ? `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>` : `<c r="${ref}"${s}>${fx}<v>${v}</v></c>`;
+      xml = xml.replace(re, () => o);
+    },
+    xml: () => xml
+  };
+}
+function dienMau(b64, th) {
+  const z = fflate.unzipSync(Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
+  const P1 = "xl/worksheets/sheet1.xml", P2 = "xl/worksheets/sheet2.xml";
+  const A = oXml(fflate.strFromU8(z[P1])), B = oXml(fflate.strFromU8(z[P2]));
+  const [nam, thang] = th.month.split("-"), T = tongTH(), pt = {}, pc = {};
+  A.set("A5", `THÁNG ${thang} NĂM ${nam}`); A.set("X7", `THÁNG ${thang} NĂM ${nam}`); B.set("A5", `THÁNG ${thang} NĂM ${nam}`);
+  th.list.forEach(u => {
+    if (!u.stt) return;
+    const r = 9 + u.stt, q = 8 + u.stt, c = u.chot;
+    if (!c.da) {   // chưa chốt: để trống cả dòng số liệu
+      "CDEFGHKNO".split("").forEach(k => A.set(k + r, null)); "CDEI".split("").forEach(k => B.set(k + q, null));
+      return;
+    }
+    A.set("C" + r, c.ngayCong); A.set("D" + r, c.hm); A.set("E" + r, c.tienHM); A.set("F" + r, c.km); A.set("G" + r, c.x);
+    // Km lẻ: tiền xăng của đơn vị làm tròn theo từng người nên có thể lệch vài đồng so với tổng km × đơn giá → ghi đúng số đã chốt
+    A.set("H" + r, c.tienX, Math.abs(c.km * c.x - c.tienX) < 1e-6 ? undefined : "");
+    A.set("O" + r, c.tienHM + c.tienX);
+    B.set("C" + q, c.n1); B.set("D" + q, c.n2); B.set("E" + q, c.tienPC, `(C${q}*${c.muc1})+(D${q}*${c.muc2})`); B.set("I" + q, c.tienPC);
+    pt[u.stt] = c.tienHM + c.tienX; pc[u.stt] = c.tienPC;
+  });
+  const N = Object.fromEntries(th.ngoai.map(u => [u.ma, u])), xn = N.XNLDCT.so || {};
+  A.set("E41", xn.tienHM == null ? null : xn.tienHM); A.set("H41", xn.tienX == null ? null : xn.tienX);
+  const coXN = xn.tienHM != null || xn.tienX != null, xnPT = (xn.tienHM || 0) + (xn.tienX || 0);
+  A.set("O41", coXN ? xnPT : null);
+  [["HOTLINE", 40], ["XNLDCT", 41], ["TTTN", 42]].forEach(([ma, q]) => {
+    const u = N[ma], o = u.so || {}, tien = ngoaiPC(u);
+    B.set("C" + q, o.n1 == null ? null : o.n1); B.set("D" + q, o.n2 == null ? null : o.n2);
+    B.set("E" + q, tien, tien == null ? undefined : `(C${q}*${th.muc1})+(D${q}*${th.muc2})`); B.set("I" + q, tien);
+  });
+  A.set("C42", T.ngayCong); A.set("E42", T.tienHM); A.set("F42", T.km); A.set("H42", T.tienX); A.set("O42", T.tienHM + T.tienX);
+  A.set("A43", "Số tiền (bằng chữ): " + docSoPhay(T.tienHM + T.tienX));
+  B.set("C43", T.n1); B.set("D43", T.n2); B.set("E43", T.tienPC); B.set("I43", T.tienPC);
+  B.set("A45", "Số tiền (Bằng chữ): " + docSoPhay(T.tienPC));
+  // Bảng phụ "Tổng hợp thanh toán tiền chế độ" (cột X:AD): dòng 9–39 = 31 đơn vị, 40–42 = 3 đơn vị nhập tay. ATVSV và gửi trẻ để trống.
+  const phu = (r, a, b) => { const co = a != null || b != null; A.set("Z" + r, a == null ? null : a); A.set("AA" + r, b == null ? null : b); A.set("AD" + r, co ? (a || 0) + (b || 0) : null); };
+  for (let i = 1; i <= 31; i++) phu(8 + i, pt[i], pc[i]);
+  phu(40, null, ngoaiPC(N.HOTLINE)); phu(41, coXN ? xnPT : null, ngoaiPC(N.XNLDCT)); phu(42, null, ngoaiPC(N.TTTN));
+  A.set("Z48", T.tienHM + T.tienX); A.set("AA48", T.tienPC); A.set("AD48", T.tienHM + T.tienX + T.tienPC);
+  if (th.muc1 !== 10000) B.set("C8", `Ngày công thực tế tham gia\n(Mức hưởng ${nf(th.muc1)}đ/tháng)`);   // giữ nguyên chữ của mẫu, chỉ thay mức khi mức khác 10.000 / 20.000
+  if (th.muc2 !== 20000) B.set("D8", `Ngày công thực tế tham gia\n(Mức hưởng ${nf(th.muc2)}đ/tháng)`);
+  z[P1] = fflate.strToU8(A.xml()); z[P2] = fflate.strToU8(B.xml());
+  return fflate.zipSync(z, { level: 6 });
+}
+function exportTH(btn) {
+  const th = S.th; if (!th) return;
+  const chua = th.list.filter(u => !u.chot.da), thieu = th.ngoai.filter(u => !ngoaiCoSo(u));
+  const hoi = chua.length || thieu.length ? confirmBox([chua.length ? `${chua.length} đơn vị chưa chốt sẽ để trống: ${chua.map(u => u.ten).join(", ")}.` : "", thieu.length ? `Chưa nhập số: ${thieu.map(u => u.ten).join(", ")}.` : "", "Vẫn xuất file?"].filter(Boolean).join("\n"), { title: "Xuất Excel", ok: "Vẫn xuất" }) : Promise.resolve(true);
+  hoi.then(ok => {
+    if (!ok) return;
+    return loadScript(LIB_ZIP).then(() => call("apiMauTongHop", [S.token, th.month], { btn, text: "Đang xuất...", key: "THX" })).then(res => {
+      const bytes = dienMau(res.mau, th), [nam, thang] = th.month.split("-"), a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      a.download = `Tong_hop_thanh_toan_T${thang}.${nam}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      toast("Đã xuất file Excel");
+    });
   }).catch(showErr);
 }
 
@@ -2888,9 +3200,9 @@ function toggleUser(maNV, btn) {
 }
 function submitCfg(e) {
   e.preventDefault();
-  const cfg = { toaDoTruSo: $("cfgToaDo").value.trim(), donGiaHaoMon: Number($("cfgHM").value), donGiaKhoanXang: Number($("cfgXang").value), heSoUonLuon: Number($("cfgHeSo").value), trangThaiDonVi: $("cfgTrangThai").value, goiTinhNang: $("cfgGoi").value };
+  const cfg = { toaDoTruSo: $("cfgToaDo").value.trim(), heSoUonLuon: Number($("cfgHeSo").value), trangThaiDonVi: $("cfgTrangThai").value, goiTinhNang: $("cfgGoi").value };
   call("apiUpdateConfig", [S.token, cfg], { btn: $("btnCfgSave"), text: "Đang lưu...", key: "CFG" }).then(res => {
-    S.donVi = res.donVi; S.cfgDirty = false; fillConfig(); persist(); toast("Đã lưu cấu hình đơn vị");
+    S.donVi = Object.assign({}, res.donVi, { donGiaHaoMon: S.donVi.donGiaHaoMon, donGiaKhoanXang: S.donVi.donGiaKhoanXang }); S.cfgDirty = false; fillConfig(); persist(); toast("Đã lưu cấu hình đơn vị");
   }).catch(showErr);
 }
 function archiveYear(btn) {
@@ -2963,6 +3275,8 @@ const ACTIONS = {
   cfgGPS: (id, btn) => getGPS(btn, c => { $("cfgToaDo").value = `${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)}`; S.cfgDirty = true; toast(`Đã lấy tọa độ (sai số ±${Math.round(c.accuracy)} m). Bấm Lưu cấu hình để áp dụng.`, "info"); }),
   chipAT: (id, btn) => { const ta = $("tfAnToan"); const txt = btn.dataset.text; ta.value = ta.value.trim() ? ta.value.trim().replace(/[.;]?$/, "; ") + txt : txt; ta.focus(); },
   tfClearMem: () => { S.tfMembers.clear(); renderMemberPicker(); },
+  chotMo: (id, btn) => openChot(btn), chotLam: (id, btn) => doChot(btn), moChotMo: id => openMoChot(id), moChotLam: (id, btn) => doMoChot(btn),
+  thTai: (id, btn) => loadTH(btn), exportTH: (id, btn) => exportTH(btn), saveTay: (id, btn) => saveTay(btn), saveDG: (id, btn) => saveDG(btn),
   unitsOpen: () => openUnits(),
   unitPick: (id, btn) => switchUnit(id, btn),
   viewAsOpen: () => openViewAs(),
@@ -2995,6 +3309,7 @@ function bindEvents() {
     const t = e.target;
     if (t.matches(".pc-in")) pcOnInput(t);
     else if (t.id === "pcQ") pcSearch();
+    else if (t.matches(".dg-in")) updDG();
   });
   document.addEventListener("change", e => {
     const t = e.target;
@@ -3016,6 +3331,7 @@ function bindEvents() {
   ["fDate", "fToDoi", "fStatus"].forEach(id => $(id).addEventListener("change", () => { S.nkLimit = 150; renderNK(); }));
   $("fQ").addEventListener("input", debounce(() => { S.nkLimit = 150; renderNK(); }, 250));
   $("dashToDoi").addEventListener("change", renderDashboard);
+  $("thLoc").addEventListener("change", () => { if (S.th) drawTHBang(); });
   $("nsQ").addEventListener("input", debounce(renderNS, 250));
   $("unQ").addEventListener("input", debounce(renderUnits, 150));
   $("frmTask").addEventListener("submit", submitTaskForm);
